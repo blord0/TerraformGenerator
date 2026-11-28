@@ -47,9 +47,26 @@ public class NoiseCaveRegistry {
         if (!TConfig.areCavesEnabled()) {
             return false;
         }
+        return canGenerateCarve(x, y, z, height, getSeaFilter(x, z, height, cache));
+    }
 
+    /**
+     * The filter {@link #canGenerateCarve} uses. It only depends on the column,
+     * so callers walking down a column can work it out once and reuse it.
+     */
+    public float getSeaFilter(int x, int z, double height, ChunkCache cache) {
         // The sea filter is special, pass in HEIGHT as it's about scaling towards the sea
-        float filterSea = yBarrier(tw, x, (int) height, z, TerraformGenerator.seaLevel, 5, 1, cache);
+        return yBarrier(tw, x, (int) height, z, TerraformGenerator.seaLevel, 5, 1, cache);
+    }
+
+    /**
+     * Same as {@link #canGenerateCarve(int, int, int, double, ChunkCache)} with the
+     * column's sea filter from {@link #getSeaFilter} passed in.
+     */
+    public boolean canGenerateCarve(int x, int y, int z, double height, float filterSea) {
+        if (!TConfig.areCavesEnabled()) {
+            return false;
+        }
         for (NoiseCaveAbstract carver : generateCaveCarvers) {
             if (carver.canCarve(tw, x, y, z, height, filterSea)) {
                 return true;
@@ -68,18 +85,19 @@ public class NoiseCaveRegistry {
      */
     public float yBarrier(@NotNull TerraformWorld tw, int x, int y, int z, float v, float barrier, float limit, ChunkCache cache) {
 
-        FastNoise boundaryNoise = NoiseCacheHandler.getNoise(
-                tw,
-                NoiseCacheHandler.NoiseCacheEntry.CAVE_YBARRIER_NOISE,
-                world -> {
-                    FastNoise n = new FastNoise((int) tw.getSeed() * 5);
-                    n.SetNoiseType(FastNoise.NoiseType.Simplex);
-                    n.SetFrequency(0.01f);
-                    return n;
-                }
-        );
         float boundaryNoiseVal = cache.getYBarrierNoise(x & 0xF, z & 0xF);
         if(boundaryNoiseVal == ChunkCache.CHUNKCACHE_INVAL) {
+            // Only look the noise up when the column isn't cached yet.
+            FastNoise boundaryNoise = NoiseCacheHandler.getNoise(
+                    tw,
+                    NoiseCacheHandler.NoiseCacheEntry.CAVE_YBARRIER_NOISE,
+                    world -> {
+                        FastNoise n = new FastNoise((int) tw.getSeed() * 5);
+                        n.SetNoiseType(FastNoise.NoiseType.Simplex);
+                        n.SetFrequency(0.01f);
+                        return n;
+                    }
+            );
             boundaryNoiseVal = 3 * boundaryNoise.GetNoise(x, z);
             cache.cacheYBarrierNoise(x & 0xF, z & 0xF, boundaryNoiseVal);
         }

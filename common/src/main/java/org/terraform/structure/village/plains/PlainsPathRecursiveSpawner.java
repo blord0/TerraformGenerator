@@ -10,6 +10,7 @@ import org.terraform.data.SimpleBlock;
 import org.terraform.data.SimpleLocation;
 import org.terraform.data.Wall;
 import org.terraform.main.TerraformGeneratorPlugin;
+import org.terraform.main.config.TConfig;
 import org.terraform.structure.room.CubeRoom;
 import org.terraform.structure.room.PathPopulatorAbstract;
 import org.terraform.structure.room.PathPopulatorData;
@@ -38,6 +39,15 @@ public class PlainsPathRecursiveSpawner {
     private final ArrayList<RoomPopulatorAbstract> validRooms = new ArrayList<>();
     private final @NotNull SimpleBlock core;
     private final HashMap<SimpleLocation, DirectionalCubeRoom> rooms = new HashMap<>();
+    /**
+     * The same rooms bucketed by the grid cell of their centre, so overlap and
+     * point checks only look at rooms nearby instead of every room.
+     */
+    private final HashMap<Long, ArrayList<DirectionalCubeRoom>> roomGrid = new HashMap<>();
+    private static final int ROOM_GRID_SHIFT = 5; // 32 block cells
+    /** Largest half width (on either axis) of any room registered so far. */
+    private int maxRoomHalfWidth = 0;
+    // Path keys all lie at y = 0 (see the constructor), and room checks are 2D.
     private final HashMap<SimpleLocation, BlockFace> path = new HashMap<>();
     private final HashMap<SimpleLocation, CrossRoad> crossRoads = new HashMap<>();
     private int minRoomWidth = 15;
@@ -227,22 +237,40 @@ public class PlainsPathRecursiveSpawner {
      * @return whether or not a location can hold a cuberoom (no overlaps, not too far etc)
      */
     private boolean isLocationValid(@NotNull SimpleLocation loc) {
-        for (DirectionalCubeRoom room : rooms.values()) {
-            if (room.isPointInside(loc)) {
-                // TerraformGeneratorPlugin.logger.info("Point was inside room. Dying.");
-                return false;
-            }
-        }
+        // Cheapest checks first: range, then the path, then nearby rooms.
         if (loc.distanceSqr(core.getX(), core.getY(), core.getZ()) > Math.pow(range, 2)) {
-            // TerraformGeneratorPlugin.logger.info("Point was beyond range. Dying.");
             return false;
         }
-        // TerraformGeneratorPlugin.logger.info("Point already exists in the path registry");
-        return !path.containsKey(loc);
+        if (path.containsKey(loc)) {
+            return false;
+        }
+        // A room can only contain the point if its centre is within its half
+        // width of it on both axes.
+        int reach = maxRoomHalfWidth;
+        int minCellX = (loc.getX() - reach) >> ROOM_GRID_SHIFT;
+        int maxCellX = (loc.getX() + reach) >> ROOM_GRID_SHIFT;
+        int minCellZ = (loc.getZ() - reach) >> ROOM_GRID_SHIFT;
+        int maxCellZ = (loc.getZ() + reach) >> ROOM_GRID_SHIFT;
+        for (int cx = minCellX; cx <= maxCellX; cx++) {
+            for (int cz = minCellZ; cz <= maxCellZ; cz++) {
+                ArrayList<DirectionalCubeRoom> cell = roomGrid.get(cellKey(cx, cz));
+                if (cell == null) {
+                    continue;
+                }
+                for (DirectionalCubeRoom room : cell) {
+                    if (room.isPointInside(loc)) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
     }
 
     public boolean registerRoom(@NotNull DirectionalCubeRoom room) {
-        // Cannot be below sea level
+        // Cannot be below sea level. This stays the first check: getHighestGround
+        // caches each column's height, and later lookups can reuse that, so
+        // skipping it for rejected rooms could change what gets generated.
         if (core.getPopData()
                 .getType(room.getX(),
                         GenUtils.getHighestGround(core.getPopData(), room.getX(), room.getZ()) + 1,
@@ -251,25 +279,78 @@ public class PlainsPathRecursiveSpawner {
             return false;
         }
 
-        // Cannot overlap another room
-        for (DirectionalCubeRoom other : rooms.values()) {
-            if (other.isOverlapping(room)) {
-                return false;
+        // Cannot overlap another room. Overlap needs the centres to be closer
+        // than the two half widths combined on both axes.
+        int reachX = room.getWidthX() / 2 + maxRoomHalfWidth + 1;
+        int reachZ = room.getWidthZ() / 2 + maxRoomHalfWidth + 1;
+        int minCellX = (room.getX() - reachX) >> ROOM_GRID_SHIFT;
+        int maxCellX = (room.getX() + reachX) >> ROOM_GRID_SHIFT;
+        int minCellZ = (room.getZ() - reachZ) >> ROOM_GRID_SHIFT;
+        int maxCellZ = (room.getZ() + reachZ) >> ROOM_GRID_SHIFT;
+        for (int cx = minCellX; cx <= maxCellX; cx++) {
+            for (int cz = minCellZ; cz <= maxCellZ; cz++) {
+                ArrayList<DirectionalCubeRoom> cell = roomGrid.get(cellKey(cx, cz));
+                if (cell == null) {
+                    continue;
+                }
+                for (DirectionalCubeRoom other : cell) {
+                    if (other.isOverlapping(room)) {
+                        return false;
+                    }
+                }
             }
         }
 
-        // Don't be inside a pathway
-        for (SimpleLocation loc : path.keySet()) {
-            if (room.isPointInside(loc)) {
-                return false;
+        // Don't be inside a pathway. Look up the room's footprint in the path
+        // map, or scan the path if that is smaller.
+        int[] upper = room.getUpperCorner();
+        int[] lower = room.getLowerCorner();
+        long footprint = (long) (upper[0] - lower[0] + 1) * (upper[1] - lower[1] + 1);
+        if (footprint < path.size()) {
+            for (int x = lower[0]; x <= upper[0]; x++) {
+                for (int z = lower[1]; z <= upper[1]; z++) {
+                    if (path.containsKey(new SimpleLocation(x, 0, z))) {
+                        return false;
+                    }
+                }
             }
         }
-        rooms.put(new SimpleLocation(room.getX(), 0, room.getZ()), room);
+        else {
+            for (SimpleLocation loc : path.keySet()) {
+                if (room.isPointInside(loc)) {
+                    return false;
+                }
+            }
+        }
+
+        addRoom(room);
         return true;
     }
 
     public void forceRegisterRoom(@NotNull DirectionalCubeRoom room) {
-        rooms.put(new SimpleLocation(room.getX(), 0, room.getZ()), room);
+        addRoom(room);
+    }
+
+    private void addRoom(@NotNull DirectionalCubeRoom room) {
+        DirectionalCubeRoom replaced = rooms.put(new SimpleLocation(room.getX(), 0, room.getZ()), room);
+        if (replaced != null) {
+            ArrayList<DirectionalCubeRoom> oldCell = roomGrid.get(cellKey(
+                    replaced.getX() >> ROOM_GRID_SHIFT,
+                    replaced.getZ() >> ROOM_GRID_SHIFT
+            ));
+            if (oldCell != null) {
+                oldCell.remove(replaced);
+            }
+        }
+        roomGrid.computeIfAbsent(
+                cellKey(room.getX() >> ROOM_GRID_SHIFT, room.getZ() >> ROOM_GRID_SHIFT),
+                k -> new ArrayList<>()
+        ).add(room);
+        maxRoomHalfWidth = Math.max(maxRoomHalfWidth, Math.max(room.getWidthX(), room.getWidthZ()) / 2);
+    }
+
+    private static long cellKey(int cellX, int cellZ) {
+        return ((long) cellX << 32) | (cellZ & 0xFFFFFFFFL);
     }
 
     public void generate(@NotNull Random random) {
@@ -383,18 +464,20 @@ public class PlainsPathRecursiveSpawner {
                 }
             }
             if (room.getPop() != null) {
-                TerraformGeneratorPlugin.logger.info("Registered: "
-                                                     + room.getPop().getClass().getName()
-                                                     + " at "
-                                                     + room.getX()
-                                                     + " "
-                                                     + room.getY()
-                                                     + " "
-                                                     + room.getZ()
-                                                     + " in a room of size "
-                                                     + room.getWidthX()
-                                                     + "x"
-                                                     + room.getWidthZ());
+                if (TConfig.c.STRUCTURES_VILLAGE_LOG_ROOMS) {
+                    TerraformGeneratorPlugin.logger.info("Registered: "
+                                                         + room.getPop().getClass().getName()
+                                                         + " at "
+                                                         + room.getX()
+                                                         + " "
+                                                         + room.getY()
+                                                         + " "
+                                                         + room.getZ()
+                                                         + " in a room of size "
+                                                         + room.getWidthX()
+                                                         + "x"
+                                                         + room.getWidthZ());
+                }
                 if (preRoomPopulateHook != null) {
                     preRoomPopulateHook.accept(room);
                 }

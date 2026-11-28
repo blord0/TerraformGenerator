@@ -9,6 +9,7 @@ import org.terraform.biome.BiomeSection;
 import org.terraform.coregen.ChunkCache;
 import org.terraform.coregen.bukkit.TerraformGenerator;
 import org.terraform.coregen.populatordata.PopulatorDataAbstract;
+import org.terraform.coregen.populatordata.PopulatorDataPostGen;
 import org.terraform.coregen.populatordata.PopulatorDataSpigotAPI;
 import org.terraform.data.CoordPair;
 import org.terraform.data.SimpleBlock;
@@ -482,6 +483,13 @@ public class GenUtils {
             if (isGroundLike(data.getType(x, cachedY, z)) && !isGroundLike(data.getType(x, cachedY + 1, z))) {
                 return cache.getHighestGround(x, z);
             }
+        }
+
+        // In a live world, everything above the surface heightmap is air, which is
+        // never ground, so the scan can start there instead of at the build limit.
+        if (data instanceof PopulatorDataPostGen postGen) {
+            int surface = postGen.getWorld().getHighestBlockYAt(x, z, org.bukkit.HeightMap.WORLD_SURFACE);
+            y = Math.max(TerraformGeneratorPlugin.injector.getMinY(), Math.min(y, surface));
         }
 
         while (y > TerraformGeneratorPlugin.injector.getMinY()) {

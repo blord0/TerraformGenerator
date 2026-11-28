@@ -20,6 +20,7 @@ import org.terraform.main.TerraformGeneratorPlugin;
 import org.terraform.main.config.TConfig;
 import org.terraform.utils.GenUtils;
 import org.terraform.utils.blockdata.CommonMat;
+import org.terraform.utils.blockdata.DefaultBlockData;
 import org.terraform.utils.datastructs.ConcurrentLRUCache;
 
 import java.util.ArrayList;
@@ -167,7 +168,7 @@ public class TerraformGenerator extends ChunkGenerator {
                 int index = 0;
                 Material[] crust = bank.getHandler().getSurfaceCrust(dontCareRandom);
                 while (index < crust.length) {
-                    chunkData.setBlock(x, (int) (height - index), z, crust[index]);
+                    chunkData.setBlock(x, (int) (height - index), z, DefaultBlockData.of(crust[index]));
                     index++;
                 }
                 // Water for below certain heights
@@ -175,8 +176,15 @@ public class TerraformGenerator extends ChunkGenerator {
 
                 // Carve caves HERE.
                 boolean mustUpdateHeight = true;
+                // The sea filter only depends on the column, so work it out once.
+                boolean seaFilterReady = false;
+                float seaFilter = 0;
                 for (int y = (int) height; y > TerraformGeneratorPlugin.injector.getMinY(); y--) {
-                    if (tw.noiseCaveRegistry.canGenerateCarve(rawX, y, rawZ, height, cache)
+                    if (!seaFilterReady && TConfig.areCavesEnabled()) {
+                        seaFilter = tw.noiseCaveRegistry.getSeaFilter(rawX, rawZ, height, cache);
+                        seaFilterReady = true;
+                    }
+                    if (tw.noiseCaveRegistry.canGenerateCarve(rawX, y, rawZ, height, seaFilter)
                         || !chunkData.getType(x, y, z).isSolid())
                     {
                         chunkData.setBlock(x, y, z, CommonMat.CAVE_AIR);

@@ -1,9 +1,13 @@
 package org.terraform.utils.noise;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.terraform.data.TerraformWorld;
 
+import java.util.IdentityHashMap;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 
 /**
@@ -17,29 +21,77 @@ public class NoiseCacheHandler {
     // set of storable things is bounded by this enum, there's
     // no reason to use a complex cache that frees things lazily - just store
     // everything and leave it there until the world is unloaded.
-    // This is a concurrent hash map instead of a hashmap because there are
-    // some weird instances where the hashmap instance is thrown around different
-    // threads after unpacking.
-    private static final ThreadLocal<ConcurrentHashMap<NoiseCacheKey, FastNoise>> NOISE_CACHE = ThreadLocal.withInitial(
-            ConcurrentHashMap::new);
+    // Each thread keeps its own noise objects, in arrays indexed by entry, so a
+    // lookup is a thread local read and an array index instead of a hash lookup.
+    private static final ThreadLocal<ThreadNoiseCache> NOISE_CACHE = ThreadLocal.withInitial(ThreadNoiseCache::new);
+    private static final int ENTRY_COUNT = NoiseCacheEntry.values().length;
+
+    // Flushes have to reach every thread's cache, but those caches are not
+    // thread safe, so a flush only records the world and bumps the epoch.
+    // Each thread drops flushed worlds itself on its next lookup.
+    private static final AtomicInteger FLUSH_EPOCH = new AtomicInteger();
+    private static final ConcurrentHashMap<TerraformWorld, Integer> FLUSHED_AT = new ConcurrentHashMap<>();
+
     public static void flushNoiseCaches(TerraformWorld tw){
-        for(NoiseCacheKey k:NOISE_CACHE.get().keySet()){
-            if(k.tw.equals(tw)) NOISE_CACHE.get().remove(k);
-        }
+        FLUSHED_AT.put(tw, FLUSH_EPOCH.incrementAndGet());
+        NOISE_CACHE.get().remove(tw);
     }
 
     public static @NotNull FastNoise getNoise(TerraformWorld world,
                                               NoiseCacheEntry entry,
                                               @NotNull Function<TerraformWorld, FastNoise> noiseFunction)
     {
-        NoiseCacheKey key = new NoiseCacheKey(world, entry);
-        FastNoise noise = NOISE_CACHE.get().get(key);
+        FastNoise[] noises = NOISE_CACHE.get().forWorld(world);
+        FastNoise noise = noises[entry.ordinal()];
         if (noise == null) {
             noise = noiseFunction.apply(world);
-            NOISE_CACHE.get().put(key, noise);
+            noises[entry.ordinal()] = noise;
         }
         return noise;
 
+    }
+
+    /**
+     * One thread's noise objects. Worlds are told apart by identity, the same
+     * way the old (world, entry) record keys compared them.
+     */
+    private static final class ThreadNoiseCache {
+        private final IdentityHashMap<TerraformWorld, FastNoise[]> byWorld = new IdentityHashMap<>();
+        private @Nullable TerraformWorld lastWorld;
+        private FastNoise @Nullable [] lastNoises;
+        private int seenEpoch;
+
+        FastNoise[] forWorld(TerraformWorld world) {
+            int epoch = FLUSH_EPOCH.get();
+            if (epoch != seenEpoch) {
+                dropFlushedWorlds(epoch);
+            }
+            if (world == lastWorld && lastNoises != null) {
+                return lastNoises;
+            }
+            FastNoise[] noises = byWorld.computeIfAbsent(world, w -> new FastNoise[ENTRY_COUNT]);
+            lastWorld = world;
+            lastNoises = noises;
+            return noises;
+        }
+
+        /** Drops every world flushed since this thread last looked. */
+        private void dropFlushedWorlds(int epoch) {
+            for (Map.Entry<TerraformWorld, Integer> flushed : FLUSHED_AT.entrySet()) {
+                if (flushed.getValue() > seenEpoch) {
+                    remove(flushed.getKey());
+                }
+            }
+            seenEpoch = epoch;
+        }
+
+        void remove(TerraformWorld world) {
+            byWorld.remove(world);
+            if (world == lastWorld) {
+                lastWorld = null;
+                lastNoises = null;
+            }
+        }
     }
 
     public enum NoiseCacheEntry {
@@ -139,7 +191,6 @@ public class NoiseCacheHandler {
         FRACTALTREES_BASE_NOISE
     }
 
-    public record NoiseCacheKey(TerraformWorld tw, NoiseCacheEntry entry) {}
 
 
 }

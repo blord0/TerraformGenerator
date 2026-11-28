@@ -17,6 +17,7 @@ import org.terraform.data.Wall;
 import org.terraform.main.TerraformGeneratorPlugin;
 import org.terraform.main.config.TConfig;
 import org.terraform.small_items.PlantBuilder;
+import org.terraform.utils.blockdata.DefaultBlockData;
 import org.terraform.utils.blockdata.StairBuilder;
 import org.terraform.utils.blockdata.fixers.v1_16_R1_BlockDataFixer;
 import org.terraform.utils.noise.FastNoise;
@@ -27,6 +28,7 @@ import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 public class BlockUtils {
@@ -367,7 +369,8 @@ public class BlockUtils {
             Material.RED_BED,
             Material.YELLOW_BED
     };
-    private static final HashMap<String, BlockData> deepslateMap = new HashMap<>();
+    // Filled from several generation threads at once.
+    private static final ConcurrentHashMap<String, BlockData> deepslateMap = new ConcurrentHashMap<>();
 
     public static void initBlockUtils() {
         // init ores
@@ -1833,7 +1836,7 @@ public class BlockUtils {
         if (data == null) {
             Material mat = Material.getMaterial("DEEPSLATE_" + target);
             if (mat == null)
-                return Bukkit.createBlockData(target);
+                return DefaultBlockData.of(target);
             else {
                 data = Bukkit.createBlockData(mat);
                 deepslateMap.put("DEEPSLATE_" + target, data);

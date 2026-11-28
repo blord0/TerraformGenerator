@@ -20,6 +20,7 @@ import org.terraform.coregen.bukkit.TerraformGenerator;
 import org.terraform.data.TerraformWorld;
 import org.terraform.main.TerraformGeneratorPlugin;
 import org.terraform.main.config.TConfig;
+import org.terraform.utils.blockdata.DefaultBlockData;
 
 import java.lang.reflect.Method;
 import java.util.Random;
@@ -64,7 +65,8 @@ public class PopulatorDataSpigotAPI extends PopulatorDataAbstract
             NativeGeneratorPatcherPopulator.pushChange(tw.getName(), x, y, z, Bukkit.createBlockData(type));
             return;
         }
-        lr.setType(x, y, z, type);
+        // Same as lr.setType, which builds fresh default data for the material on every call.
+        lr.setBlockData(x, y, z, DefaultBlockData.of(type));
     }
 
     @Override

@@ -507,6 +507,9 @@ public class TConfig extends YamlFileInterface {
     public int STRUCTURES_VILLAGE_SIZE = 300;
     @YamlKey("structures.village.density")
     public double STRUCTURES_VILLAGE_DENSITY = 0.82d;
+    @YamlComment("Log every village building as it is placed. Very noisy with large villages, so only turn it on for debugging.")
+    @YamlKey("structures.village.log-rooms")
+    public boolean STRUCTURES_VILLAGE_LOG_ROOMS = false;
     @YamlKey("structures.swamphut.enabled")
     public boolean STRUCTURES_SWAMPHUT_ENABLED = true;
     @YamlKey("structures.swamphut.spawnratio")
