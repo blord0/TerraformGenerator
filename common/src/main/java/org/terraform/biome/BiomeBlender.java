@@ -17,6 +17,12 @@ import java.util.Collection;
  * other biomes.
  */
 public class BiomeBlender {
+    /**
+     * Converts the biome vote margin into the same steepness the old section
+     * dominance difference had near a border, so gridBlendingFactor keeps its
+     * meaning.
+     */
+    private static final double VOTE_MARGIN_SCALE = 2.25;
     final boolean blendBiomeGrid;
     final boolean blendWater;
     private final TerraformWorld tw;
@@ -106,6 +112,18 @@ public class BiomeBlender {
         Updated to reflect new changes to heightmap and biomes
      */
     public double getGridEdgeFactor(BiomeBank currentBiome, TerraformWorld tw, int x, int z) {
+        if (!BiomeSection.useLegacyLayout()) {
+            // The vote margin is 0 exactly on the biome's border and rises
+            // smoothly to 1 where no other biome has any say. It is scaled up
+            // in the middle of small patches, which would otherwise never get
+            // far from 0.
+            double margin = BiomeSection.getBiomeEdgeMargin(tw, currentBiome, x, z);
+            return Math.max(0, Math.min(1, margin * VOTE_MARGIN_SCALE * gridBlendingFactor));
+        }
+        return getLegacyGridEdgeFactor(currentBiome, tw, x, z);
+    }
+
+    private double getLegacyGridEdgeFactor(BiomeBank currentBiome, TerraformWorld tw, int x, int z) {
         SimpleLocation target = new SimpleLocation(x, 0, z);
         Collection<BiomeSection> sections = BiomeSection.getSurroundingSections(tw, 3, x, z);
 

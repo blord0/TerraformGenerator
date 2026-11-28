@@ -10,20 +10,22 @@
 # What I (blord) changed
 Hello, I wanted to change some stuff that wasn't able to be edited in the config.yml. Here is a list of everything I changed.
 
-Biomes now blend better and are alot less blocky-looking on maps. The picture below has `dithering: 0.08`, `biomesection-bitshifts: 7`, `temperature-frequency: 0.008` and `moisture-frequency: 0.008` as the main changes
+Biomes now blend better and are a lot less blocky-looking on maps. The picture below has `dithering: 0.08`, `biomesection-bitshifts: 7`, `temperature-frequency: 0.008` and `moisture-frequency: 0.008` as the main changes
 ![Better biomes](better_biomes.png)
 
 Biomes also form proper regions now instead of a patchwork. Before, every 128-block biome section picked its biome at random, so biomes rarely got bigger than one section. Now neighbouring sections that share a climate agree on a biome, so you get large forests, cherry groves, taigas etc. with natural borders. The average region width is `biome.region-size` (in biome sections, default `5`). Setting it to `1` switches back to the original biome layout completely (no regions, no climate warping, original border shapes), so an existing world can keep generating without seams as long as its other `biome.*` settings are also left at their old values and `biome.hotbarren-mountain-rarity` is `0`. Worlds made with earlier builds of this fork can't be continued without seams, since no setting reproduces those builds' biome layout. Oceans and mountains are grouped into proper seas and mountain ranges instead of lots of tiny ponds and peaks, using `biome.oceanic-frequency: 0.05` and `biome.mountainous-frequency: 0.05` (were `0.11` and `0.1`). The amount of ocean and mountains is the same, just grouped together. Mountains in hot barren climates (desert, badlands) are very rare, set by `biome.hotbarren-mountain-rarity` (`0` to `0.95`, default `0.7`, roughly 100x rarer than elsewhere; `0` makes them as common as anywhere else)
 
-Villages are now bigger (and in my opinion alot better). Village size (`structures.village.size`, default `300`) and density (`structures.village.density`, default `0.82`) are configurable in `config.yml`. Village layout and shape are hardcoded, so go to [PlainsPathRecursiveSpawner.java](common/src/main/java/org/terraform/structure/village/plains/PlainsPathRecursiveSpawner.java) and [PlainsVillagePopulator.java](common/src/main/java/org/terraform/structure/village/plains/PlainsVillagePopulator.java) to modify the values. Some documentation has been done, but trial and error (or claude) will help alot for fine-tuning
+Biome borders no longer follow the section grid. Every nearby section votes for its biome with a smooth falloff and the biome with the most votes wins, so sections of the same biome merge seamlessly and borders bend around organically instead of showing straight seams, clipped circles or speckled edges. `biome.dithering` now controls how rough those borders are (fraction of a section's width, default `0.08`; `0` gives smooth borders). Large structures are picked for the biome that actually generates where they get built, so a neighbouring biome reaching over a section's centre can't end up with the wrong structure in it. With `biome.region-size: 1` the old borders are kept exactly
+
+Villages are now bigger (and in my opinion a lot better). Village size (`structures.village.size`, default `300`) and density (`structures.village.density`, default `0.82`) are configurable in `config.yml`. Village layout and shape are hardcoded, so go to [PlainsPathRecursiveSpawner.java](common/src/main/java/org/terraform/structure/village/plains/PlainsPathRecursiveSpawner.java) and [PlainsVillagePopulator.java](common/src/main/java/org/terraform/structure/village/plains/PlainsVillagePopulator.java) to modify the values. Some documentation has been done, but trial and error (or claude) will help a lot for fine-tuning
 
 Villages can now also spawn in desert, badlands, snowy taiga, snowy wasteland and jungle. See [VillagePopulator.java](common/src/main/java/org/terraform/structure/village/VillagePopulator.java) if you want to add/remove biomes yourself. Stone bricks and cobblestone in the buildings now swap per biome, so desert gets sandstone and badlands gets red sandstone. Handled in the new [StoneUtils.java](common/src/main/java/org/terraform/utils/StoneUtils.java)
 
 Caves now link up into one big interconnected network instead of separate disconnected pockets, using a new thin winding tunnel type (`SpaghettiCave`) that threads between the existing caves, similar to vanilla. Tunable in `config.yml` under `caves.spaghetti.frequency` and `caves.spaghetti.thickness`, and `caves.structure-suppression-threshold` still keeps caves away from Large Cave structures.
 
-Neither sulfur, dripstone, lush or crystalline caves show up with `/terra locatebiome` since they're painted onto cave interiors rather than being real biomes, so I added `/terra locatecavebiome <sulfur|dripstone|lush|crystalline|deep_dark>` (alias `lcb`) to point you towards a nearby candidate spot instead. Dripstone/crystalline/deep_dark are still a rough estimate, but sulfur and lush now actually generate the candidate chunk and check the real biome data before reporting it back, so those are guaranteed accurate (just a bit slower)
+Neither sulfur, dripstone, lush nor crystalline caves show up with `/terra locatebiome` since they're painted onto cave interiors rather than being real biomes, so I added `/terra locatecavebiome <sulfur|dripstone|lush|crystalline|deep_dark>` (alias `lcb`) to point you towards a nearby candidate spot instead. Dripstone/crystalline/deep_dark are still a rough estimate, but sulfur and lush now actually generate the candidate chunk and check the real biome data before reporting it back, so those are guaranteed accurate (just a bit slower)
 
-Custom stalactites/stalagmites built out of regular blocks (cobbled deepslate wall, cobblestone wall, sandstone wall, ice, etc) can now be turned or/off with `feature_toggle.stalactites`, without touching `cavedecorators`/`decorations` or losing walls/loot/furniture with them. Real pointed dripstone and sulfur spikes are unaffected by this
+Custom stalactites/stalagmites built out of regular blocks (cobbled deepslate wall, cobblestone wall, sandstone wall, ice, etc) can now be turned on/off with `feature_toggle.stalactites`, without touching `cavedecorators`/`decorations` or losing walls/loot/furniture with them. Real pointed dripstone and sulfur spikes are unaffected by this
 
 <!-- TABLE OF CONTENTS -->
 # Table of Contents
@@ -57,10 +59,10 @@ The jar at `buildProj/build/libs/TerraformGenerator{some version}.jar` is the pl
 As for version 24.0.0, for Minecraft 1.21.9 and up, this command will only build for paper.
 
 To build for Spigot, you must:
-1. Run Buildtools with --remapped for --rev 1.21.9 (and likely for every subsequent version)
+1. Run BuildTools with --remapped for --rev 1.21.9 (and likely for every subsequent version)
 2. Change the gradle command to `gradlew buildProj:shadowJar -PincludeSpigot=true`
 
-If this gets too cumbersome, the buildscript may be changed to allowed a flag for building just the latest version.
+If this gets too cumbersome, the buildscript may be changed to allow a flag for building just the latest version.
 
 <h2 name="support">Support</h2>
 

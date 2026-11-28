@@ -83,7 +83,7 @@ public class VillageHousePopulator extends SingleMegaChunkStructurePopulator {
 
         // On ground, spawn dry village houses
         // int[] coords = mc.getCenterBiomeSectionBlockCoords(); // getCoordsFromMegaChunk(tw, mc);
-        BiomeBank biome = mc.getCenterBiomeSection(tw).getBiomeBank();
+        BiomeBank biome = mc.getCenterBiome(tw);
         // if (GenUtils.getHighestGround(data, coords[0], coords[1]) > TerraformGenerator.seaLevel) {
         if (biome == (BiomeBank.DESERT) || biome == (BiomeBank.BADLANDS) || biome == (BiomeBank.ICE_SPIKES)) {
             if (!TConfig.c.STRUCTURES_ANIMALFARM_ENABLED) {

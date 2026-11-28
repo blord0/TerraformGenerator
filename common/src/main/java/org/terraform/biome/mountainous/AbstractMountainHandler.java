@@ -64,9 +64,11 @@ public abstract class AbstractMountainHandler extends BiomeHandler {
         // Let's just not offset the peak. This seems to give a better result.
         SimpleLocation mountainPeak = sect.getCenter();
 
-        double distFromPeak = (1.42 * maxMountainRadius)
+        // Never below 0: a peak further than 1.42 section widths away must not
+        // turn the height negative.
+        double distFromPeak = Math.max(0, (1.42 * maxMountainRadius)
                               - Math.sqrt(Math.pow(x - mountainPeak.getX(), 2)
-                             + Math.pow(z - mountainPeak.getZ(),2));
+                             + Math.pow(z - mountainPeak.getZ(),2)));
 
         double heightMultiplier = maxPeak * (distFromPeak / maxMountainRadius);
         //Now, we need to "connect" the heights of adjacent mountains/oceans.
@@ -77,6 +79,15 @@ public abstract class AbstractMountainHandler extends BiomeHandler {
                 heightMultiplier = Math.min(heightMultiplier, TConfig.c.BIOME_MOUNTAINOUS_CONNECTOR_OCEAN_MULT);
             case MOUNTAINOUS, HIGH_MOUNTAINOUS ->
                 heightMultiplier = Math.max(heightMultiplier, TConfig.c.BIOME_MOUNTAINOUS_CONNECTOR_MOUNT_MULT);
+        }
+
+        // Outside the legacy layout, a mountain biome can reach well into a
+        // neighbouring section, far from its peak, where the multiplier gets
+        // close to 0 and would dig a pit down towards the bottom of the world.
+        // Never let the mountain drop below the land it rises from there.
+        // (The legacy layout keeps its old heights.)
+        if (!BiomeSection.useLegacyLayout()) {
+            heightMultiplier = Math.max(1, heightMultiplier);
         }
 
         height = height * heightMultiplier;

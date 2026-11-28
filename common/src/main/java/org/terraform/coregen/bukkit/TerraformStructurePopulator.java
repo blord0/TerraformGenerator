@@ -40,7 +40,7 @@ public class TerraformStructurePopulator extends BlockPopulator {
     public TerraformStructurePopulator(TerraformWorld tw) {
         this.tw = tw;
         this.jigsawCache = new ConcurrentLRUCache<>("jigsawCache",20, (mc)->{
-            BiomeBank biome = mc.getCenterBiomeSection(tw).getBiomeBank();
+            BiomeBank biome = mc.getCenterBiome(tw);
             SingleMegaChunkStructurePopulator spop = getMegachunkStructure(mc, tw, biome);
             if (spop == null) {
                 return null;
@@ -142,7 +142,7 @@ public class TerraformStructurePopulator extends BlockPopulator {
 
         // Spawn large structures
         MegaChunk mc = new MegaChunk(chunk.getX(), chunk.getZ());
-        BiomeBank biome = mc.getCenterBiomeSection(tw).getBiomeBank();
+        BiomeBank biome = mc.getCenterBiome(tw);
 
         // Special Case
         if (TConfig.areStructuresEnabled() && new StrongholdPopulator().canSpawn(

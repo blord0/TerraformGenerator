@@ -165,6 +165,7 @@ public class TConfig extends YamlFileInterface {
     @YamlComment("Average width of a biome region, in biome sections. Neighbouring sections in the same region pick the same biome when their climate allows it, so biomes form large areas instead of a section-sized patchwork. Set to 1 for the old behaviour where every section picks its own biome.")
     @YamlKey("biome.region-size")
     public float BIOME_REGION_SIZE = 5f;
+    @YamlComment("Roughness of biome borders: the strength of the finest layer of border warping, as a fraction of a biome section's width (0.08 moves borders by up to about 10 blocks at the default section size). 0 gives smooth borders that only follow the broad warping; values above 0.25 are treated as 0.25. With biome.region-size set to 1 (old layout) this keeps its old meaning: random per-block noise added to section dominance.")
     @YamlKey("biome.dithering")
     public double BIOME_DITHER = 0.08d;
     @YamlComment("Controls the size of each biome. Changing this also changes the distance between each structure. The default 7 means that each biome is 2^7=128 blocks wide.")

@@ -74,7 +74,7 @@ public class StructureRegistry {
                         tw,
                         coords.x() >> 4,
                         coords.z() >> 4,
-                        mc.getCenterBiomeSection(tw).getBiomeBank()
+                        mc.getCenterBiome(tw)
                 ))
                 {
                     pops[size] = pop;
@@ -95,7 +95,7 @@ public class StructureRegistry {
                     if (TConfig.areStructuresEnabled() && pop.canSpawn(tw,
                             coords.x() >> 4,
                             coords.z() >> 4,
-                            mc.getCenterBiomeSection(tw).getBiomeBank()
+                            mc.getCenterBiome(tw)
                     ))
                     {
                         pops[size] = pop;

@@ -534,7 +534,10 @@ public enum BiomeBank {
             BiomeBank replacement = null;
 
             // If the ocean handler wants to force a beach default, it will be a beach default.
-            if (!bank.getHandler().forceDefaultToBeach()) {
+            if (!bank.getHandler().forceDefaultToBeach() && !BiomeSection.useLegacyLayout()) {
+                replacement = BiomeSection.getStrongestDryBiome(tw, rawX, rawZ);
+            }
+            else if (!bank.getHandler().forceDefaultToBeach()) {
                 int highestDom = Integer.MIN_VALUE;
                 for (BiomeSection sect : BiomeSection.getSurroundingSections(tw, rawX, rawZ)) {
                     if (debugPrint) {

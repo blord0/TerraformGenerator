@@ -26,7 +26,7 @@ public class StructureBufferDistanceHandler {
 
         boolean[] canDecorate = new boolean[]{true,true};
         MegaChunk mc = new MegaChunk(chunkX, chunkZ);
-        BiomeBank biome = mc.getCenterBiomeSection(tw).getBiomeBank();
+        BiomeBank biome = mc.getCenterBiome(tw);
         for (StructurePopulator structPop : StructureRegistry.getLargeStructureForMegaChunk(tw, mc)) {
             if (structPop == null) {
                 continue;

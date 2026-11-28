@@ -204,15 +204,54 @@ public class GenUtils {
         );
         int radius = 0;
 
+        boolean legacy = BiomeSection.useLegacyLayout();
         while (true) {
             for (BiomeSection sect : center.getRelativeSurroundingSections(radius)) {
                 if (sect.getBiomeBank() == biome) {
                     SimpleLocation sectionCenter = sect.getCenter();
-                    return new Vector2f(sectionCenter.getX(), sectionCenter.getZ());
+                    if (legacy) {
+                        return new Vector2f(sectionCenter.getX(), sectionCenter.getZ());
+                    }
+                    // Outside the legacy layout, neighbouring biomes can take
+                    // over parts of a section (even its centre), so return a
+                    // point where the biome really is.
+                    SimpleLocation inside = findBiomeInSection(tw, biome, sect);
+                    if (inside != null) {
+                        return new Vector2f(inside.getX(), inside.getZ());
+                    }
                 }
                 radius++;
             }
         }
+    }
+
+    /**
+     * @return the point closest to the section's centre, on a 16 block grid,
+     * where the given biome actually generates, or null if there is none.
+     */
+    private static @Nullable SimpleLocation findBiomeInSection(TerraformWorld tw,
+                                                               @NotNull BiomeBank biome,
+                                                               @NotNull BiomeSection sect)
+    {
+        SimpleLocation sectionCenter = sect.getCenter();
+        int half = BiomeSection.sectionWidth / 2;
+        SimpleLocation best = null;
+        long bestDistSq = Long.MAX_VALUE;
+        for (int dx = -half; dx < half; dx += 16) {
+            for (int dz = -half; dz < half; dz += 16) {
+                long distSq = (long) dx * dx + (long) dz * dz;
+                if (distSq >= bestDistSq) {
+                    continue;
+                }
+                int x = sectionCenter.getX() + dx;
+                int z = sectionCenter.getZ() + dz;
+                if (BiomeBank.calculateHeightIndependentBiome(tw, x, z) == biome) {
+                    best = new SimpleLocation(x, 0, z);
+                    bestDistSq = distSq;
+                }
+            }
+        }
+        return best;
     }
 
     public static Object weightedChoice(@NotNull Random rand, Object @NotNull ... candidates) {

@@ -154,6 +154,25 @@ public class MegaChunk {
         return BiomeBank.getBiomeSectionFromBlockCoords(tw, coords.x(), coords.z());
     }
 
+    /**
+     * The biome large structures in this mega chunk are picked for. They are
+     * built at {@link #getCenterBiomeSectionBlockCoords()}, so this is the
+     * biome actually generated there. Outside the legacy layout that isn't
+     * always the centre section's own biome, since a neighbouring biome can
+     * reach over a section's centre.
+     * <br><br>
+     * Structure placement, the structure locator and the structure buffer
+     * checks must all use this, so that they agree with each other.
+     */
+    public @NotNull BiomeBank getCenterBiome(TerraformWorld tw) {
+        if (BiomeSection.useLegacyLayout()) {
+            // A section always owns its own centre in the legacy layout.
+            return getCenterBiomeSection(tw).getBiomeBank();
+        }
+        CoordPair coords = getCenterBiomeSectionBlockCoords();
+        return BiomeBank.calculateHeightIndependentBiome(tw, coords.x(), coords.z());
+    }
+
     public boolean containsXZBlockCoords(int x, int z) {
         MegaChunk mc = new MegaChunk(x, 0, z);
         return mc.equals(this);

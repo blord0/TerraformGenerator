@@ -170,7 +170,7 @@ public class StructureLocator {
                 if (coords == null) {
                     continue;
                 }
-                BiomeBank biome = mc.getCenterBiomeSection(tw).getBiomeBank();
+                BiomeBank biome = mc.getCenterBiome(tw);
                 // Right bitshift of 4 is conversion from block coords to chunk coords.
 
                 if (TConfig.areStructuresEnabled() && populator.canSpawn(

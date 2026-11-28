@@ -35,6 +35,12 @@ public class BiomeSection {
     private @Nullable BiomeBank biome;
     private FastNoise shapeNoise;
 
+    // Shape of this section's biome vote (see BiomeVote). Unused in legacy layout.
+    double voteCenterX;
+    double voteCenterZ;
+    double voteRadiusSq;
+    double voteInvRadiusSq;
+
     // Macro warp bends the climate/ocean/mountain sampling fields without moving
     // the physical BiomeSection used by SectionBlurCache.
     private static final float MACRO_WARP_FREQUENCY = 0.0007f;
@@ -56,7 +62,7 @@ public class BiomeSection {
      * no climate warp, no shifted dominance centres and the original shape
      * noise strength. Lets existing worlds keep generating seamlessly.
      */
-    private static boolean useLegacyLayout() {
+    public static boolean useLegacyLayout() {
         return TConfig.c.BIOME_REGION_SIZE <= 1;
     }
 
@@ -274,7 +280,49 @@ public class BiomeSection {
         return sections;
     }
 
+    /**
+     * @return the section that owns this block. Its biome is always the one
+     * BiomeBank.calculateHeightIndependentBiome returns here. Outside the
+     * legacy layout this is the block's own section if it has the winning
+     * biome, otherwise a section of the winning biome whose centre is within
+     * sqrt(2) section widths of the block, like with the old layout (features
+     * such as mountain peaks are centred on it).
+     */
     public static @NotNull BiomeSection getMostDominantSection(@NotNull TerraformWorld tw, int x, int z) {
+        if (useLegacyLayout()) {
+            return getMostDominantSectionLegacy(tw, x, z);
+        }
+        return BiomeVote.at(tw, x, z).getWinningSection(tw);
+    }
+
+    /**
+     * How firmly a biome holds this block: (its vote - the best other biome's
+     * vote) / all votes. Positive inside the biome, exactly 0 on its border,
+     * 1 where no other biome has any say, negative outside it.
+     * Not meaningful in the legacy layout.
+     */
+    public static double getBiomeVoteMargin(@NotNull TerraformWorld tw, @NotNull BiomeBank biome, int x, int z) {
+        return BiomeVote.at(tw, x, z).getMargin(biome);
+    }
+
+    /**
+     * Like {@link #getBiomeVoteMargin}, but scaled up in the middle of small
+     * patches of the biome, so they can still reach a full edge factor. Exactly
+     * 0 on the biome's border. Not meaningful in the legacy layout.
+     */
+    public static double getBiomeEdgeMargin(@NotNull TerraformWorld tw, @NotNull BiomeBank biome, int x, int z) {
+        return BiomeVote.at(tw, x, z).getEdgeMargin(biome);
+    }
+
+    /**
+     * @return the dry biome with the strongest vote at this block, or null if
+     * no dry biome reaches it. Not meaningful in the legacy layout.
+     */
+    public static @Nullable BiomeBank getStrongestDryBiome(@NotNull TerraformWorld tw, int x, int z) {
+        return BiomeVote.at(tw, x, z).getStrongestDryBiome();
+    }
+
+    private static @NotNull BiomeSection getMostDominantSectionLegacy(@NotNull TerraformWorld tw, int x, int z) {
 
         double dither = TConfig.c.BIOME_DITHER;
         Random locationBasedRandom = new Random(Objects.hash(tw.getSeed(), x, z));
@@ -307,6 +355,12 @@ public class BiomeSection {
         shapeNoise.SetFractalOctaves(3);
         shapeNoise.SetFrequency(0.01f);
         this.biome = this.parseBiomeBank();
+
+        double[] vote = BiomeVote.sectionVoteShape(tw, x, z);
+        this.voteCenterX = vote[0];
+        this.voteCenterZ = vote[1];
+        this.voteRadiusSq = vote[2] * vote[2];
+        this.voteInvRadiusSq = 1 / this.voteRadiusSq;
     }
 
     public @NotNull Random getSectionRandom() {
