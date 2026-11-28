@@ -214,7 +214,10 @@ public class TConfig extends YamlFileInterface {
     @YamlKey("biome.snowymountains.weight")
     public int BIOME_SNOWY_MOUNTAINS_WEIGHT = 1;
     @YamlKey("biome.birchmountains.weight")
-    public int BIOME_BIRCH_MOUNTAINS_WEIGHT = 1;
+    public int BIOME_BIRCH_MOUNTAINS_WEIGHT = 2;
+    @YamlComment("Set to 0 to keep worlds made before Cherry Mountains existed generating the same way (with biome.birchmountains.weight left at what it was).")
+    @YamlKey("biome.cherrymountains.weight")
+    public int BIOME_CHERRY_MOUNTAINS_WEIGHT = 1;
     @YamlKey("biome.paintedhills.weight")
     public int BIOME_PAINTED_HILLS_WEIGHT = 1;
     @YamlKey("biome.shatteredsavanna.weight")

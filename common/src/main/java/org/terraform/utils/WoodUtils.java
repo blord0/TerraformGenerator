@@ -22,7 +22,7 @@ public class WoodUtils {
                  FROZEN_RIVER, DEEP_COLD_OCEAN, DEEP_FROZEN_OCEAN, ICY_BEACH, ICE_SPIKES ->
                     wood.getWood(WoodSpecies.SPRUCE);
             case SANDY_BEACH, JUNGLE, JUNGLE_RIVER, BAMBOO_FOREST -> wood.getWood(WoodSpecies.JUNGLE);
-            case BLACK_OCEAN, DEEP_BLACK_OCEAN, CHERRY_GROVE, DARK_FOREST, DARK_FOREST_RIVER, DARK_FOREST_BEACH ->
+            case BLACK_OCEAN, DEEP_BLACK_OCEAN, CHERRY_GROVE, CHERRY_MOUNTAINS, DARK_FOREST, DARK_FOREST_RIVER, DARK_FOREST_BEACH ->
                     wood.getWood(WoodSpecies.DARK_OAK);
             case PALE_FOREST -> wood.getWood(WoodSpecies.PALE_OAK);
             case DAPPLED_FOREST, DAPPLEDFOREST_BEACH ->  wood.getWood(WoodSpecies.POPLAR);

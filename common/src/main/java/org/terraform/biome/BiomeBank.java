@@ -40,6 +40,11 @@ public enum BiomeBank {
             BiomeClimate.COLD,
             TConfig.c.BIOME_BIRCH_MOUNTAINS_WEIGHT
     ),
+    CHERRY_MOUNTAINS(new CherryMountainsHandler(),
+            BiomeType.MOUNTAINOUS,
+            BiomeClimate.COLD,
+            TConfig.c.BIOME_CHERRY_MOUNTAINS_WEIGHT
+    ),
     ROCKY_MOUNTAINS(new RockyMountainsHandler(),
             BiomeType.MOUNTAINOUS,
             BiomeClimate.TRANSITION,

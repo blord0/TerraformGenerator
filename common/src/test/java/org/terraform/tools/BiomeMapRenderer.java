@@ -434,6 +434,7 @@ public final class BiomeMapRenderer {
             // Mountains
             put("SNOWY_MOUNTAINS", 0xDDE4EA);
             put("BIRCH_MOUNTAINS", 0x8AA060);
+            put("CHERRY_MOUNTAINS", 0xC07AA0);
             put("ROCKY_MOUNTAINS", 0x8A8A8A);
             put("FORESTED_MOUNTAINS", 0x4A7040);
             put("SHATTERED_SAVANNA", 0xA0985A);

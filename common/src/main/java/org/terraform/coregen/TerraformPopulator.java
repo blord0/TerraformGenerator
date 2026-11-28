@@ -118,6 +118,7 @@ public class TerraformPopulator extends BlockPopulator {
                     TConfig.c.ORE_EMERALD_MAXSPAWNHEIGHT,
                     false,
                     BiomeBank.BIRCH_MOUNTAINS,
+                    BiomeBank.CHERRY_MOUNTAINS,
                     BiomeBank.ROCKY_MOUNTAINS,
                     BiomeBank.SNOWY_MOUNTAINS,
                     BiomeBank.FORESTED_MOUNTAINS,
