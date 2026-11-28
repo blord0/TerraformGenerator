@@ -20,6 +20,12 @@ public class BiomeSection {
     public static final int minSize = sectionWidth;
     public static final int dominanceThreshold = (int) (0.35 * sectionWidth);
     public static final int dominanceThresholdSquared = dominanceThreshold*dominanceThreshold;
+    /**
+     * getOceanLevel() and getMountainLevel() are Simplex noise scaled by this.
+     * The noise stays within about -0.99..0.99, so the levels stay within
+     * about -49.4..49.4.
+     */
+    public static final double NOISE_LEVEL_SCALE = 50.0;
     private final int x;
     private final int z;
     private final TerraformWorld tw;
@@ -46,6 +52,15 @@ public class BiomeSection {
             new ConcurrentHashMap<>();
 
     /**
+     * biome.region-size &lt;= 1 restores the original biome layout exactly:
+     * no climate warp, no shifted dominance centres and the original shape
+     * noise strength. Lets existing worlds keep generating seamlessly.
+     */
+    private static boolean useLegacyLayout() {
+        return TConfig.c.BIOME_REGION_SIZE <= 1;
+    }
+
+    /**
      * Block x and z
      */
     protected BiomeSection(TerraformWorld tw, int x, int z) {
@@ -67,6 +82,7 @@ public class BiomeSection {
         private final FastNoise detailZ;
         private final FastNoise centerX;
         private final FastNoise centerZ;
+        private final FastNoise region;
 
         private BiomeWarpNoise(long seed) {
             macroX = createNoise((int) (seed ^ 0x4F1BBCDCL), MACRO_WARP_FREQUENCY, 2);
@@ -78,6 +94,14 @@ public class BiomeSection {
             // drift coherently rather than jittering independently.
             centerX = createNoise((int) (seed ^ 0x31A54C79L), 0.0025f, 2);
             centerZ = createNoise((int) (seed ^ 0x6D2B79F1L), 0.0025f, 2);
+
+            // Voronoi cells, sampled in section units. Every section whose warped
+            // centre lands in the same cell gets the same value, which groups
+            // neighbouring sections into one biome region.
+            region = new FastNoise((int) (seed ^ 0x2C1B3C6DL));
+            region.SetNoiseType(NoiseType.Cellular);
+            region.SetCellularReturnType(FastNoise.CellularReturnType.CellValue);
+            region.SetFrequency(1f / Math.max(1f, TConfig.c.BIOME_REGION_SIZE));
         }
     }
 
@@ -99,10 +123,16 @@ public class BiomeSection {
      * ocean and mountain noise. Physical section coordinates are unchanged.
      */
     private int @NotNull [] getWarpedSampleBlockCoords() {
-        BiomeWarpNoise noise = getWarpNoise(tw);
         SimpleLocation physicalCenter = getCenter();
         int rawX = physicalCenter.getX();
         int rawZ = physicalCenter.getZ();
+        if (useLegacyLayout()) {
+            // Centre >> bitshifts is the section coord, which is what the
+            // original code sampled the climate/ocean/mountain noise at.
+            return new int[] {rawX, rawZ};
+        }
+
+        BiomeWarpNoise noise = getWarpNoise(tw);
 
         double offsetX =
                 noise.macroX.GetNoise(rawX, rawZ) * MACRO_WARP_STRENGTH
@@ -119,12 +149,49 @@ public class BiomeSection {
     }
 
     /**
+     * @return a value in [0,1) shared by every section in the same biome region.
+     * Used to pick the biome from the climate's contenders, so neighbouring
+     * sections with the same climate and type agree on a biome.
+     * <br><br>
+     * FastNoise's CellValue hashes each cell with a fixed seed of 0, so on its
+     * own it would give the same value per cell in every world. It is only used
+     * to tell cells apart here: the cell's value is mixed with the world seed
+     * and the biome type, so each world gets its own picks and the flat,
+     * mountain and ocean lists of one region are picked independently.
+     */
+    public double getBiomeRegionValue(@NotNull BiomeType type) {
+        int[] warped = getWarpedSampleBlockCoords();
+        float cell = getWarpNoise(tw).region.GetNoise(
+                warped[0] / (float) sectionWidth,
+                warped[1] / (float) sectionWidth
+        );
+        long h = Float.floatToIntBits(cell);
+        h = mix64(h * 0x9E3779B97F4A7C15L + tw.getSeed());
+        h = mix64(h ^ (type.ordinal() + 1) * 0xC2B2AE3D27D4EB4FL);
+        // Top 53 bits as a double in [0,1)
+        return (h >>> 11) * 0x1.0p-53;
+    }
+
+    /** MurmurHash3 64-bit finaliser: spreads every input bit over the output. */
+    private static long mix64(long h) {
+        h ^= h >>> 33;
+        h *= 0xFF51AFD7ED558CCDL;
+        h ^= h >>> 33;
+        h *= 0xC4CEB9FE1A85EC53L;
+        h ^= h >>> 33;
+        return h;
+    }
+
+    /**
      * Returns a safely shifted centre used only for dominance comparisons.
      * Bounds and cache ownership still use the physical section.
      */
     private @NotNull SimpleLocation getDominanceCenter() {
-        BiomeWarpNoise noise = getWarpNoise(tw);
         SimpleLocation center = getCenter();
+        if (useLegacyLayout()) {
+            return center;
+        }
+        BiomeWarpNoise noise = getWarpNoise(tw);
         double maxShift = sectionWidth * DOMINANCE_CENTER_SHIFT_FACTOR;
 
         int shiftedX = center.getX()
@@ -294,7 +361,7 @@ public class BiomeSection {
 
         double equationResult = Math.pow(xOffset, 2) / Math.pow(radius, 2)
                                 + Math.pow(zOffset, 2) / Math.pow(radius, 2)
-                                + 0.9 * shapeNoise.GetNoise(xOffset, zOffset);
+                                + (useLegacyLayout() ? 0.7 : 0.9) * shapeNoise.GetNoise(xOffset, zOffset);
 
         return (float) (1 - equationResult);
     }
@@ -454,7 +521,7 @@ public class BiomeSection {
         return tw.getOceanicNoise().GetNoise(
                 warped[0] >> bitshifts,
                 warped[1] >> bitshifts
-        ) * 50.0;
+        ) * NOISE_LEVEL_SCALE;
     }
 
     public double getMountainLevel() {
@@ -462,6 +529,6 @@ public class BiomeSection {
         return tw.getMountainousNoise().GetNoise(
                 warped[0] >> bitshifts,
                 warped[1] >> bitshifts
-        ) * 50.0;
+        ) * NOISE_LEVEL_SCALE;
     }
 }

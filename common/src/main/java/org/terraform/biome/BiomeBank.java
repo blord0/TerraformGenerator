@@ -690,16 +690,25 @@ public enum BiomeBank {
         else {
             // If it isn't an ocean, mountains may be plausible.
             double mountainousNoise = section.getMountainLevel();
+            double mountainousThreshold = TConfig.c.BIOME_MOUNTAINOUS_THRESHOLD;
+            double highMountainousThreshold = TConfig.c.BIOME_HIGH_MOUNTAINOUS_THRESHOLD;
             if (climate == BiomeClimate.HOT_BARREN) {
-                // Desert-type climates need proportionally stronger noise to
-                // qualify as mountainous, making them rarer there specifically.
-                mountainousNoise /= TConfig.c.BIOME_HOTBARREN_MOUNTAIN_RARITY_MULTIPLIER;
+                // Hot barren climates only get the strongest peaks. Both
+                // thresholds move part of the way towards the noise ceiling,
+                // so mountains there stay possible but very rare. Capped at
+                // 0.95 because the noise never quite reaches the full scale.
+                double rarity = TConfig.c.BIOME_HOTBARREN_MOUNTAIN_RARITY;
+                rarity = Double.isNaN(rarity) ? 0 : Math.max(0, Math.min(0.95, rarity));
+                mountainousThreshold = Math.max(mountainousThreshold,
+                        mountainousThreshold + (BiomeSection.NOISE_LEVEL_SCALE - mountainousThreshold) * rarity);
+                highMountainousThreshold = Math.max(highMountainousThreshold,
+                        highMountainousThreshold + (BiomeSection.NOISE_LEVEL_SCALE - highMountainousThreshold) * rarity);
             }
             if (mountainousNoise > 0) {
-                if (mountainousNoise >= TConfig.c.BIOME_HIGH_MOUNTAINOUS_THRESHOLD) {
+                if (mountainousNoise >= highMountainousThreshold) {
                     targetType = BiomeType.HIGH_MOUNTAINOUS;
                 }
-                else if (mountainousNoise >= TConfig.c.BIOME_MOUNTAINOUS_THRESHOLD) {
+                else if (mountainousNoise >= mountainousThreshold) {
                     targetType = BiomeType.MOUNTAINOUS;
                 }
             }
@@ -729,8 +738,6 @@ public enum BiomeBank {
             }
         }
 
-        Collections.shuffle(contenders, sectionRand);
-
         if (contenders.isEmpty()) {
             TerraformGeneratorPlugin.logger.info("Defaulted for: "
                                                  + temperature
@@ -750,8 +757,15 @@ public enum BiomeBank {
                 case HIGH_MOUNTAINOUS -> BiomeBank.valueOf(TConfig.c.BIOME_DEFAULT_HIGHMOUNTAINOUS);
             };
         }
-        else {
+        else if (TConfig.c.BIOME_REGION_SIZE <= 1) {
+            // Old behaviour: every section picks independently
+            Collections.shuffle(contenders, sectionRand);
             return contenders.get(0);
+        }
+        else {
+            // Contenders are in a fixed (enum) order, so the same region value
+            // picks the same biome for every section in that region.
+            return contenders.get((int) (section.getBiomeRegionValue(targetType) * contenders.size()));
         }
     }
 

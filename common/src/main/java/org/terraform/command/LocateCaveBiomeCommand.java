@@ -272,6 +272,12 @@ public class LocateCaveBiomeCommand extends TerraCommand {
                                     int chunkX,
                                     int chunkZ)
     {
+        // On Paper/Folia the scheduler already loaded the chunk and this returns
+        // straight away. Spigot's scheduler doesn't load anything, and
+        // getBiome on an unloaded chunk falls back to the biome provider instead
+        // of the painted cave biomes, so make sure it is fully generated first.
+        world.getChunkAt(chunkX, chunkZ);
+
         int baseX = chunkX << 4;
         int baseZ = chunkZ << 4;
         for (int y = tw.minY; y < tw.maxY; y += 4) {

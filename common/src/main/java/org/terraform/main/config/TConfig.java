@@ -110,12 +110,13 @@ public class TConfig extends YamlFileInterface {
     public float BIOME_MOUNTAINOUS_CONNECTOR_MOUNT_MULT = 1.7f;
     @YamlKey("biome.highmountains-threshold")
     public float BIOME_HIGH_MOUNTAINOUS_THRESHOLD = 20.5f;
-    @YamlKey("biome.hotbarren-mountain-rarity-multiplier")
-    public double BIOME_HOTBARREN_MOUNTAIN_RARITY_MULTIPLIER = 4d;
+    @YamlComment("How much rarer mountains are in hot barren climates (desert, badlands), from 0.0 to 0.95 (higher values are treated as 0.95). 0 means as common as anywhere else. Raises the mountain and high-mountain thresholds this fraction of the way towards the strongest possible mountain noise, so only the strongest peaks qualify. The default 0.7 makes them roughly 100x rarer (around 0.2-0.35% of hot barren sections depending on the seed, about half of those high mountains).")
+    @YamlKey("biome.hotbarren-mountain-rarity")
+    public double BIOME_HOTBARREN_MOUNTAIN_RARITY = 0.7d;
     @YamlKey("biome.mountainous-frequency")
-    public double BIOME_MOUNTAINOUS_FREQUENCY = 0.1d;
+    public double BIOME_MOUNTAINOUS_FREQUENCY = 0.05d;
     @YamlKey("biome.oceanic-frequency")
-    public float BIOME_OCEANIC_FREQUENCY = 0.11f;
+    public float BIOME_OCEANIC_FREQUENCY = 0.05f;
     @YamlKey("biome.oceanic-threshold")
     public float BIOME_OCEANIC_THRESHOLD = 22f;
     @YamlKey("biome.cave.crystalline-cluster.separation")
@@ -161,6 +162,9 @@ public class TConfig extends YamlFileInterface {
 
     @YamlKey("biome.deep-oceanic-threshold")
     public float BIOME_DEEP_OCEANIC_THRESHOLD = 27f;
+    @YamlComment("Average width of a biome region, in biome sections. Neighbouring sections in the same region pick the same biome when their climate allows it, so biomes form large areas instead of a section-sized patchwork. Set to 1 for the old behaviour where every section picks its own biome.")
+    @YamlKey("biome.region-size")
+    public float BIOME_REGION_SIZE = 5f;
     @YamlKey("biome.dithering")
     public double BIOME_DITHER = 0.08d;
     @YamlComment("Controls the size of each biome. Changing this also changes the distance between each structure. The default 7 means that each biome is 2^7=128 blocks wide.")
