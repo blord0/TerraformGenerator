@@ -9,6 +9,8 @@ import org.terraform.utils.noise.FastNoise.NoiseType;
 
 import java.lang.ref.WeakReference;
 import java.util.Arrays;
+import java.util.EnumSet;
+import java.util.Set;
 
 /**
  * Decides which biome owns a block (outside the legacy layout).
@@ -552,20 +554,35 @@ final class BiomeVote {
      * outside the biome.
      */
     double getEdgeMargin(@NotNull BiomeBank biome) {
-        int index = -1;
+        return getEdgeMargin(EnumSet.of(biome));
+    }
+
+    /**
+     * Like {@link #getEdgeMargin(BiomeBank)}, but treats a group of biomes as
+     * one: their votes count together, and only biomes outside the group make
+     * an edge. For variants of one biome that should blend into each other
+     * seamlessly. With a single biome it gives exactly the same result.
+     */
+    double getEdgeMargin(@NotNull Set<BiomeBank> group) {
+        boolean inVote = false;
+        double own = 0;
+        double ownGradX = 0;
+        double ownGradZ = 0;
         double bestOther = 0;
         for (int i = 0; i < count; i++) {
-            if (biomes[i] == biome) {
-                index = i;
+            if (group.contains(biomes[i])) {
+                inVote = true;
+                own += scores[i];
+                ownGradX += gradX[i];
+                ownGradZ += gradZ[i];
             }
             else if (scores[i] > bestOther) {
                 bestOther = scores[i];
             }
         }
-        if (index < 0) {
+        if (!inVote) {
             return -bestOther / total;
         }
-        double own = scores[index];
         double margin = (own - bestOther) / total;
         if (margin <= 0) {
             return margin;
@@ -578,12 +595,12 @@ final class BiomeVote {
         double invTotalSq = 1 / (total * total);
         double distance = Double.POSITIVE_INFINITY;
         for (int i = 0; i < count; i++) {
-            if (i == index) {
+            if (group.contains(biomes[i])) {
                 continue;
             }
             double diff = own - scores[i];
-            double mx = ((gradX[index] - gradX[i]) * total - diff * totalGradX) * invTotalSq;
-            double mz = ((gradZ[index] - gradZ[i]) * total - diff * totalGradZ) * invTotalSq;
+            double mx = ((ownGradX - gradX[i]) * total - diff * totalGradX) * invTotalSq;
+            double mz = ((ownGradZ - gradZ[i]) * total - diff * totalGradZ) * invTotalSq;
             double steepness = Math.sqrt(mx * mx + mz * mz);
             if (diff < distance * total * steepness) {
                 distance = diff / (total * steepness);

@@ -410,6 +410,12 @@ public final class BiomeMapRenderer {
             put("GORGE", 0x8C7A5A);
             put("PETRIFIED_CLIFFS", 0xA89070);
             put("ARCHED_CLIFFS", 0xC09060);
+            put("CHERRY_ARCHED_CLIFFS", 0xD8A0A8);
+            put("FLOWER_ARCHED_CLIFFS", 0xA0B060);
+            put("RED_ROCK_ARCHED_CLIFFS", 0xB8603A);
+            put("LUSH_ARCHED_CLIFFS", 0x5FA048);
+            put("SNOWY_ARCHED_CLIFFS", 0xD8E4EC);
+            put("SCARLET_ARCHED_CLIFFS", 0xC8402A);
             put("SAVANNA", 0xBFB755);
             put("MUDDY_BOG", 0x6B6A3A);
             put("FOREST", 0x2F7A2F);

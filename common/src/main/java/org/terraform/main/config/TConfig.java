@@ -275,7 +275,25 @@ public class TConfig extends YamlFileInterface {
     @YamlKey("biome.petrifiedcliffs.weight")
     public int BIOME_PETRIFIEDCLIFFS_WEIGHT = 6;
     @YamlKey("biome.archedcliffs.weight")
-    public int BIOME_ARCHED_CLIFFS_WEIGHT = 6;
+    public int BIOME_ARCHED_CLIFFS_WEIGHT = 4;
+    @YamlKey("biome.cherryarchedcliffs.weight")
+    @YamlComment("Weight of Cherry Arched Cliffs; Cherry and Flower Forest Arched Cliffs together default to one custom variant per two normal variants, split evenly.")
+    public int BIOME_CHERRY_ARCHED_CLIFFS_WEIGHT = 1;
+    @YamlKey("biome.flowerarchedcliffs.weight")
+    @YamlComment("Weight of Flower Forest Arched Cliffs; Cherry and Flower Forest Arched Cliffs together default to one custom variant per two normal variants, split evenly.")
+    public int BIOME_FLOWER_ARCHED_CLIFFS_WEIGHT = 1;
+    @YamlKey("biome.redrockarchedcliffs.weight")
+    @YamlComment("Weight of Red Rock Arched Cliffs, red sandstone and terracotta arches in hot, dry climates.")
+    public int BIOME_RED_ROCK_ARCHED_CLIFFS_WEIGHT = 1;
+    @YamlKey("biome.lusharchedcliffs.weight")
+    @YamlComment("Weight of Lush Arched Cliffs, mossy azalea-covered arches in humid climates.")
+    public int BIOME_LUSH_ARCHED_CLIFFS_WEIGHT = 2;
+    @YamlKey("biome.snowyarchedcliffs.weight")
+    @YamlComment("Weight of Snowy Arched Cliffs, snow-capped arches with spruce and icicles in snowy climates.")
+    public int BIOME_SNOWY_ARCHED_CLIFFS_WEIGHT = 1;
+    @YamlKey("biome.scarletarchedcliffs.weight")
+    @YamlComment("Weight of Scarlet Arched Cliffs, autumn-red arches in cold climates. Rare by default.")
+    public int BIOME_SCARLET_ARCHED_CLIFFS_WEIGHT = 1;
     @YamlKey("biome.gorge.weight")
     public int BIOME_GORGE_WEIGHT = 6;
     @YamlKey("biome.erodedplains.weight")

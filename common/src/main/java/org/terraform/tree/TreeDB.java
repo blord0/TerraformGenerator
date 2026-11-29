@@ -8,6 +8,7 @@ import org.terraform.coregen.populatordata.PopulatorDataAbstract;
 import org.terraform.data.SimpleBlock;
 import org.terraform.data.TerraformWorld;
 import org.terraform.data.Wall;
+import org.terraform.main.TerraformGeneratorPlugin;
 import org.terraform.main.config.TConfig;
 import org.terraform.utils.BlockUtils;
 import org.terraform.utils.GenUtils;
@@ -33,6 +34,24 @@ public class TreeDB {
                                    int y,
                                    int z)
     {
+        spawnAzalea(random, tw, data, x, y, z, Integer.MAX_VALUE);
+    }
+
+    /**
+     * @param maxRootDepth how many blocks the roots may grow down looking for
+     *                     air to hang into. They stop at the bottom of the
+     *                     world either way: below it, the region reads as
+     *                     water, never air, so without a limit an azalea on
+     *                     solid ground would root down forever.
+     */
+    public static void spawnAzalea(@NotNull Random random,
+                                   @NotNull TerraformWorld tw,
+                                   @NotNull PopulatorDataAbstract data,
+                                   int x,
+                                   int y,
+                                   int z,
+                                   int maxRootDepth)
+    {
         if (!TConfig.areTreesEnabled()) {
             return;
         }
@@ -44,7 +63,13 @@ public class TreeDB {
         rooter.setType(Material.ROOTED_DIRT);
         rooter = rooter.getDown();
 
+        int depth = 0;
+        int minY = TerraformGeneratorPlugin.injector.getMinY();
         while (!BlockUtils.isAir(rooter.getType())) {
+            if (depth++ >= maxRootDepth || rooter.getY() <= minY) {
+                // Ran out of room before reaching air: no hanging roots
+                return;
+            }
             rooter.setType(Material.ROOTED_DIRT);
             for (BlockFace face : BlockUtils.xzPlaneBlockFaces) {
                 SimpleBlock rel = rooter.getRelative(face);

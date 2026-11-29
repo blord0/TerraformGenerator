@@ -3,6 +3,7 @@ package org.terraform.biome.flat;
 import org.bukkit.Material;
 import org.bukkit.block.Biome;
 import org.jetbrains.annotations.NotNull;
+import org.terraform.biome.BiomeBank;
 import org.terraform.biome.BiomeHandler;
 import org.terraform.coregen.populatordata.PopulatorDataAbstract;
 import org.terraform.data.SimpleBlock;
@@ -68,6 +69,14 @@ public class FlowerForestHandler extends ForestHandler {
         }
     }
 
+    /**
+     * Checks the biome itself rather than the vanilla biome, as Flower Arched
+     * Cliffs shows up as a flower forest too and shouldn't get these trees
+     */
+    private static boolean isFlowerForest(@NotNull TerraformWorld tw, int x, int z) {
+        return tw.getBiomeBank(x, z) == BiomeBank.FLOWER_FOREST;
+    }
+
     @Override
     public void populateLargeItems(@NotNull TerraformWorld tw,
                                    @NotNull Random random,
@@ -77,7 +86,7 @@ public class FlowerForestHandler extends ForestHandler {
         if (TConfig.c.TREES_FOREST_BIG_ENABLED && GenUtils.chance(random, 6, 10)) {
             int treeX = GenUtils.randInt(random, 2, 12) + data.getChunkX() * 16;
             int treeZ = GenUtils.randInt(random, 2, 12) + data.getChunkZ() * 16;
-            if (data.getBiome(treeX, treeZ) == getBiome()) {
+            if (isFlowerForest(tw, treeX, treeZ)) {
                 int treeY = GenUtils.getHighestGround(data, treeX, treeZ);
 
                 if (BlockUtils.isTreeGround(data.getType(treeX, treeY, treeZ))) {
@@ -92,7 +101,7 @@ public class FlowerForestHandler extends ForestHandler {
         for (SimpleLocation sLoc : trees) {
             int treeY = GenUtils.getHighestGround(data, sLoc.getX(), sLoc.getZ());
             sLoc = sLoc.getAtY(treeY);
-            if (data.getBiome(sLoc.getX(), sLoc.getZ()) == getBiome() && BlockUtils.isTreeGround(data.getType(sLoc.getX(),
+            if (isFlowerForest(tw, sLoc.getX(), sLoc.getZ()) && BlockUtils.isTreeGround(data.getType(sLoc.getX(),
                     sLoc.getY(),
                     sLoc.getZ())))
             {
@@ -122,7 +131,7 @@ public class FlowerForestHandler extends ForestHandler {
 
         for (SimpleLocation sLoc : rocks) {
             sLoc = sLoc.getAtY(GenUtils.getHighestGround(data, sLoc.getX(), sLoc.getZ()));
-            if (data.getBiome(sLoc.getX(), sLoc.getZ()) == getBiome()) {
+            if (isFlowerForest(tw, sLoc.getX(), sLoc.getZ())) {
                 if (BlockUtils.isTreeGround(data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ()))
                     || data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ()) == Material.COBBLESTONE
                     || data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ()) == Material.MOSSY_COBBLESTONE

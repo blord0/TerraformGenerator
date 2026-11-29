@@ -315,6 +315,14 @@ public class BiomeSection {
     }
 
     /**
+     * Like {@link #getBiomeEdgeMargin(TerraformWorld, BiomeBank, int, int)},
+     * treating a group of biomes as one, so there's no edge between them
+     */
+    public static double getBiomeEdgeMargin(@NotNull TerraformWorld tw, @NotNull Set<BiomeBank> group, int x, int z) {
+        return BiomeVote.at(tw, x, z).getEdgeMargin(group);
+    }
+
+    /**
      * @return the dry biome with the strongest vote at this block, or null if
      * no dry biome reaches it. Not meaningful in the legacy layout.
      */

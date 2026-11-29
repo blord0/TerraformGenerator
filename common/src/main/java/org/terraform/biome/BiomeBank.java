@@ -254,6 +254,36 @@ public enum BiomeBank {
             BiomeClimate.TRANSITION,
             TConfig.c.BIOME_ARCHED_CLIFFS_WEIGHT
     ),
+    CHERRY_ARCHED_CLIFFS(new CherryArchedCliffsHandler(),
+            BiomeType.FLAT,
+            BiomeClimate.TRANSITION,
+            TConfig.c.BIOME_CHERRY_ARCHED_CLIFFS_WEIGHT
+    ),
+    FLOWER_ARCHED_CLIFFS(new FlowerArchedCliffsHandler(),
+            BiomeType.FLAT,
+            BiomeClimate.TRANSITION,
+            TConfig.c.BIOME_FLOWER_ARCHED_CLIFFS_WEIGHT
+    ),
+    RED_ROCK_ARCHED_CLIFFS(new RedRockArchedCliffsHandler(),
+            BiomeType.FLAT,
+            BiomeClimate.HOT_BARREN,
+            TConfig.c.BIOME_RED_ROCK_ARCHED_CLIFFS_WEIGHT
+    ),
+    LUSH_ARCHED_CLIFFS(new LushArchedCliffsHandler(),
+            BiomeType.FLAT,
+            BiomeClimate.HUMID_VEGETATION,
+            TConfig.c.BIOME_LUSH_ARCHED_CLIFFS_WEIGHT
+    ),
+    SNOWY_ARCHED_CLIFFS(new SnowyArchedCliffsHandler(),
+            BiomeType.FLAT,
+            BiomeClimate.SNOWY,
+            TConfig.c.BIOME_SNOWY_ARCHED_CLIFFS_WEIGHT
+    ),
+    SCARLET_ARCHED_CLIFFS(new ScarletArchedCliffsHandler(),
+            BiomeType.FLAT,
+            BiomeClimate.COLD,
+            TConfig.c.BIOME_SCARLET_ARCHED_CLIFFS_WEIGHT
+    ),
     SAVANNA(new SavannaHandler(),
             BiomeType.FLAT,
             BiomeClimate.DRY_VEGETATION,

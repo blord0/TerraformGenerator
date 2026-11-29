@@ -7,6 +7,8 @@ import org.terraform.data.SimpleLocation;
 import org.terraform.data.TerraformWorld;
 
 import java.util.Collection;
+import java.util.EnumSet;
+import java.util.Set;
 
 /**
  * This class is used to determine an "edge factor".
@@ -50,7 +52,16 @@ public class BiomeBlender {
      * can control how quickly blending happens. Blending is linear.
      */
     public double getEdgeFactor(BiomeBank currentBiome, int x, int z) {
-        return getEdgeFactor(currentBiome, x, z, blendBeachesToo ? HeightMap.RIVER.getHeight(tw, x, z) : 0);
+        return getEdgeFactor(EnumSet.of(currentBiome), x, z);
+    }
+
+    /**
+     * Like {@link #getEdgeFactor(BiomeBank, int, int)}, treating a group of
+     * biomes as one, so variants of a biome don't make an edge between each
+     * other
+     */
+    public double getEdgeFactor(Set<BiomeBank> group, int x, int z) {
+        return getEdgeFactor(group, x, z, blendBeachesToo ? HeightMap.RIVER.getHeight(tw, x, z) : 0);
     }
 
     /**
@@ -58,6 +69,10 @@ public class BiomeBlender {
      * @see BiomeBlender#getEdgeFactor(BiomeBank, int, int)
      */
     public double getEdgeFactor(BiomeBank currentBiome, int x, int z, double riverDepth) {
+        return getEdgeFactor(EnumSet.of(currentBiome), x, z, riverDepth);
+    }
+
+    public double getEdgeFactor(Set<BiomeBank> group, int x, int z, double riverDepth) {
         double factor = 1;
 
         if (blendWater) {
@@ -92,7 +107,7 @@ public class BiomeBlender {
         if (blendBiomeGrid) {
             // Same here when closer to biome edge
             double gridFactor = getGridEdgeFactor(
-                    currentBiome,
+                    group,
                     tw,
                     x,
                     z
@@ -112,25 +127,29 @@ public class BiomeBlender {
         Updated to reflect new changes to heightmap and biomes
      */
     public double getGridEdgeFactor(BiomeBank currentBiome, TerraformWorld tw, int x, int z) {
+        return getGridEdgeFactor(EnumSet.of(currentBiome), tw, x, z);
+    }
+
+    public double getGridEdgeFactor(Set<BiomeBank> group, TerraformWorld tw, int x, int z) {
         if (!BiomeSection.useLegacyLayout()) {
             // The vote margin is 0 exactly on the biome's border and rises
             // smoothly to 1 where no other biome has any say. It is scaled up
             // in the middle of small patches, which would otherwise never get
             // far from 0.
-            double margin = BiomeSection.getBiomeEdgeMargin(tw, currentBiome, x, z);
+            double margin = BiomeSection.getBiomeEdgeMargin(tw, group, x, z);
             return Math.max(0, Math.min(1, margin * VOTE_MARGIN_SCALE * gridBlendingFactor));
         }
-        return getLegacyGridEdgeFactor(currentBiome, tw, x, z);
+        return getLegacyGridEdgeFactor(group, tw, x, z);
     }
 
-    private double getLegacyGridEdgeFactor(BiomeBank currentBiome, TerraformWorld tw, int x, int z) {
+    private double getLegacyGridEdgeFactor(Set<BiomeBank> group, TerraformWorld tw, int x, int z) {
         SimpleLocation target = new SimpleLocation(x, 0, z);
         Collection<BiomeSection> sections = BiomeSection.getSurroundingSections(tw, 3, x, z);
 
         BiomeSection mostDominantTarget = null;
         double dominance = -100;
         for (BiomeSection section : sections) {
-            if (section.getBiomeBank() == currentBiome) {
+            if (group.contains(section.getBiomeBank())) {
                 double dom = section.getDominance(target);
                 if (dom > dominance) {
                     mostDominantTarget = section;
@@ -145,7 +164,7 @@ public class BiomeBlender {
 
         double factor = 1;
         for (BiomeSection section : sections) {
-            if (section.getBiomeBank() == currentBiome) {
+            if (group.contains(section.getBiomeBank())) {
                 continue;
             }
 

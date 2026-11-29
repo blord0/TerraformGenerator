@@ -27,7 +27,9 @@ import org.terraform.utils.noise.FastNoise;
 import org.terraform.utils.noise.NoiseCacheHandler;
 import org.terraform.utils.noise.NoiseCacheHandler.NoiseCacheEntry;
 
+import java.util.EnumSet;
 import java.util.Random;
+import java.util.Set;
 
 public class ArchedCliffsHandler extends BiomeHandler {
     static BiomeBlender biomeBlender;
@@ -50,6 +52,27 @@ public class ArchedCliffsHandler extends BiomeHandler {
     @Override
     public @NotNull Biome getBiome() {
         return Biome.PLAINS;
+    }
+
+    protected @NotNull BiomeBank getBiomeBank() {
+        return BiomeBank.ARCHED_CLIFFS;
+    }
+
+    /**
+     * Arched Cliffs and its variants. Their platforms only fade out towards
+     * other biomes, so neighbouring variants join up instead of leaving a gap
+     * between them. In a holder, as the handlers are made while BiomeBank's
+     * own constants are still being set up.
+     */
+    private static final class ArchedCliffsGroup {
+        static final Set<BiomeBank> ALL = EnumSet.of(BiomeBank.ARCHED_CLIFFS,
+                BiomeBank.CHERRY_ARCHED_CLIFFS,
+                BiomeBank.FLOWER_ARCHED_CLIFFS,
+                BiomeBank.RED_ROCK_ARCHED_CLIFFS,
+                BiomeBank.LUSH_ARCHED_CLIFFS,
+                BiomeBank.SNOWY_ARCHED_CLIFFS,
+                BiomeBank.SCARLET_ARCHED_CLIFFS
+        );
     }
 
     // Remove rivers from arched cliffs.
@@ -83,6 +106,18 @@ public class ArchedCliffsHandler extends BiomeHandler {
                                    int rawZ,
                                    @NotNull PopulatorDataAbstract data)
     {
+        populateSurfaceItems(world, random, rawX, surfaceY, rawZ, data);
+
+        populateUndersideItems(random, rawX, surfaceY, rawZ, data);
+    }
+
+    protected void populateSurfaceItems(TerraformWorld world,
+                                        @NotNull Random random,
+                                        int rawX,
+                                        int surfaceY,
+                                        int rawZ,
+                                        @NotNull PopulatorDataAbstract data)
+    {
         SimpleBlock target = new SimpleBlock(data, rawX, surfaceY, rawZ);
 
         // Highest Ground decorations: grass and flowers
@@ -102,14 +137,22 @@ public class ArchedCliffsHandler extends BiomeHandler {
                 }
             }
         }
+    }
 
+    protected void populateUndersideItems(@NotNull Random random,
+                                          int rawX,
+                                          int surfaceY,
+                                          int rawZ,
+                                          @NotNull PopulatorDataAbstract data)
+    {
+        SimpleBlock target = new SimpleBlock(data, rawX, surfaceY, rawZ);
         // Underside decorations: Mushrooms
         SimpleBlock underside = target.findAirPocket(30);
         if (underside != null && underside.getY() > TerraformGenerator.seaLevel) {
             // TODO: Consider optimization: calculateHeight() instead of this shit
             SimpleBlock grassBottom = underside.findStonelikeFloor(50);
             if (grassBottom != null && grassBottom.getY() > TerraformGenerator.seaLevel) {
-                if (grassBottom.getType() == Material.GRASS_BLOCK) {
+                if (isUndersideFloor(grassBottom.getType())) {
                     // Indicates that this area is valid for population
 
                     if (GenUtils.chance(random, 1, 10)) {
@@ -121,15 +164,58 @@ public class ArchedCliffsHandler extends BiomeHandler {
                     for (BlockFace face : BlockUtils.directBlockFaces) {
                         if (TConfig.arePlantsEnabled() && target.getRelative(face).getType() == Material.AIR) {
                             if (GenUtils.chance(random, 1, 5))
-                            // TODO:PlantBuilder
                             {
-                                target.getRelative(face).downLPillar(random, random.nextInt(8), Material.OAK_LEAVES);
+                                target.getRelative(face)
+                                      .downLPillar(random, random.nextInt(8), getUndersideLeaves());
                             }
                         }
                     }
                 }
             }
         }
+    }
+
+    protected @NotNull Material getUndersideLeaves() {
+        return Material.OAK_LEAVES;
+    }
+
+    /**
+     * @return whether this is the ground block under the arches, where the
+     * underside gets decorated
+     */
+    protected boolean isUndersideFloor(@NotNull Material material) {
+        return material == Material.GRASS_BLOCK;
+    }
+
+    /**
+     * Spawns the large feature that grows under the overhangs: mushrooms by
+     * default
+     *
+     * @param floor the ground block under the arch
+     */
+    protected void populateUndersideFeature(@NotNull TerraformWorld tw,
+                                            @NotNull Random random,
+                                            @NotNull PopulatorDataAbstract data,
+                                            @NotNull SimpleBlock floor)
+    {
+        FractalTypes.Mushroom type = switch (random.nextInt(6)) {
+            case 0 -> FractalTypes.Mushroom.MEDIUM_RED_MUSHROOM;
+            case 1 -> FractalTypes.Mushroom.MEDIUM_BROWN_MUSHROOM;
+            case 2 -> FractalTypes.Mushroom.MEDIUM_BROWN_FUNNEL_MUSHROOM;
+            case 3 -> FractalTypes.Mushroom.SMALL_BROWN_MUSHROOM;
+            case 4 -> FractalTypes.Mushroom.SMALL_POINTY_RED_MUSHROOM;
+            default -> FractalTypes.Mushroom.SMALL_RED_MUSHROOM;
+        };
+
+        new MushroomBuilder(type).build(tw, data, floor.getX(), floor.getY() + 1, floor.getZ());
+    }
+
+    /**
+     * @return what the arches and pillars are made of below the surface
+     * crust, at this height
+     */
+    protected @NotNull Material getArchMaterial(int y) {
+        return Material.STONE;
     }
 
     @Override
@@ -149,17 +235,10 @@ public class ArchedCliffsHandler extends BiomeHandler {
             }
 
             sLoc = sLoc.getAtY(highestY);
-            if (data.getBiome(sLoc.getX(), sLoc.getZ()) == getBiome() && BlockUtils.isTreeGround(data.getType(sLoc.getX(),
-                    sLoc.getY(),
-                    sLoc.getZ())))
+            if (tw.getBiomeBank(sLoc.getX(), sLoc.getZ()) == getBiomeBank()
+                && BlockUtils.isTreeGround(data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ())))
             {
-                new FractalTreeBuilder(FractalTypes.Tree.NORMAL_SMALL).build(
-                        tw,
-                        data,
-                        sLoc.getX(),
-                        sLoc.getY(),
-                        sLoc.getZ()
-                );
+                populateTree(tw, random, data, sLoc.getX(), sLoc.getY(), sLoc.getZ());
             }
 
         }
@@ -173,24 +252,23 @@ public class ArchedCliffsHandler extends BiomeHandler {
             if (underside != null && underside.getY() > TerraformGenerator.seaLevel) {
                 SimpleBlock grassBottom = underside.findStonelikeFloor(50);
                 if (grassBottom != null && grassBottom.getY() > TerraformGenerator.seaLevel) {
-                    if (grassBottom.getType() == Material.GRASS_BLOCK) {
+                    if (isUndersideFloor(grassBottom.getType())) {
                         // Indicates that this area is valid for population
-                        sLoc = sLoc.getAtY(grassBottom.getY());
-
-                        FractalTypes.Mushroom type = switch (random.nextInt(6)) {
-                            case 0 -> FractalTypes.Mushroom.MEDIUM_RED_MUSHROOM;
-                            case 1 -> FractalTypes.Mushroom.MEDIUM_BROWN_MUSHROOM;
-                            case 2 -> FractalTypes.Mushroom.MEDIUM_BROWN_FUNNEL_MUSHROOM;
-                            case 3 -> FractalTypes.Mushroom.SMALL_BROWN_MUSHROOM;
-                            case 4 -> FractalTypes.Mushroom.SMALL_POINTY_RED_MUSHROOM;
-                            default -> FractalTypes.Mushroom.SMALL_RED_MUSHROOM;
-                        };
-
-                        new MushroomBuilder(type).build(tw, data, sLoc.getX(), sLoc.getY() + 1, sLoc.getZ());
+                        populateUndersideFeature(tw, random, data, grassBottom);
                     }
                 }
             }
         }
+    }
+
+    protected void populateTree(@NotNull TerraformWorld tw,
+                                @NotNull Random random,
+                                @NotNull PopulatorDataAbstract data,
+                                int x,
+                                int y,
+                                int z)
+    {
+        new FractalTreeBuilder(FractalTypes.Tree.NORMAL_SMALL).build(tw, data, x, y, z);
     }
 
     @Override
@@ -241,7 +319,7 @@ public class ArchedCliffsHandler extends BiomeHandler {
         double platformNoiseVal = Math.round(Math.max(platformNoise.GetNoise(rawX, rawZ)
                                                       * 70
                                                       * getBiomeBlender(tw).getEdgeFactor(
-                BiomeBank.ARCHED_CLIFFS,
+                ArchedCliffsGroup.ALL,
                 rawX,
                 rawZ
         ), 0));
@@ -262,7 +340,7 @@ public class ArchedCliffsHandler extends BiomeHandler {
                     chunk.setBlock(x, platformHeight - i, z, crust[i]);
                 }
                 else {
-                    chunk.setBlock(x, platformHeight - i, z, Material.STONE);
+                    chunk.setBlock(x, platformHeight - i, z, getArchMaterial(platformHeight - i));
                 }
             }
 
@@ -287,7 +365,7 @@ public class ArchedCliffsHandler extends BiomeHandler {
                         chunk.setBlock(x, height + i, z, crust[pillarNoiseVal - i]);
                     }
                     else {
-                        chunk.setBlock(x, height + i, z, Material.STONE);
+                        chunk.setBlock(x, height + i, z, getArchMaterial(height + i));
                     }
                 }
             }
