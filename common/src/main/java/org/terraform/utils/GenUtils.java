@@ -190,7 +190,7 @@ public class GenUtils {
     }
 
     /**
-     * Locates a biome with BiomeSection.
+     * Locates the nearest occurrence of a biome with BiomeSection.
      * WILL NOT FIND RIVERS AND BEACHES.
      * Does not stop until biome is found, much like structure locate, because it should work.
      */
@@ -202,61 +202,104 @@ public class GenUtils {
             return null;
         }
 
-        BiomeSection center = BiomeBank.getBiomeSectionFromBlockCoords(
-                tw,
-                (int) centerBlockLocation.x,
-                (int) centerBlockLocation.y
-        );
-        int radius = 0;
+        int originX = (int) centerBlockLocation.x;
+        int originZ = (int) centerBlockLocation.y;
+        BiomeSection center = BiomeBank.getBiomeSectionFromBlockCoords(tw, originX, originZ);
 
         boolean legacy = BiomeSection.useLegacyLayout();
-        while (true) {
-            for (BiomeSection sect : center.getRelativeSurroundingSections(radius)) {
-                if (sect.getBiomeBank() == biome) {
-                    SimpleLocation sectionCenter = sect.getCenter();
-                    if (legacy) {
-                        return new Vector2f(sectionCenter.getX(), sectionCenter.getZ());
-                    }
-                    // Outside the legacy layout, neighbouring biomes can take
-                    // over parts of a section (even its centre), so return a
-                    // point where the biome really is.
-                    SimpleLocation inside = findBiomeInSection(tw, biome, sect);
-                    if (inside != null) {
-                        return new Vector2f(inside.getX(), inside.getZ());
-                    }
-                }
-                radius++;
-            }
-        }
-    }
+        int width = BiomeSection.sectionWidth;
+        // Outside the legacy layout, a section's biome can win blocks up to
+        // sqrt(2) section widths from its centre (see BiomeVote). The legacy
+        // layout returns section centres, so there is no reach to allow for.
+        double reach = legacy ? 0 : Math.sqrt(2) * width;
 
-    /**
-     * @return the point closest to the section's centre, on a 16 block grid,
-     * where the given biome actually generates, or null if there is none.
-     */
-    private static @Nullable SimpleLocation findBiomeInSection(TerraformWorld tw,
-                                                               @NotNull BiomeBank biome,
-                                                               @NotNull BiomeSection sect)
-    {
-        SimpleLocation sectionCenter = sect.getCenter();
-        int half = BiomeSection.sectionWidth / 2;
         SimpleLocation best = null;
         long bestDistSq = Long.MAX_VALUE;
-        for (int dx = -half; dx < half; dx += 16) {
-            for (int dz = -half; dz < half; dz += 16) {
-                long distSq = (long) dx * dx + (long) dz * dz;
-                if (distSq >= bestDistSq) {
+        for (int radius = 0; ; radius++) {
+            // The origin is within half a section of the centre section's
+            // centre, so nothing owned by a section in this ring (or any ring
+            // further out) can be closer than this.
+            double ringMinDist = radius * (double) width - width / 2.0 - reach;
+            if (best != null && ringMinDist > 0 && ringMinDist * ringMinDist >= bestDistSq) {
+                break;
+            }
+
+            for (BiomeSection sect : center.getRelativeSurroundingSections(radius)) {
+                if (sect.getBiomeBank() != biome) {
                     continue;
                 }
-                int x = sectionCenter.getX() + dx;
-                int z = sectionCenter.getZ() + dz;
-                if (BiomeBank.calculateHeightIndependentBiome(tw, x, z) == biome) {
-                    best = new SimpleLocation(x, 0, z);
+                SimpleLocation candidate;
+                if (legacy) {
+                    candidate = sect.getCenter();
+                }
+                else {
+                    // Neighbouring biomes can take over parts of a section
+                    // (even its centre), and the section can take over parts
+                    // of its neighbours, so look for where the biome really is.
+                    candidate = findNearestBiomeAroundSection(tw, biome, sect, reach, originX, originZ, bestDistSq);
+                }
+                if (candidate == null) {
+                    continue;
+                }
+                long distSq = distSq(candidate.getX(), candidate.getZ(), originX, originZ);
+                if (distSq < bestDistSq) {
+                    best = candidate;
                     bestDistSq = distSq;
                 }
             }
         }
-        return best;
+        return new Vector2f(best.getX(), best.getZ());
+    }
+
+    private static long distSq(int x1, int z1, int x2, int z2) {
+        long dx = (long) x1 - x2;
+        long dz = (long) z1 - z2;
+        return dx * dx + dz * dz;
+    }
+
+    /**
+     * @return the point closest to the origin, on a 16 block grid within reach
+     * of the section's centre, where the given biome actually generates. Null
+     * if there is none closer than maxDistSq.
+     */
+    private static @Nullable SimpleLocation findNearestBiomeAroundSection(TerraformWorld tw,
+                                                                         @NotNull BiomeBank biome,
+                                                                         @NotNull BiomeSection sect,
+                                                                         double reach,
+                                                                         int originX,
+                                                                         int originZ,
+                                                                         long maxDistSq)
+    {
+        SimpleLocation sectionCenter = sect.getCenter();
+        int steps = (int) Math.ceil(reach / 16);
+        double reachSq = reach * reach;
+
+        ArrayList<long[]> points = new ArrayList<>();
+        for (int i = -steps; i <= steps; i++) {
+            for (int j = -steps; j <= steps; j++) {
+                int dx = i * 16;
+                int dz = j * 16;
+                if ((double) dx * dx + (double) dz * dz > reachSq) {
+                    continue;
+                }
+                int x = sectionCenter.getX() + dx;
+                int z = sectionCenter.getZ() + dz;
+                long distSq = distSq(x, z, originX, originZ);
+                if (distSq < maxDistSq) {
+                    points.add(new long[] {distSq, x, z});
+                }
+            }
+        }
+        points.sort(Comparator.comparingLong(p -> p[0]));
+
+        for (long[] p : points) {
+            int x = (int) p[1];
+            int z = (int) p[2];
+            if (BiomeBank.calculateHeightIndependentBiome(tw, x, z) == biome) {
+                return new SimpleLocation(x, 0, z);
+            }
+        }
+        return null;
     }
 
     public static Object weightedChoice(@NotNull Random rand, Object @NotNull ... candidates) {
