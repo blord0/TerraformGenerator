@@ -377,12 +377,15 @@ public class TerraformAnimalPopulator extends BlockPopulator {
 
         PopulatorDataPostGen data = new PopulatorDataPostGen(chunk);
 
-        for (AnimalPopulator pop : ANIMAL_POPULATORS) {
+        // Seeded by each populator's place in the list. Its hashCode was used
+        // before, which is different every time the server starts.
+        for (int i = 0; i < ANIMAL_POPULATORS.length; i++) {
+            AnimalPopulator pop = ANIMAL_POPULATORS[i];
             if (pop == null) {
                 continue;
             }
-            if (pop.canSpawn(tw.getHashedRand(chunk.getX(), pop.hashCode(), chunk.getZ()))) {
-                pop.populate(tw, tw.getHashedRand(chunk.getX(), 111 + pop.hashCode(), chunk.getZ()), data);
+            if (pop.canSpawn(tw.getHashedRand(chunk.getX(), 7919 * (i + 1), chunk.getZ()))) {
+                pop.populate(tw, tw.getHashedRand(chunk.getX(), 111 + 7919 * (i + 1), chunk.getZ()), data);
             }
         }
     }

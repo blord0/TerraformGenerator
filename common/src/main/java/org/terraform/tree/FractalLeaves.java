@@ -21,17 +21,18 @@ import org.terraform.utils.version.Version;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Random;
 
 public class FractalLeaves implements Cloneable {
 
     @NotNull
-    final Random rand = new Random();
+    final Random rand = GenUtils.RANDOMIZER;
     /**
      * Used for caching leaves that are already processed.
      * Meant to be cleared when a new tree begins using the class.
      */
-    private final HashSet<SimpleBlock> occupiedLeaves = new HashSet<>();
+    private final HashSet<SimpleBlock> occupiedLeaves = new LinkedHashSet<>();
     public float radiusX = 4;
     public float radiusY = 2;
     public int numYSegments = 5;
@@ -164,8 +165,13 @@ public class FractalLeaves implements Cloneable {
                         // cache this block so that getType and setType aren't called for already processed blocks
                         occupiedLeaves.add(relativeBlock);
 
+                        // Rolled before looking at the world, so the numbers used
+                        // don't depend on what a neighbouring tree already placed
+                        boolean propagule = mangrovePropagules && GenUtils.chance(1, 50);
+                        boolean unitCube = this.unitLeafSize > 0 && this.unitLeafChance > 0
+                                           && GenUtils.chance(this.rand, (int) (this.unitLeafChance * 100), 100);
                         if (mangrovePropagules && Version.VERSION.isAtLeast(Version.v1_19_4) && !BlockUtils.isWet(relativeBlock.getDown())) {
-                            if (GenUtils.chance(1, 50)) {
+                            if (propagule) {
                                 relativeBlock.getDown()
                                              .rsetBlockData(
                                                      BlockUtils.replacableByTrees,
@@ -197,13 +203,11 @@ public class FractalLeaves implements Cloneable {
                             unitSet(relativeBlock, material);
 
                             // Handle placing random cubes in the leaves
-                            if (this.unitLeafSize > 0 && this.unitLeafChance > 0) {
-                                if (GenUtils.chance(this.rand, (int) (this.unitLeafChance * 100), 100)) {
-                                    for (int scaleX = -unitLeafSize; scaleX < unitLeafSize; scaleX++) {
-                                        for (int scaleZ = -unitLeafSize; scaleZ < unitLeafSize; scaleZ++) {
-                                            for (int scaleY = -unitLeafSize; scaleY < unitLeafSize; scaleY++) {
-                                                unitSet(relativeBlock.getRelative(scaleX, scaleY, scaleZ), material);
-                                            }
+                            if (unitCube) {
+                                for (int scaleX = -unitLeafSize; scaleX < unitLeafSize; scaleX++) {
+                                    for (int scaleZ = -unitLeafSize; scaleZ < unitLeafSize; scaleZ++) {
+                                        for (int scaleY = -unitLeafSize; scaleY < unitLeafSize; scaleY++) {
+                                            unitSet(relativeBlock.getRelative(scaleX, scaleY, scaleZ), material);
                                         }
                                     }
                                 }
@@ -217,7 +221,7 @@ public class FractalLeaves implements Cloneable {
                             }
                         }
 
-                        if (weepingLeavesChance > 0 && Math.random() < weepingLeavesChance) {
+                        if (weepingLeavesChance > 0 && GenUtils.RANDOMIZER.nextDouble() < weepingLeavesChance) {
                             weepingLeaves(
                                     relativeBlock,
                                     Math.round(weepingLeavesChance * weepingLeavesLength),
@@ -225,7 +229,7 @@ public class FractalLeaves implements Cloneable {
                             );
                         }
                         if (Version.VERSION.isAtLeast(Version.v1_21_4)
-                            && paleVinesChance > 0 && Math.random() < paleVinesChance) {
+                            && paleVinesChance > 0 && GenUtils.RANDOMIZER.nextDouble() < paleVinesChance) {
                             paleVines(
                                     relativeBlock,
                                     Math.round(paleVinesChance * paleVinesLength),
@@ -239,7 +243,7 @@ public class FractalLeaves implements Cloneable {
 
         // Ensures that corals don't die
         while (!changed.isEmpty()) {
-            SimpleBlock sb = changed.remove(new Random().nextInt(changed.size()));
+            SimpleBlock sb = changed.remove(GenUtils.RANDOMIZER.nextInt(changed.size()));
             if (!CoralGenerator.isSaturatedCoral(sb)) {
                 // No floating coral fans
                 for (BlockFace face : BlockUtils.directBlockFaces) {
@@ -274,7 +278,13 @@ public class FractalLeaves implements Cloneable {
 
     private void paleVines(@NotNull SimpleBlock base, int minDist, int maxDist) {
         int lowest = 0;
-        for (int i = 1; i <= GenUtils.randInt(minDist, maxDist); i++) {
+        // Worked out before looking at the blocks, the same way it used to be rolled
+        // each step, so the numbers used don't depend on what's already in the way
+        int length = 0;
+        while (length + 1 <= GenUtils.randInt(minDist, maxDist)) {
+            length++;
+        }
+        for (int i = 1; i <= length; i++) {
             if (BlockUtils.isAir(base.getRelative(0, -i, 0).getType())) {
                 base.getRelative(0, -i, 0).rsetBlockData(BlockUtils.replacableByTrees, V_1_21_4.PALE_HANGING_MOSS);
                 lowest++;
@@ -292,7 +302,13 @@ public class FractalLeaves implements Cloneable {
             leaf.setDistance(1);
         }
 
-        for (int i = 1; i <= GenUtils.randInt(minDist, maxDist); i++) {
+        // Worked out before looking at the blocks, the same way it used to be rolled
+        // each step, so the numbers used don't depend on what's already in the way
+        int length = 0;
+        while (length + 1 <= GenUtils.randInt(minDist, maxDist)) {
+            length++;
+        }
+        for (int i = 1; i <= length; i++) {
             if (BlockUtils.isAir(base.getRelative(0, -i, 0).getType())) {
                 base.getRelative(0, -i, 0).rsetBlockData(BlockUtils.replacableByTrees, type);
             }

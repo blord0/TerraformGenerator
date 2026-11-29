@@ -11,7 +11,6 @@ import org.terraform.coregen.populatordata.PopulatorDataAbstract;
 import org.terraform.data.SimpleBlock;
 import org.terraform.main.config.TConfig;
 
-import java.util.Random;
 
 public class CoralGenerator {
     //    private static final Material[] VALUES = Material.values();
@@ -106,7 +105,7 @@ public class CoralGenerator {
         }
         Material coral = Material.getMaterial(coralType
                                               + "_FAN");// coralFans().get(GenUtils.randInt(0, coralFans().size() - 1));
-        if (new Random().nextBoolean()) {
+        if (GenUtils.RANDOMIZER.nextBoolean()) {
             coral = Material.getMaterial(coralType);
         }
 
@@ -161,7 +160,7 @@ public class CoralGenerator {
         }
 
         int fullSize = GenUtils.randInt(1, 2);
-        if (new Random().nextBoolean()) {
+        if (GenUtils.RANDOMIZER.nextBoolean()) {
             fullSize += GenUtils.randInt(1, 20);
         }
         if (fullSize == 1) {

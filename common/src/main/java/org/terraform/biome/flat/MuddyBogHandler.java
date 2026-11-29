@@ -116,7 +116,7 @@ public class MuddyBogHandler extends BiomeHandler {
             if (isRightBiome(tw.getBiomeBank(sLoc.getX(), sLoc.getZ())) && !BlockUtils.isWet(new SimpleBlock(data,
                     sLoc.getX(),
                     sLoc.getY() + 1,
-                    sLoc.getZ())) && BlockUtils.isDirtLike(data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ())))
+                    sLoc.getZ())) && BlockUtils.isTreeGround(data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ())))
             {
                 if (data.getType(sLoc.getX(), sLoc.getY() + 1, sLoc.getZ()) == Material.AIR) {
                     if (random.nextBoolean()) {

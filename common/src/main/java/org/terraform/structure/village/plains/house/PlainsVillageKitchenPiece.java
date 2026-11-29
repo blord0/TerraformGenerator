@@ -66,7 +66,7 @@ public class PlainsVillageKitchenPiece extends PlainsVillageStandardPiece {
         for (int i = 0; i < numUtilities; i++) {
             utilities.add(GenUtils.randChoice(random, Material.HOPPER, Material.FURNACE, Material.CRAFTING_TABLE));
         }
-        Collections.shuffle(utilities);
+        Collections.shuffle(utilities, GenUtils.RANDOMIZER);
         for (int i = 0; i < entry.getValue(); i++) {
             if (w.getRear().getType() != plainsVillagePopulator.woodDoor) {
                 numUtilities--;

@@ -57,7 +57,7 @@ public class ShaftTopPopulator extends RoomPopulatorAbstract {
 
                 // Clear a space
                 BlockUtils.carveCaveAir(
-                        new Random().nextInt(777123),
+                        GenUtils.RANDOMIZER.nextInt(777123),
                         3,
                         5,
                         3,

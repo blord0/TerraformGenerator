@@ -221,7 +221,7 @@ public class WindsweptHillsHandler extends AbstractMountainHandler {
                 int treeY = GenUtils.getHighestGround(data, sLoc.getX(), sLoc.getZ());
                 sLoc = sLoc.getAtY(treeY);
                 if (data.getBiome(sLoc.getX(), sLoc.getZ()) == getBiome()
-                    && BlockUtils.isDirtLike(data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ())))
+                    && BlockUtils.isTreeGround(data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ())))
                 {
                     new FractalTreeBuilder(FractalTypes.Tree.NORMAL_SMALL).build(
                             tw,

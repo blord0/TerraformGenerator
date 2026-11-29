@@ -139,7 +139,7 @@ public class HallwayPopulator extends RoomPopulatorAbstract {
     @Override
     public boolean canPopulate(@NotNull CubeRoom room) {
         // Don't override prisons: Hallways are bloody dull.
-        return !new PrisonRoomPopulator(new Random(), false, false).canPopulate(room) && room.isBig() && !room.isHuge();
+        return !new PrisonRoomPopulator(GenUtils.RANDOMIZER, false, false).canPopulate(room) && room.isBig() && !room.isHuge();
     }
 
 

@@ -16,6 +16,7 @@ import org.terraform.utils.noise.NoiseCacheHandler;
 import org.terraform.utils.version.V_1_19;
 
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.LinkedList;
 import java.util.Queue;
 import java.util.Random;
@@ -63,7 +64,7 @@ public class AncientCityBFSCarver extends RoomCarver {
                 }
         if(bfsStart == null) return;
         //Start BFS
-        HashSet<SimpleLocation> seen = new HashSet<>();
+        HashSet<SimpleLocation> seen = new LinkedHashSet<>();
         Queue<SimpleBlock> bfsQueue = new LinkedList<>();
         bfsQueue.add(bfsStart);
         seen.add(bfsStart.getLoc());

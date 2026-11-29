@@ -43,9 +43,9 @@ public class JungleHandler extends BiomeHandler {
         }
 
         // noiseIncrement is always < 0.5 and > 0
-        float rX = 2.5f + (float) (noiseIncrement * Math.random());
-        float rY = 1.3f + (float) (noiseIncrement * Math.random());
-        float rZ = 2.5f + (float) (noiseIncrement * Math.random());
+        float rX = 2.5f + (float) (noiseIncrement * GenUtils.RANDOMIZER.nextDouble());
+        float rY = 1.3f + (float) (noiseIncrement * GenUtils.RANDOMIZER.nextDouble());
+        float rZ = 2.5f + (float) (noiseIncrement * GenUtils.RANDOMIZER.nextDouble());
 
         SimpleBlock base = new SimpleBlock(data, oriX, oriY, oriZ);
 
@@ -60,7 +60,7 @@ public class JungleHandler extends BiomeHandler {
                         SimpleBlock block = base.getRelative(x, y + 1, z);
 
                         // Skip random leaves, less leaves when close to center.
-                        if (Math.random() < equationResult - 0.5) {
+                        if (GenUtils.RANDOMIZER.nextDouble() < equationResult - 0.5) {
                             continue;
                         }
 
@@ -72,7 +72,7 @@ public class JungleHandler extends BiomeHandler {
             }
         }
 
-        if (Math.random() > 0.3) {
+        if (GenUtils.RANDOMIZER.nextDouble() > 0.3) {
             base.setType(Material.JUNGLE_LOG);
         }
     }
@@ -161,7 +161,7 @@ public class JungleHandler extends BiomeHandler {
                 int treeY = GenUtils.getHighestGround(data, sLoc.getX(), sLoc.getZ());
                 sLoc = sLoc.getAtY(treeY);
                 if (data.getBiome(sLoc.getX(), sLoc.getZ()) == getBiome()
-                    && BlockUtils.isDirtLike(data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ())))
+                    && BlockUtils.isTreeGround(data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ())))
                 {
                     new FractalTreeBuilder(FractalTypes.Tree.JUNGLE_BIG).build(tw,
                             data,
@@ -181,7 +181,7 @@ public class JungleHandler extends BiomeHandler {
             int treeY = GenUtils.getHighestGround(data, sLoc.getX(), sLoc.getZ());
             sLoc = sLoc.getAtY(treeY);
 
-            if (data.getBiome(sLoc.getX(), sLoc.getZ()) == getBiome() && BlockUtils.isDirtLike(data.getType(sLoc.getX(),
+            if (data.getBiome(sLoc.getX(), sLoc.getZ()) == getBiome() && BlockUtils.isTreeGround(data.getType(sLoc.getX(),
                     sLoc.getY(),
                     sLoc.getZ())))
             {
@@ -212,7 +212,7 @@ public class JungleHandler extends BiomeHandler {
                     }
 
                     // Generate some ground leaves
-                    if (data.getBiome(x, z) == getBiome() && leavesNoiseValue > -0.12 && Math.random() > 0.85) {
+                    if (data.getBiome(x, z) == getBiome() && leavesNoiseValue > -0.12 && GenUtils.RANDOMIZER.nextDouble() > 0.85) {
                         createBush(data, leavesNoiseValue, x, y, z);
                     }
                     else if (GenUtils.chance(1, 95)) // Some random ones where there is no noise.
@@ -266,7 +266,7 @@ public class JungleHandler extends BiomeHandler {
         public void applyData(@NotNull SimpleBlock block, @NotNull BlockData data) {
             if (data.getMaterial().toString().contains("COBBLESTONE")) {
                 data = Bukkit.createBlockData(data.getAsString()
-                                                  .replaceAll("cobblestone", GenUtils.randChoice(new Random(),
+                                                  .replaceAll("cobblestone", GenUtils.randChoice(GenUtils.RANDOMIZER,
                                                           Material.COBBLESTONE,
                                                           Material.ANDESITE,
                                                           Material.STONE,
@@ -275,7 +275,7 @@ public class JungleHandler extends BiomeHandler {
                 super.applyData(block, data);
             }
             else if (data.getMaterial() == Material.STONE_BRICK_STAIRS) {
-                if (new Random().nextBoolean()) {
+                if (GenUtils.RANDOMIZER.nextBoolean()) {
                     data = Bukkit.createBlockData(data.getAsString().replaceAll("stone_brick", "mossy_stone_brick"));
                 }
                 super.applyData(block, data);

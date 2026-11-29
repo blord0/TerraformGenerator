@@ -19,7 +19,7 @@ public class MazeSpawner {
      * SIMPLE LOCATION HERE REFERS TO MAZECELL RELATIVE COORDINATES,
      * NOT REAL IN-WORLD COORDS.
      */
-    private final Map<SimpleLocation, MazeCell> cellGrid = new HashMap<>();
+    private final Map<SimpleLocation, MazeCell> cellGrid = new LinkedHashMap<>();
     private SimpleBlock core; // Maze center
     private int widthX = -1; // Maze x width
     private int widthZ = -1; // Maze z width

@@ -104,7 +104,7 @@ public class CherryGroveHandler extends BiomeHandler {
             sLoc = sLoc.getAtY(treeY);
 
             if (tw.getBiomeBank(sLoc.getX(), sLoc.getZ()) == BiomeBank.CHERRY_GROVE
-                && BlockUtils.isDirtLike(data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ())))
+                && BlockUtils.isTreeGround(data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ())))
             {
                 switch (random.nextInt(20)) // 0 to 19 inclusive
                 {

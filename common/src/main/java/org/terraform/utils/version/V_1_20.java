@@ -7,9 +7,9 @@ import org.bukkit.entity.EntityType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.terraform.utils.BlockUtils;
+import org.terraform.utils.GenUtils;
 
 import java.util.Locale;
-import java.util.Random;
 
 public class V_1_20 {
     public static final @Nullable Material PITCHER_PLANT = !Version.VERSION.isAtLeast(Version.v1_20)
@@ -39,7 +39,7 @@ public class V_1_20 {
     public static @NotNull BlockData getPinkPetalData(int count)
     {
         return Bukkit.createBlockData("pink_petals[flower_amount=" + count + ",facing=" + BlockUtils.getDirectBlockFace(
-                new Random()).toString().toLowerCase(Locale.ENGLISH) + "]");
+                GenUtils.RANDOMIZER).toString().toLowerCase(Locale.ENGLISH) + "]");
     }
 
     private static @Nullable EntityType getCamel() {

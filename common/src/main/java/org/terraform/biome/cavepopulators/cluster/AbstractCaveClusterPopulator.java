@@ -1,13 +1,20 @@
 package org.terraform.biome.cavepopulators.cluster;
 
-import org.bukkit.Material;
 import org.bukkit.block.BlockFace;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.terraform.biome.cavepopulators.AbstractCavePopulator;
+import org.terraform.coregen.ChunkCache;
+import org.terraform.coregen.HeightMap;
+import org.terraform.coregen.bukkit.TerraformGenerator;
+import org.terraform.coregen.populatordata.PopulatorDataAbstract;
+import org.terraform.coregen.populatordata.PopulatorDataICABiomeWriterAbstract;
+import org.terraform.data.CoordPair;
 import org.terraform.data.SimpleBlock;
 import org.terraform.data.TerraformWorld;
-import org.terraform.data.Wall;
+import org.terraform.main.TerraformGeneratorPlugin;
 import org.terraform.utils.BlockUtils;
+import org.terraform.utils.GenerationRandom;
 import org.terraform.utils.noise.FastNoise;
 import org.terraform.utils.noise.NoiseCacheHandler;
 import org.terraform.utils.noise.NoiseCacheHandler.NoiseCacheEntry;
@@ -26,6 +33,43 @@ public abstract class AbstractCaveClusterPopulator extends AbstractCavePopulator
     }
 
     /**
+     * The noise that roughens the edge of every cluster's circle
+     */
+    public static @NotNull FastNoise getCircleNoise(@NotNull TerraformWorld tw) {
+        return NoiseCacheHandler.getNoise(tw, NoiseCacheEntry.BIOME_CAVECLUSTER_CIRCLENOISE, world -> {
+            FastNoise n = new FastNoise((int) (world.getSeed() * 11));
+            n.SetNoiseType(FastNoise.NoiseType.Simplex);
+            n.SetFrequency(0.09f);
+
+            return n;
+        });
+    }
+
+    /**
+     * Whether a column is inside a cluster's rough circle. The same check the
+     * cluster's spread uses.
+     */
+    public static boolean isInCircle(@NotNull FastNoise circleNoise, int centerX, int centerZ, float radius, int x, int z) {
+        double equationResult = Math.pow(x - centerX, 2) / Math.pow(radius, 2)
+                                + Math.pow(z - centerZ, 2) / Math.pow(radius, 2);
+        return equationResult <= 1 + 0.7 * circleNoise.GetNoise(x, z);
+    }
+
+    public float getRadius() {
+        return radius;
+    }
+
+    /**
+     * Sets this cluster's cave biome in one column, from the solid floorY up
+     * to (not including) the solid ceilY. Called by MasterCavePopulatorDistributor for the
+     * populating chunk's own columns only, instead of from oneUnit, so a
+     * cluster spreading into a neighbouring chunk doesn't write biomes there.
+     * Clusters without a biome of their own leave this empty.
+     */
+    public void applyBiome(@NotNull PopulatorDataICABiomeWriterAbstract data, int x, int floorY, int ceilY, int z) {
+    }
+
+    /**
      *
      * @param ceil representing the ceiling
      * @param floor representing the floor
@@ -37,109 +81,177 @@ public abstract class AbstractCaveClusterPopulator extends AbstractCavePopulator
                                     SimpleBlock floor,
                                     boolean isBoundary);
 
+    /**
+     * One column a cluster spreads into
+     *
+     * @param ceilY the solid ceiling above the cave
+     * @param floorY the solid floor below it
+     * @param boundary true when the column is on the edge of the cluster
+     */
+    public record RegionColumn(int x, int z, int ceilY, int floorY, boolean boundary) {}
+
+    /**
+     * Which columns a cluster centred here spreads into: a breadth-first
+     * search from the centre through neighbouring columns that are inside the
+     * cluster's rough circle and have a cave at the centre's height. It only
+     * looks at the terrain's caves (not blocks other chunks may already have
+     * placed), so it's the same whatever order chunks generate in, and the
+     * cluster's blocks and biome cover exactly the same columns.
+     *
+     * @param centerY a y inside the centre column's cave
+     */
+    public static @NotNull List<RegionColumn> computeRegion(@NotNull TerraformWorld tw,
+                                                            int centerX,
+                                                            int centerY,
+                                                            int centerZ,
+                                                            float radius)
+    {
+        List<RegionColumn> region = new ArrayList<>();
+        if (radius <= 0) {
+            return region;
+        }
+        int[] centerCave = caveAround(tw, centerX, centerY, centerZ);
+        if (centerCave == null) {
+            return region;
+        }
+        FastNoise circleNoise = getCircleNoise(tw);
+
+        Map<CoordPair, int[]> seen = new HashMap<>();
+        Queue<CoordPair> queue = new ArrayDeque<>();
+        CoordPair start = new CoordPair(centerX, centerZ);
+        seen.put(start, centerCave);
+        queue.add(start);
+        while (!queue.isEmpty()) {
+            CoordPair v = queue.remove();
+            int[] cave = seen.get(v);
+            boolean sawFailCondition = false;
+            for (BlockFace face : BlockUtils.directBlockFaces) {
+                CoordPair neighbour = new CoordPair(v.x() + face.getModX(), v.z() + face.getModZ());
+                if (seen.containsKey(neighbour)) {
+                    continue;
+                }
+                // Columns outside the circle make this one part of the edge
+                if (!isInCircle(circleNoise, centerX, centerZ, radius, neighbour.x(), neighbour.z())) {
+                    sawFailCondition = true;
+                    continue;
+                }
+                int[] neighbourCave = caveAround(tw, neighbour.x(), centerY, neighbour.z());
+                if (neighbourCave == null) {
+                    continue;
+                }
+                seen.put(neighbour, neighbourCave);
+                queue.add(neighbour);
+            }
+            region.add(new RegionColumn(v.x(), v.z(), cave[0], cave[1], sawFailCondition));
+        }
+        return region;
+    }
+
+    /**
+     * The terrain cave a block is in, as {solid ceiling y, solid floor y},
+     * looking up to 60 blocks each way. Null if the block is solid, or there
+     * is no ceiling or floor within reach.
+     */
+    private static int @Nullable [] caveAround(@NotNull TerraformWorld tw, int x, int y, int z) {
+        ChunkCache cache = TerraformGenerator.getCache(tw, x >> 4, z >> 4);
+        double height = HeightMap.getPreciseHeight(tw, x, z);
+        float seaFilter = TerraformGenerator.caveSeaFilter(tw, x, z, height, cache);
+        if (TerraformGenerator.isCaveSolid(tw, x, y, z, height, seaFilter, cache)) {
+            return null;
+        }
+        int minY = TerraformGeneratorPlugin.injector.getMinY();
+        Integer floorY = null;
+        for (int ny = y - 1; ny >= Math.max(minY, y - 60); ny--) {
+            if (TerraformGenerator.isCaveSolid(tw, x, ny, z, height, seaFilter, cache)) {
+                floorY = ny;
+                break;
+            }
+        }
+        Integer ceilY = null;
+        for (int ny = y + 1; ny <= y + 60; ny++) {
+            if (TerraformGenerator.isCaveSolid(tw, x, ny, z, height, seaFilter, cache)) {
+                ceilY = ny;
+                break;
+            }
+        }
+        if (floorY == null || ceilY == null) {
+            return null;
+        }
+        return new int[] {ceilY, floorY};
+    }
+
+    /**
+     * @param random unused, every column gets its own seeded Random instead
+     */
     @Override
     public void populate(TerraformWorld tw, Random random, @NotNull SimpleBlock ceil, @NotNull SimpleBlock floor) {
         if (this.radius <= 0) {
             return;
         }
-        ArrayList<SimpleBlock[]> ceilFloorPairs = new ArrayList<>();
-        ArrayList<Boolean> boundaries = new ArrayList<>();
+        int centerY = (ceil.getY() + floor.getY()) / 2;
+        populateRegion(tw,
+                ceil.getPopData(),
+                ceil.getX(),
+                centerY,
+                ceil.getZ(),
+                computeRegion(tw, ceil.getX(), centerY, ceil.getZ(), radius)
+        );
+    }
 
-        FastNoise circleNoise = NoiseCacheHandler.getNoise(tw, NoiseCacheEntry.BIOME_CAVECLUSTER_CIRCLENOISE, world -> {
-            FastNoise n = new FastNoise((int) (world.getSeed() * 11));
-            n.SetNoiseType(FastNoise.NoiseType.Simplex);
-            n.SetFrequency(0.09f);
-
-            return n;
-        });
-
-        center = new SimpleBlock(ceil.getPopData(), ceil.getX(), (ceil.getY() + floor.getY()) / 2, ceil.getZ());
-        int lowest = center.getY();
-
-        // If this is too close with a structure with a cave cluster suppressant, don't
-        // populate.
-
-
-        // Perform a breadth-first search from the center.
-
-        HashMap<SimpleBlock, Wall[]> seen = new HashMap<>();
-        Queue<SimpleBlock> queue = new ArrayDeque<>();
-        queue.add(center); // Add the root element
-        seen.put(center, new Wall[] {new Wall(ceil), new Wall(floor)});
-
-        // TerraformGeneratorPlugin.logger.info("Entering BFS for " + center);
-        while (!queue.isEmpty()) {
-            SimpleBlock v = queue.remove();
-
-            // Process the node
-            Wall vCeil = seen.get(v)[0];
-            Wall vFloor = seen.get(v)[1];
-            lowest = Math.min(vFloor.getY(), lowest);
-            ceilFloorPairs.add(new SimpleBlock[] {
-                    vCeil, vFloor
-            });
-            // TerraformGeneratorPlugin.logger.info("NLOOP: " + v);
-
-            boolean sawFailCondition = false;
-            for (BlockFace face : BlockUtils.directBlockFaces) {
-                // Simulate the criteria as edge connections.
-                // Continue if the neighbour doesn't meet the criteria
-                SimpleBlock neighbour = v.getRelative(face);
-
-                if (seen.containsKey(neighbour)) {
-                    // TerraformGeneratorPlugin.logger.info("Seen " + neighbour);
-                    continue;
-                }
-
-                // Check if neighbour is within radius
-                double equationResult = Math.pow(neighbour.getX() - center.getX(), 2) / Math.pow(radius, 2)
-                                        + Math.pow(neighbour.getZ() - center.getZ(), 2) / Math.pow(radius, 2);
-                if (equationResult > 1 + 0.7 * circleNoise.GetNoise(neighbour.getX(), neighbour.getZ())) {
-                    sawFailCondition = true;
-                    // TerraformGeneratorPlugin.logger.info("OOB " + neighbour + ": " + equationResult);
-                    continue;
-                }
-
-                Wall candidateFloorWall = new Wall(neighbour).findStonelikeFloor(60);
-                Wall candidateCeilWall = new Wall(neighbour).findStonelikeCeiling(60);
-
-                // Misc checks that don't affect boundary condition
-                if (candidateFloorWall == null
-                    || candidateCeilWall == null
-                    || BlockUtils.amethysts.contains(floor.getType())
-                    || BlockUtils.fluids.contains(floor.getUp().getType())
-                    || BlockUtils.amethysts.contains(ceil.getDown().getType())
-                    || candidateFloorWall.getType() == Material.MOSS_BLOCK
-                    || candidateFloorWall.getType() == Material.DRIPSTONE_BLOCK
-                    || candidateFloorWall.getUp().isSolid()
-                    || candidateCeilWall.getDown().isSolid())
-                {
-                    // TerraformGeneratorPlugin.logger.info("Misc Skip " + neighbour);
-                    continue;
-                }
-
-                // Process under BFS
-                seen.put(neighbour, new Wall[] {candidateCeilWall, candidateFloorWall});
-                queue.add(neighbour);
-                // TerraformGeneratorPlugin.logger.info("Enqueued " + neighbour);
-            }
-
-            // If you saw a node that fails the radius equation,
-            // then you're a boundary block.
-            boundaries.add(sawFailCondition);
-            // TerraformGeneratorPlugin.logger.info("Processed " + v + ", SZ Q: " + queue.size());
+    /**
+     * Decorates a region already worked out by {@link #computeRegion} with
+     * this cluster's radius and centre, so it isn't worked out twice
+     */
+    public void populateRegion(@NotNull TerraformWorld tw,
+                               @NotNull PopulatorDataAbstract data,
+                               int centerX,
+                               int centerY,
+                               int centerZ,
+                               @NotNull List<RegionColumn> region)
+    {
+        if (this.radius <= 0) {
+            return;
         }
-        // TerraformGeneratorPlugin.logger.info("Finished for " + center);
+        center = new SimpleBlock(data, centerX, centerY, centerZ);
 
+        int lowest = center.getY();
+        for (RegionColumn column : region) {
+            lowest = Math.min(column.floorY(), lowest);
+        }
         lowestYCenter = center.getAtY(lowest);
-        for (int i = 0; i < ceilFloorPairs.size(); i++) {
-            SimpleBlock[] candidates = ceilFloorPairs.get(i);
+
+        for (RegionColumn column : region) {
+            SimpleBlock unitCeil = new SimpleBlock(data, column.x(), column.ceilY(), column.z());
+            SimpleBlock unitFloor = new SimpleBlock(data, column.x(), column.floorY(), column.z());
 
             // Late fluid checks
-            if (BlockUtils.fluids.contains(candidates[1].getAtY(lowest + 1).getType())) {
+            if (BlockUtils.fluids.contains(unitFloor.getAtY(lowest + 1).getType())) {
                 continue;
             }
-            oneUnit(tw, random, candidates[0], candidates[1], boundaries.get(i));
+            // Each column gets its own numbers, so a column that is skipped or
+            // decorated differently doesn't change the ones after it
+            Random previous = GenerationRandom.enter(tw,
+                    GenerationRandom.CLUSTER_UNIT,
+                    column.x(),
+                    center.getY(),
+                    column.z()
+            );
+            try {
+                oneUnit(tw,
+                        GenerationRandom.explicitRandom(tw,
+                                GenerationRandom.CLUSTER_UNIT,
+                                column.x(),
+                                center.getY(),
+                                column.z()
+                        ),
+                        unitCeil,
+                        unitFloor,
+                        column.boundary()
+                );
+            }
+            finally {
+                GenerationRandom.exit(previous);
+            }
         }
     }
 }

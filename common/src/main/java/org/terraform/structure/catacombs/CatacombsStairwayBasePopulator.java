@@ -7,6 +7,7 @@ import org.terraform.coregen.populatordata.PopulatorDataAbstract;
 import org.terraform.data.SimpleBlock;
 import org.terraform.structure.room.CubeRoom;
 import org.terraform.utils.BlockUtils;
+import org.terraform.utils.GenUtils;
 
 import java.util.Random;
 
@@ -30,7 +31,7 @@ public class CatacombsStairwayBasePopulator extends CatacombsStandardPopulator {
                 if (face == stairFace) {
                     if (relY < 8) {
                         target.getRelative(face)
-                              .downUntilSolid(new Random(), Material.ANDESITE, Material.COBBLESTONE, Material.STONE);
+                              .downUntilSolid(GenUtils.RANDOMIZER, Material.ANDESITE, Material.COBBLESTONE, Material.STONE);
                     }
                     else if (target.hasAdjacentSolid(BlockUtils.directBlockFaces)) {
                         target.getRelative(face).setType(Material.ANDESITE, Material.COBBLESTONE, Material.STONE);

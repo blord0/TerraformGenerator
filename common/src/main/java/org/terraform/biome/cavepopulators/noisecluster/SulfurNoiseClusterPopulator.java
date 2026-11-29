@@ -15,6 +15,7 @@ import org.terraform.utils.noise.NoiseCacheHandler;
 import org.terraform.utils.version.V_26_2;
 
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Random;
 import java.util.Stack;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -125,7 +126,7 @@ public class SulfurNoiseClusterPopulator extends AbstractNoiseClusterPopulator{
                 (int) (TConfig.c.BIOME_CAVE_SULFUR_SPRING_CHANCE * 1000), 1000)){
             SimpleBlock base = ceil.getGround();
             if ( !BlockUtils.isWet(base.getUp())) {
-                spawnSurfaceSpring(tw.getRand(base.hashCode()), base);
+                spawnSurfaceSpring(tw.getHashedRand(base.getX(), base.getY(), base.getZ()), base);
             }
         }
     }
@@ -149,8 +150,8 @@ public class SulfurNoiseClusterPopulator extends AbstractNoiseClusterPopulator{
     private void bfsWaterPool(SimpleBlock core){
         if(!core.getType().isSolid()) return;
 
-        HashSet<SimpleBlock> toSetWater = new HashSet<>();
-        HashSet<SimpleBlock> seen = new HashSet<>();
+        HashSet<SimpleBlock> toSetWater = new LinkedHashSet<>();
+        HashSet<SimpleBlock> seen = new LinkedHashSet<>();
         Stack<SimpleBlock> queue = new Stack<>();
         queue.push(core);
         seen.add(core);

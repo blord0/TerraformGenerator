@@ -10,6 +10,7 @@ import org.terraform.data.TerraformWorld;
 import org.terraform.main.config.TConfig;
 import org.terraform.utils.BlockUtils;
 import org.terraform.utils.GenUtils;
+import org.terraform.utils.GenerationRandom;
 import org.terraform.utils.Vector2f;
 import org.terraform.utils.noise.BezierCurve;
 import org.terraform.utils.noise.BresenhamLine;
@@ -232,6 +233,22 @@ public class MushroomBuilder {
     }
 
     public void build(@NotNull TerraformWorld tw, @NotNull PopulatorDataAbstract data, int x, int y, int z) {
+        // Saplings and commands stay unseeded, like before
+        if (!GenerationRandom.isActive()) {
+            buildScoped(tw, data, x, y, z);
+            return;
+        }
+        // Each mushroom gets its own numbers, see FractalTreeBuilder.build
+        Random previous = GenerationRandom.enter(tw, GenerationRandom.OBJECT, x, y, z);
+        try {
+            buildScoped(tw, data, x, y, z);
+        }
+        finally {
+            GenerationRandom.exit(previous);
+        }
+    }
+
+    private void buildScoped(@NotNull TerraformWorld tw, @NotNull PopulatorDataAbstract data, int x, int y, int z) {
         if (!TConfig.areTallMushroomsEnabled()) {
             return;
         }
@@ -258,10 +275,10 @@ public class MushroomBuilder {
 
         double initialAngle;
         if (fourAxisRotationOnly) {
-            initialAngle = (Math.PI / 2.0) * Math.round(Math.random() * 4);
+            initialAngle = (Math.PI / 2.0) * Math.round(GenUtils.RANDOMIZER.nextDouble() * 4);
         }
         else {
-            initialAngle = 2 * Math.PI * Math.random();
+            initialAngle = 2 * Math.PI * GenUtils.RANDOMIZER.nextDouble();
         }
 
         int initialHeight = baseHeight + GenUtils.randInt(-heightVariation, heightVariation);
@@ -394,7 +411,7 @@ public class MushroomBuilder {
         }
 
         // Mushroom gills
-        double angle = Math.random() * Math.PI * 2;
+        double angle = GenUtils.RANDOMIZER.nextDouble() * Math.PI * 2;
         int heightLimit = base.getY() + Math.round(height);
         int gillAmount = 16;
 

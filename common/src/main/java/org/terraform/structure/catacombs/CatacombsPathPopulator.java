@@ -34,6 +34,11 @@ public class CatacombsPathPopulator extends PathPopulatorAbstract {
     }
 
     @Override
+    public @NotNull Random getRand() {
+        return rand;
+    }
+
+    @Override
     public void populate(@NotNull PathPopulatorData ppd) {
         Wall core = new Wall(ppd.base, ppd.dir);
 

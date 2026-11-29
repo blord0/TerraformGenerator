@@ -19,6 +19,7 @@ import org.terraform.data.TerraformWorld;
 import org.terraform.main.TerraformGeneratorPlugin;
 import org.terraform.main.config.TConfig;
 import org.terraform.utils.GenUtils;
+import org.terraform.utils.GenerationRandom;
 import org.terraform.utils.blockdata.CommonMat;
 import org.terraform.utils.blockdata.DefaultBlockData;
 import org.terraform.utils.datastructs.ConcurrentLRUCache;
@@ -55,6 +56,18 @@ public class TerraformGenerator extends ChunkGenerator {
     // This method ONLY fills transformedHeight with meaningful values,
     // and writes nothing.
     public static void buildFilledCache(@NotNull TerraformWorld tw, int chunkX, int chunkZ, @NotNull ChunkCache cache) {
+        // Its own scope, so filling the cache gives the same result whichever
+        // chunk asks for it first, and doesn't eat into that chunk's numbers
+        Random previous = GenerationRandom.enter(tw, GenerationRandom.TERRAIN_CACHE, chunkX, chunkZ);
+        try {
+            buildFilledCacheScoped(tw, chunkX, chunkZ, cache);
+        }
+        finally {
+            GenerationRandom.exit(previous);
+        }
+    }
+
+    private static void buildFilledCacheScoped(@NotNull TerraformWorld tw, int chunkX, int chunkZ, @NotNull ChunkCache cache) {
         // TerraformGeneratorPlugin.watchdogSuppressant.tickWatchdog(); don't unnecessarily tick this shit
 
         // Ensure that this shit is the same as the one in generateSurface
@@ -98,6 +111,79 @@ public class TerraformGenerator extends ChunkGenerator {
         }
     }
 
+    /**
+     * The cave solid map is only written while a chunk's terrain generates. If
+     * the cache entry gets dropped before the chunk is decorated, the new entry
+     * has an empty map, and cave decoration would find no caves at all in that
+     * chunk. Whether that happens depends on generation order, so this rebuilds
+     * the map with the same carve checks generateNoise uses.
+     */
+    public static void ensureCaveSolids(@NotNull TerraformWorld tw, int chunkX, int chunkZ, @NotNull ChunkCache cache) {
+        if (cache.areSolidsFilled()) {
+            return;
+        }
+        synchronized (cache) {
+            if (cache.areSolidsFilled()) {
+                return;
+            }
+            int minY = TerraformGeneratorPlugin.injector.getMinY();
+            for (int x = 0; x < 16; x++) {
+                for (int z = 0; z < 16; z++) {
+                    int rawX = (chunkX << 4) + x;
+                    int rawZ = (chunkZ << 4) + z;
+                    double height = HeightMap.getPreciseHeight(tw, rawX, rawZ);
+                    float seaFilter = caveSeaFilter(tw, rawX, rawZ, height, cache);
+                    for (int y = (int) height; y >= minY; y--) {
+                        if (isCaveSolid(tw, rawX, y, rawZ, height, seaFilter, cache)) {
+                            cache.cacheSolid(x, y, z);
+                        }
+                        else {
+                            cache.cacheNonSolid(x, y, z);
+                        }
+                    }
+                }
+            }
+            cache.markSolidsFilled();
+        }
+    }
+
+    /**
+     * The sea filter generateNoise uses for carver caves in this column
+     */
+    public static float caveSeaFilter(@NotNull TerraformWorld tw, int rawX, int rawZ, double height, @NotNull ChunkCache cache) {
+        return TConfig.areCavesEnabled() ? tw.noiseCaveRegistry.getSeaFilter(rawX, rawZ, height, cache) : 0;
+    }
+
+    /**
+     * Whether generateNoise leaves this block solid in the cave map: at or
+     * below the terrain height, and not cut out by a noise or carver cave.
+     * <br>
+     * generateNoise also counts any non-solid block it placed as a cave. This
+     * leaves that out, which only holds while every biome surface crust is made
+     * of solid blocks. A non-solid crust (powder snow, for example) needs a
+     * check here too.
+     *
+     * @param height the column's precise height
+     * @param seaFilter from {@link #caveSeaFilter}
+     */
+    public static boolean isCaveSolid(@NotNull TerraformWorld tw,
+                                      int rawX,
+                                      int y,
+                                      int rawZ,
+                                      double height,
+                                      float seaFilter,
+                                      @NotNull ChunkCache cache)
+    {
+        int minY = TerraformGeneratorPlugin.injector.getMinY();
+        if (y > (int) height || y < minY) {
+            return false;
+        }
+        if (tw.noiseCaveRegistry.canNoiseCarve(rawX, y, rawZ, height, cache)) {
+            return false;
+        }
+        return y <= minY || !tw.noiseCaveRegistry.canGenerateCarve(rawX, y, rawZ, height, seaFilter);
+    }
+
     @Override
     public boolean isParallelCapable() {
         return true;
@@ -125,6 +211,21 @@ public class TerraformGenerator extends ChunkGenerator {
         TerraformGeneratorPlugin.watchdogSuppressant.tickWatchdog();
 
         TerraformWorld tw = TerraformWorld.get(worldInfo.getName(), worldInfo.getSeed());
+        Random previous = GenerationRandom.enter(tw, GenerationRandom.TERRAIN, chunkX, chunkZ);
+        try {
+            generateNoiseScoped(tw, dontCareRandom, chunkX, chunkZ, chunkData);
+        }
+        finally {
+            GenerationRandom.exit(previous);
+        }
+    }
+
+    private void generateNoiseScoped(@NotNull TerraformWorld tw,
+                                     @NotNull Random dontCareRandom,
+                                     int chunkX,
+                                     int chunkZ,
+                                     @NotNull ChunkData chunkData)
+    {
         ChunkCache cache = getCache(tw, chunkX, chunkZ);
 
         // For transformation ONLY
@@ -218,6 +319,7 @@ public class TerraformGenerator extends ChunkGenerator {
         // After this whole song and dance, place bedrock in one operation
         chunkData.setRegion(0,TerraformGeneratorPlugin.injector.getMinY(), 0,
                 16,TerraformGeneratorPlugin.injector.getMinY()+1, 16, CommonMat.BEDROCK);
+        cache.markSolidsFilled();
     }
 
     /**

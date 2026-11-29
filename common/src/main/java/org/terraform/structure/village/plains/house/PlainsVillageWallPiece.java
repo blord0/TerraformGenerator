@@ -12,6 +12,7 @@ import org.terraform.structure.room.jigsaw.JigsawStructurePiece;
 import org.terraform.structure.room.jigsaw.JigsawType;
 import org.terraform.structure.village.plains.PlainsVillagePopulator;
 import org.terraform.utils.BlockUtils;
+import org.terraform.utils.GenUtils;
 import org.terraform.utils.blockdata.SlabBuilder;
 import org.terraform.utils.blockdata.StairBuilder;
 
@@ -94,7 +95,7 @@ public class PlainsVillageWallPiece extends JigsawStructurePiece {
         w.getLeft().setType(baseType);
         w.getRight().setType(baseType);
 
-        if (new Random().nextBoolean()) { // Plants
+        if (GenUtils.RANDOMIZER.nextBoolean()) { // Plants
             w.setType(Material.GRASS_BLOCK);
             TrapDoor trapdoor = (TrapDoor) Bukkit.createBlockData(plainsVillagePopulator.woodTrapdoor);
             trapdoor.setFacing(w.getDirection());

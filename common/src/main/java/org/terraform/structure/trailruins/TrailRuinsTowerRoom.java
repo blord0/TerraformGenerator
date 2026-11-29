@@ -20,6 +20,7 @@ import org.terraform.utils.version.Version;
 
 import java.io.FileNotFoundException;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Random;
 
 public class TrailRuinsTowerRoom extends RoomPopulatorAbstract {
@@ -56,7 +57,7 @@ public class TrailRuinsTowerRoom extends RoomPopulatorAbstract {
 
     public static class TrailRuinsTowerParser extends SchematicParser {
         @NotNull
-        final HashMap<Material, Material> newMapping = new HashMap<>();
+        final HashMap<Material, Material> newMapping = new LinkedHashMap<>();
         private final @NotNull SimpleBlock destruction;
         private final @NotNull Random random;
 

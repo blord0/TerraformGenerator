@@ -87,7 +87,7 @@ public class ScarletForestHandler extends BiomeHandler {
             sLoc = sLoc.getAtY(treeY);
 
             if (tw.getBiomeBank(sLoc.getX(), sLoc.getZ()) == BiomeBank.SCARLET_FOREST
-                && BlockUtils.isDirtLike(data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ())))
+                && BlockUtils.isTreeGround(data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ())))
             {
                 if (TConfig.c.TREES_SCARLET_BIG_ENABLED) {
                     new FractalTreeBuilder(FractalTypes.Tree.SCARLET_BIG).build(tw,
@@ -118,7 +118,7 @@ public class ScarletForestHandler extends BiomeHandler {
             int treeY = GenUtils.getHighestGround(data, sLoc.getX(), sLoc.getZ());
             sLoc = sLoc.getAtY(treeY);
 
-            if (data.getBiome(sLoc.getX(), sLoc.getZ()) == getBiome() && BlockUtils.isDirtLike(data.getType(sLoc.getX(),
+            if (data.getBiome(sLoc.getX(), sLoc.getZ()) == getBiome() && BlockUtils.isTreeGround(data.getType(sLoc.getX(),
                     sLoc.getY(),
                     sLoc.getZ())))
             {

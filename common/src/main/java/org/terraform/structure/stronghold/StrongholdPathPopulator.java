@@ -294,8 +294,8 @@ public class StrongholdPathPopulator extends PathPopulatorAbstract {
         wall.setType(Material.IRON_BARS);
         wall.getLeft().setType(Material.IRON_BARS);
         wall.getRight().setType(Material.IRON_BARS);
-        wall.getLeft().downRPillar(new Random(), 4, Material.IRON_BARS);
-        wall.getRight().downRPillar(new Random(), 4, Material.IRON_BARS);
+        wall.getLeft().downRPillar(GenUtils.RANDOMIZER, 4, Material.IRON_BARS);
+        wall.getRight().downRPillar(GenUtils.RANDOMIZER, 4, Material.IRON_BARS);
 
         // Fix iron bar placement.
         for (int h = 3; h >= 0; h--) {

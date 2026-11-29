@@ -84,7 +84,7 @@ public class TreeDB {
             log = Material.JUNGLE_LOG;
         }
         for (BlockFace face : BlockUtils.directBlockFaces) {
-            new Wall(base.getRelative(face), BlockFace.NORTH).downUntilSolid(new Random(), log);
+            new Wall(base.getRelative(face), BlockFace.NORTH).downUntilSolid(GenUtils.RANDOMIZER, log);
         }
         builder.build(tw, data, x, y, z);
     }

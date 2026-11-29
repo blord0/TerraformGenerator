@@ -15,7 +15,7 @@ import java.util.Random;
 public class AncientCitySchematicParser extends SchematicParser {
     @Override
     public void applyData(@NotNull SimpleBlock block, @NotNull BlockData data) {
-        Random rand = new Random();
+        Random rand = GenUtils.RANDOMIZER;
         if (data.getMaterial() == Material.DEEPSLATE_TILES) { // Crack deepslate tiles
             if (rand.nextBoolean()) {
                 data = Bukkit.createBlockData(Material.CRACKED_DEEPSLATE_TILES);

@@ -20,6 +20,7 @@ import org.terraform.utils.noise.NoiseCacheHandler;
 import org.terraform.utils.noise.NoiseCacheHandler.NoiseCacheEntry;
 
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Map.Entry;
 import java.util.Random;
 
@@ -29,7 +30,7 @@ public abstract class AncientCityAbstractRoomPopulator extends RoomPopulatorAbst
     final TerraformWorld tw;
     protected int shrunkenWidth = 0;
     protected @NotNull CubeRoom effectiveRoom = null;
-    protected HashSet<SimpleBlock> containsPaths = new HashSet<>();
+    protected HashSet<SimpleBlock> containsPaths = new LinkedHashSet<>();
     protected boolean doCarve = true;
 
     public AncientCityAbstractRoomPopulator(TerraformWorld tw,

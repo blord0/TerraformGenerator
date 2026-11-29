@@ -10,6 +10,7 @@ import org.terraform.schematic.TerraSchematic;
 import org.terraform.structure.room.CubeRoom;
 import org.terraform.structure.room.RoomLayoutGenerator;
 import org.terraform.utils.BlockUtils;
+import org.terraform.utils.GenUtils;
 import org.terraform.utils.noise.FastNoise;
 import org.terraform.utils.noise.NoiseCacheHandler;
 import org.terraform.utils.noise.NoiseCacheHandler.NoiseCacheEntry;
@@ -122,7 +123,7 @@ public class AncientCityLargePillarRoomPopulator extends AncientCityAbstractRoom
 
             // Make the bottom of the pillar a bit fuzzed.
             for (SimpleBlock b : lastParser.getTouchedOffsets()) {
-                b.getDown(3).downLPillar(new Random(),
+                b.getDown(3).downLPillar(GenUtils.RANDOMIZER,
                         (int) Math.abs(5 * ruinsNoise.GetNoise(b.getX(), b.getZ())),
                         AncientCityUtils.deepslateBricks
                 );

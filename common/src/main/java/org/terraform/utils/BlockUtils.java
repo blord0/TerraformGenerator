@@ -704,6 +704,16 @@ public class BlockUtils {
         };
     }
 
+    /**
+     * For checking the ground under a tree or other large feature. A trunk
+     * from a neighbouring chunk's tree can already be standing on the spot,
+     * depending on which chunk generated first, so it counts as ground too.
+     * That way the same trees spawn whatever order the chunks generate in.
+     */
+    public static boolean isTreeGround(@NotNull Material mat) {
+        return isDirtLike(mat) || Tag.LOGS.isTagged(mat);
+    }
+
     public static void setPersistentLeaves(@NotNull PopulatorDataAbstract data, int x, int y, int z) {
         if (!TConfig.arePlantsEnabled()) {
             return;
@@ -1627,7 +1637,7 @@ public class BlockUtils {
         while (!start.isSolid()) {
 
             if (threshold == 0) {
-                extensionDir = BlockUtils.getTurnBlockFace(new Random(), extensionDir);
+                extensionDir = BlockUtils.getTurnBlockFace(GenUtils.RANDOMIZER, extensionDir);
             }
 
             new StairBuilder(stairTypes).setFacing(extensionDir.getOppositeFace()).apply(start);
@@ -1826,7 +1836,7 @@ public class BlockUtils {
             CaveVinesPlant vines = (CaveVinesPlant) Bukkit.createBlockData(i == 1
                                                                            ? Material.CAVE_VINES
                                                                            : Material.CAVE_VINES_PLANT);
-            vines.setBerries(new Random().nextInt(3) == 0);
+            vines.setBerries(GenUtils.RANDOMIZER.nextInt(3) == 0);
             base.getRelative(0, -(realHeight - i), 0).lsetBlockData(vines);
         }
     }

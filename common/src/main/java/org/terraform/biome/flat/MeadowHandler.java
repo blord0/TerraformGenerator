@@ -122,7 +122,7 @@ public class MeadowHandler extends BiomeHandler {
             sLoc = sLoc.getAtY(highestY);
             if (TConfig.arePlantsEnabled()
                 && data.getBiome(sLoc.getX(), sLoc.getZ()) == getBiome()
-                && BlockUtils.isDirtLike(data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ())))
+                && BlockUtils.isTreeGround(data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ())))
             {
                 BlockUtils.replaceSphere(random.nextInt(424444),
                         2,

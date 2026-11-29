@@ -11,6 +11,7 @@ import org.terraform.data.Wall;
 import org.terraform.structure.room.CubeRoom;
 import org.terraform.structure.room.jigsaw.JigsawStructurePiece;
 import org.terraform.structure.room.jigsaw.JigsawType;
+import org.terraform.utils.GenUtils;
 import org.terraform.utils.blockdata.SlabBuilder;
 import org.terraform.utils.blockdata.StairBuilder;
 
@@ -48,8 +49,8 @@ public class PlainsVillageTempleWallPiece extends JigsawStructurePiece {
         w = w.getRelative(rotation.getOppositeFace(), 2).getRelative(face, 2);
 
         // Remove roof ledge for windows
-        w.getRear().getUp(3).Pillar(3, new Random(), Material.AIR);
-        w.getRear(2).getUp(3).Pillar(4, new Random(), Material.AIR);
+        w.getRear().getUp(3).Pillar(3, GenUtils.RANDOMIZER, Material.AIR);
+        w.getRear(2).getUp(3).Pillar(4, GenUtils.RANDOMIZER, Material.AIR);
 
         // Interior stair decor
         new StairBuilder(Material.POLISHED_DIORITE_STAIRS).setHalf(Half.TOP)
@@ -62,14 +63,14 @@ public class PlainsVillageTempleWallPiece extends JigsawStructurePiece {
             pane = w.getRelative(face).getType();
         }
         else {
-            pane = BRIGHT_STAINED_GLASS_PANES.get(new Random().nextInt(BRIGHT_STAINED_GLASS_PANES.size()));
+            pane = BRIGHT_STAINED_GLASS_PANES.get(GenUtils.RANDOMIZER.nextInt(BRIGHT_STAINED_GLASS_PANES.size()));
         }
 
-        w.Pillar(5, new Random(), pane);
+        w.Pillar(5, GenUtils.RANDOMIZER, pane);
         w.getDown()
          .getRelative(face.getOppositeFace())
          .Pillar(6,
-                 new Random(),
+                 GenUtils.RANDOMIZER,
                  Material.POLISHED_DIORITE
          );// Material.STONE_BRICKS, Material.STONE_BRICKS, Material.STONE_BRICKS, Material.CRACKED_STONE_BRICKS);
         w.CorrectMultipleFacing(5);
@@ -78,7 +79,7 @@ public class PlainsVillageTempleWallPiece extends JigsawStructurePiece {
         w = w.getRelative(face.getOppositeFace()).getFront().getUp();
         new SlabBuilder(Material.STONE_BRICK_SLAB).setType(Slab.Type.TOP).apply(w);
         w = w.getUp();
-        w.Pillar(2, new Random(), Material.COBBLESTONE_WALL);
+        w.Pillar(2, GenUtils.RANDOMIZER, Material.COBBLESTONE_WALL);
         w.CorrectMultipleFacing(2);
         w = w.getUp(2);
 
@@ -146,15 +147,15 @@ public class PlainsVillageTempleWallPiece extends JigsawStructurePiece {
     }
 
     private void setTempleWindows(Wall w) {
-        Material pane = BRIGHT_STAINED_GLASS_PANES.get(new Random().nextInt(BRIGHT_STAINED_GLASS_PANES.size()));
+        Material pane = BRIGHT_STAINED_GLASS_PANES.get(GenUtils.RANDOMIZER.nextInt(BRIGHT_STAINED_GLASS_PANES.size()));
         w = w.getUp();
         new StairBuilder(Material.STONE_BRICK_STAIRS).setFacing(w.getDirection().getOppositeFace())
                                                      .apply(w)
                                                      .setHalf(Half.TOP)
                                                      .apply(w.getUp(3));
-        w.getUp().downUntilSolid(new Random(), Material.COBBLESTONE, Material.MOSSY_COBBLESTONE);
+        w.getUp().downUntilSolid(GenUtils.RANDOMIZER, Material.COBBLESTONE, Material.MOSSY_COBBLESTONE);
 
-        w.getUp().Pillar(2, new Random(), pane);
+        w.getUp().Pillar(2, GenUtils.RANDOMIZER, pane);
         w.getUp().CorrectMultipleFacing(2);
 
     }

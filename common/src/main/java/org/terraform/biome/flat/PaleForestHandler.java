@@ -113,7 +113,7 @@ public class PaleForestHandler extends BiomeHandler {
         for (SimpleLocation sLoc : bigTrees) {
             int treeY = GenUtils.getHighestGround(data, sLoc.getX(), sLoc.getZ());
             sLoc = sLoc.getAtY(treeY);
-            if (data.getBiome(sLoc.getX(), sLoc.getZ()) == getBiome() && BlockUtils.isDirtLike(data.getType(sLoc.getX(),
+            if (data.getBiome(sLoc.getX(), sLoc.getZ()) == getBiome() && BlockUtils.isTreeGround(data.getType(sLoc.getX(),
                     sLoc.getY(),
                     sLoc.getZ())))
             {
@@ -137,7 +137,7 @@ public class PaleForestHandler extends BiomeHandler {
         for (SimpleLocation sLoc : trees) {
             int treeY = GenUtils.getHighestGround(data, sLoc.getX(), sLoc.getZ());
             sLoc = sLoc.getAtY(treeY);
-            if (data.getBiome(sLoc.getX(), sLoc.getZ()) == getBiome() && BlockUtils.isDirtLike(data.getType(sLoc.getX(),
+            if (data.getBiome(sLoc.getX(), sLoc.getZ()) == getBiome() && BlockUtils.isTreeGround(data.getType(sLoc.getX(),
                     sLoc.getY(),
                     sLoc.getZ())))
             {

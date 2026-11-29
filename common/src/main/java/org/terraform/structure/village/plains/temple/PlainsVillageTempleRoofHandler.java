@@ -12,13 +12,13 @@ import org.terraform.data.Wall;
 import org.terraform.structure.room.jigsaw.JigsawStructurePiece;
 import org.terraform.structure.village.plains.PlainsVillagePopulator;
 import org.terraform.utils.BlockUtils;
+import org.terraform.utils.GenUtils;
 import org.terraform.utils.blockdata.DirectionalBuilder;
 import org.terraform.utils.blockdata.OrientableBuilder;
 import org.terraform.utils.blockdata.StairBuilder;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Random;
 
 public class PlainsVillageTempleRoofHandler {
     // private static final Material[] stoneBricks = {plainsVillagePopulator.stoneBrick, plainsVillagePopulator.stoneBrick, plainsVillagePopulator.stoneBrick, plainsVillagePopulator.crackedStoneBrick};
@@ -59,7 +59,7 @@ public class PlainsVillageTempleRoofHandler {
                     if (multiplier == -1 && horDepth == 2 + height * multiplier) {
                         Wall pillar = w.getRelative(face).getRear(height + 2).getRelative(0, height * 2, 0);
                         pillar.Pillar(3,
-                                new Random(),
+                                GenUtils.RANDOMIZER,
                                 plainsVillagePopulator.cobblestoneWall,
                                 plainsVillagePopulator.cobblestoneWall,
                                 plainsVillagePopulator.cobblestoneWall,
@@ -111,7 +111,7 @@ public class PlainsVillageTempleRoofHandler {
     public static void placeCeilingTerracotta(@NotNull PopulatorDataAbstract data,
                                               @NotNull Collection<JigsawStructurePiece> structurePieces)
     {
-        Material glazedTerracotta = BlockUtils.GLAZED_TERRACOTTA[new Random().nextInt(BlockUtils.GLAZED_TERRACOTTA.length)];
+        Material glazedTerracotta = BlockUtils.GLAZED_TERRACOTTA[GenUtils.RANDOMIZER.nextInt(BlockUtils.GLAZED_TERRACOTTA.length)];
         for (JigsawStructurePiece piece : structurePieces) {
             int[] lowerCorner = piece.getRoom().getLowerCorner();
             int[] upperCorner = piece.getRoom().getUpperCorner();

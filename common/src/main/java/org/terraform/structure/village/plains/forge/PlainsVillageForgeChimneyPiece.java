@@ -10,6 +10,7 @@ import org.terraform.data.Wall;
 import org.terraform.structure.room.jigsaw.JigsawType;
 import org.terraform.structure.village.plains.PlainsVillagePopulator;
 import org.terraform.utils.BlockUtils;
+import org.terraform.utils.GenUtils;
 import org.terraform.utils.blockdata.DirectionalBuilder;
 import org.terraform.utils.blockdata.StairBuilder;
 
@@ -44,7 +45,7 @@ public class PlainsVillageForgeChimneyPiece extends PlainsVillageForgeStandardPi
             }
         }
         ArrayList<BlockFace> walledFaces = this.getWalledFaces();
-        Collections.shuffle(walledFaces);
+        Collections.shuffle(walledFaces, GenUtils.RANDOMIZER);
         for (BlockFace face : walledFaces) {
 
             // Don't spawn walled chimney against entrance

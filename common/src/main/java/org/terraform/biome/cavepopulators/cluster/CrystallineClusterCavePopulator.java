@@ -6,11 +6,9 @@ import org.bukkit.block.Biome;
 import org.bukkit.block.BlockFace;
 import org.jetbrains.annotations.NotNull;
 import org.terraform.biome.custombiomes.CustomBiomeType;
-import org.terraform.coregen.populatordata.PopulatorDataAbstract;
 import org.terraform.coregen.populatordata.PopulatorDataICABiomeWriterAbstract;
 import org.terraform.data.SimpleBlock;
 import org.terraform.data.TerraformWorld;
-import org.terraform.main.TerraformGeneratorPlugin;
 import org.terraform.utils.BlockUtils;
 import org.terraform.utils.GenUtils;
 import org.terraform.utils.blockdata.DirectionalBuilder;
@@ -71,7 +69,7 @@ public class CrystallineClusterCavePopulator extends AbstractCaveClusterPopulato
             }
             else if (GenUtils.chance(random, 1, 20)) { // Calcite Pillars
                 floor.setType(Material.CALCITE);
-                floor.getUp().LPillar(2 * caveHeight, new Random(), Material.CALCITE);
+                floor.getUp().LPillar(2 * caveHeight, GenUtils.RANDOMIZER, Material.CALCITE);
             }
         }
 
@@ -95,24 +93,12 @@ public class CrystallineClusterCavePopulator extends AbstractCaveClusterPopulato
             }
             target = target.getUp();
         }
-
-        // =========================
-        // Biome Setter
-        // =========================
-        PopulatorDataAbstract d = TerraformGeneratorPlugin.injector.getICAData(ceil.getPopData());
-        if (d instanceof PopulatorDataICABiomeWriterAbstract data) {
-            while (floor.getY() < ceil.getY()) {
-                data.setBiome(
-                        floor.getX(),
-                        floor.getY(),
-                        floor.getZ(),
-                        CustomBiomeType.CRYSTALLINE_CLUSTER,
-                        Biome.DRIPSTONE_CAVES
-                );
-                floor = floor.getUp();
-            }
-        }
     }
 
-
+    @Override
+    public void applyBiome(@NotNull PopulatorDataICABiomeWriterAbstract data, int x, int floorY, int ceilY, int z) {
+        for (int y = floorY; y < ceilY; y++) {
+            data.setBiome(x, y, z, CustomBiomeType.CRYSTALLINE_CLUSTER, Biome.DRIPSTONE_CAVES);
+        }
+    }
 }

@@ -13,7 +13,6 @@ import org.terraform.data.Wall;
 import org.terraform.main.config.TConfig;
 import org.terraform.utils.GenUtils;
 
-import java.util.Random;
 
 public class ChestBuilder {
     private final @NotNull Chest blockData;
@@ -28,7 +27,7 @@ public class ChestBuilder {
     }
 
     public @NotNull ChestBuilder setLootTable(TerraLootTable @NotNull ... loottable) {
-        this.lootTable = loottable[new Random().nextInt(loottable.length)];
+        this.lootTable = loottable[GenUtils.RANDOMIZER.nextInt(loottable.length)];
         return this;
     }
 

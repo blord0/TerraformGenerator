@@ -8,6 +8,9 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReadWriteLock;
@@ -22,10 +25,20 @@ import java.util.function.Function;
  * The point of this cache is to store REPEATABLE CALCULATIONS. It uses a very relaxed
  * lock system and WILL NOT protect concurrent writes to the object instances V -
  * it will only guarantee that one unique V exists for each K associated with it.
+ * <br>
+ * Values are calculated outside the cache's lock, so a slow generator only
+ * holds up threads asking for that same key: they wait for the first thread's
+ * result instead of calculating it again.
  * @param <K>
  * @param <V>
  */
 public final class ConcurrentLRUCache<K,V> {
+    /**
+     * A value some thread is calculating right now
+     */
+    private record InFlight<V>(Thread owner, CompletableFuture<V> result) {}
+
+    private final ConcurrentHashMap<K, InFlight<V>> inFlight = new ConcurrentHashMap<>();
     private final ThreadLocal<HashMap<K,LRUNode<K,V>>> localCache = ThreadLocal.withInitial(HashMap::new);
     private final int maxSize;
     private final int localCacheSize;
@@ -104,17 +117,43 @@ public final class ConcurrentLRUCache<K,V> {
      * Assumes that the key was not already present
      */
     private LRUNode<K,V> calculateAndInsert(K key){
+        // Worked out outside the write lock, so a slow generator doesn't make
+        // every other thread wait on this cache. Threads missing the same key
+        // wait for whichever one started calculating it first.
+        InFlight<V> mine = new InFlight<>(Thread.currentThread(), new CompletableFuture<>());
+        InFlight<V> existing = inFlight.putIfAbsent(key, mine);
+        V value;
+        if (existing != null && existing.owner() != Thread.currentThread()) {
+            try {
+                value = existing.result().join();
+            }
+            catch (CompletionException e) {
+                if (e.getCause() instanceof RuntimeException runtime) throw runtime;
+                if (e.getCause() instanceof Error error) throw error;
+                throw e;
+            }
+        }
+        else {
+            try {
+                value = generator.apply(key);
+                mine.result().complete(value);
+            }
+            catch (Throwable t) {
+                mine.result().completeExceptionally(t);
+                throw t;
+            }
+            finally {
+                inFlight.remove(key, mine);
+            }
+        }
         LRUNode<K,V> node;
         writeLock.lock();
         try{
-            //It's possible for two threads to miss the same key.
-            // One of the threads will win in writing it first, so
-            // other threads can just check and release their write lock.
             node = keyToValue.get(key);
             if(node == null){
                 //misses++;
                 if(keyToValue.size() >= maxSize) pruneLRU();
-                node = new LRUNode<>(key, generator.apply(key));
+                node = new LRUNode<>(key, value);
                 keyToValue.put(key, node);
             }else {
                 //hits++;

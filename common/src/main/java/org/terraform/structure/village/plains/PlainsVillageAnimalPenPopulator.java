@@ -168,8 +168,8 @@ public class PlainsVillageAnimalPenPopulator extends PlainsVillageAbstractRoomPo
                                                                   .apply(core)
                                                                   .apply(core.getFront());
 
-                        core.getDown().downUntilSolid(new Random(), Material.DIRT);
-                        core.getFront().getDown().downUntilSolid(new Random(), Material.DIRT);
+                        core.getDown().downUntilSolid(GenUtils.RANDOMIZER, Material.DIRT);
+                        core.getFront().getDown().downUntilSolid(GenUtils.RANDOMIZER, Material.DIRT);
                         break;
                     }
                     else { // Haybales

@@ -6,7 +6,6 @@ import org.terraform.coregen.populatordata.PopulatorDataAbstract;
 import org.terraform.data.SimpleBlock;
 import org.terraform.utils.BlockUtils;
 
-import java.util.Random;
 
 public class CarvedRoom extends CubeRoom {
 
@@ -30,7 +29,9 @@ public class CarvedRoom extends CubeRoom {
     public void fillRoom(@NotNull PopulatorDataAbstract data, int tile, Material[] mat, Material fillMat) {
         int heightOffset = height - (2 * height / 3);
         BlockUtils.carveCaveAir(
-                new Random().nextInt(9999291),
+                // Seeded from the room itself, so it doesn't depend on what
+                // else drew random numbers first
+                data.getTerraformWorld().getHashedRand(x, y, z).nextInt(9999291),
                 xMultiplier * (widthX / 2f),
                 yMultiplier * (2 * height / 3f),
                 zMultiplier * (widthZ / 2f),

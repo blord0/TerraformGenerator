@@ -80,7 +80,7 @@ public class FlowerForestHandler extends ForestHandler {
             if (data.getBiome(treeX, treeZ) == getBiome()) {
                 int treeY = GenUtils.getHighestGround(data, treeX, treeZ);
 
-                if (BlockUtils.isDirtLike(data.getType(treeX, treeY, treeZ))) {
+                if (BlockUtils.isTreeGround(data.getType(treeX, treeY, treeZ))) {
                     FractalTypes.Tree.FOREST.build(tw, new SimpleBlock(data, treeX, treeY, treeZ));
                 }
             }
@@ -92,7 +92,7 @@ public class FlowerForestHandler extends ForestHandler {
         for (SimpleLocation sLoc : trees) {
             int treeY = GenUtils.getHighestGround(data, sLoc.getX(), sLoc.getZ());
             sLoc = sLoc.getAtY(treeY);
-            if (data.getBiome(sLoc.getX(), sLoc.getZ()) == getBiome() && BlockUtils.isDirtLike(data.getType(sLoc.getX(),
+            if (data.getBiome(sLoc.getX(), sLoc.getZ()) == getBiome() && BlockUtils.isTreeGround(data.getType(sLoc.getX(),
                     sLoc.getY(),
                     sLoc.getZ())))
             {
@@ -123,7 +123,7 @@ public class FlowerForestHandler extends ForestHandler {
         for (SimpleLocation sLoc : rocks) {
             sLoc = sLoc.getAtY(GenUtils.getHighestGround(data, sLoc.getX(), sLoc.getZ()));
             if (data.getBiome(sLoc.getX(), sLoc.getZ()) == getBiome()) {
-                if (BlockUtils.isDirtLike(data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ()))
+                if (BlockUtils.isTreeGround(data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ()))
                     || data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ()) == Material.COBBLESTONE
                     || data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ()) == Material.MOSSY_COBBLESTONE
                     || data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ()) == Material.STONE)

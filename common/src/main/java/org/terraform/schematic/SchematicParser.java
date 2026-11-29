@@ -7,6 +7,7 @@ import org.terraform.data.SimpleBlock;
 
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map.Entry;
 
 public class SchematicParser {
@@ -26,7 +27,7 @@ public class SchematicParser {
             Material.POTATOES,
             Material.KELP
     );
-    private final HashMap<SimpleBlock, BlockData> delayed = new HashMap<>();
+    private final HashMap<SimpleBlock, BlockData> delayed = new LinkedHashMap<>();
     private boolean isDelayedApply = false;
 
     public void applyData(@NotNull SimpleBlock block, @NotNull BlockData data) {

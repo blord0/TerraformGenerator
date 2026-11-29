@@ -18,7 +18,6 @@ import org.terraform.utils.blockdata.SlabBuilder;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.Random;
 
 public class PlainsVillageForgeRoofHandler {
 
@@ -114,7 +113,7 @@ public class PlainsVillageForgeRoofHandler {
                             if (BlockUtils.isStoneLike(target.getDown(2).getType())
                                 || target.getDown(2).getType() == plainsVillagePopulator.woodDoor)
                             {
-                                new Wall(target.getDown()).downUntilSolid(new Random(),
+                                new Wall(target.getDown()).downUntilSolid(GenUtils.RANDOMIZER,
                                         Material.STONE,
                                         plainsVillagePopulator.cobblestone,
                                         Material.ANDESITE
@@ -154,7 +153,7 @@ public class PlainsVillageForgeRoofHandler {
         }
 
         // Find a corner of the pieces
-        BlockFace sideToMove = BlockUtils.getDirectBlockFace(new Random());
+        BlockFace sideToMove = BlockUtils.getDirectBlockFace(GenUtils.RANDOMIZER);
         JigsawStructurePiece target = getAdjacentPiece(pieces, cornerLoc, sideToMove);
         while (target != null) {
             cornerLoc = target.getRoom().getSimpleLocation();
@@ -170,7 +169,7 @@ public class PlainsVillageForgeRoofHandler {
         }
 
         // For all entries in the list, find the maximum expansion towards one side.
-        sideToMove = BlockUtils.getTurnBlockFace(new Random(), sideToMove);
+        sideToMove = BlockUtils.getTurnBlockFace(GenUtils.RANDOMIZER, sideToMove);
         int shortestLength = 99;
         for (SimpleLocation pLoc : rectangleList) {
             JigsawStructurePiece piece = pieces.get(pLoc);

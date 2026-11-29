@@ -85,7 +85,7 @@ public class AncientCitySchematicPlatform extends AncientCityAbstractRoomPopulat
             // 12 blocks up, possibly spawn an air sphere to make the thing broken.
             if (GenUtils.chance(rand, 1, 2)) {
                 new SphereBuilder(
-                        new Random(),
+                        GenUtils.RANDOMIZER,
                         center.getRelative(BlockUtils.getXZPlaneBlockFace(rand), 4).getUp(11),
                         Material.CAVE_AIR
                 ).setHardReplace(true).setRadius((float) GenUtils.randDouble(rand, 3, 5)).build();

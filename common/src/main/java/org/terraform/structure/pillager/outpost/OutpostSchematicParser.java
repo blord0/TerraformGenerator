@@ -111,7 +111,7 @@ public class OutpostSchematicParser extends SchematicParser {
         }
 
         if (block.getY() == baseY) {
-            new Wall(block.getDown()).downUntilSolid(new Random(), toReplace);
+            new Wall(block.getDown()).downUntilSolid(GenUtils.RANDOMIZER, toReplace);
         }
     }
 

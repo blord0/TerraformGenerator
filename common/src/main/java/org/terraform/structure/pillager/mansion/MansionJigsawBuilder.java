@@ -21,6 +21,7 @@ import org.terraform.structure.room.jigsaw.JigsawBuilder;
 import org.terraform.structure.room.jigsaw.JigsawStructurePiece;
 import org.terraform.structure.room.jigsaw.JigsawType;
 import org.terraform.utils.BlockUtils;
+import org.terraform.utils.GenUtils;
 import org.terraform.utils.blockdata.SlabBuilder;
 import org.terraform.utils.blockdata.StairBuilder;
 
@@ -371,9 +372,9 @@ public class MansionJigsawBuilder extends JigsawBuilder {
         if (!isSinkIn) {
             Wall largePillar = target.getRelative(one, 4).getRelative(two, 4);
             largePillar.Pillar(roomHeight, Material.STONE_BRICKS);
-            largePillar.getDown().downUntilSolid(new Random(), Material.COBBLESTONE);
-            largePillar.getRelative(one).downUntilSolid(new Random(), Material.COBBLESTONE);
-            largePillar.getRelative(two).downUntilSolid(new Random(), Material.COBBLESTONE);
+            largePillar.getDown().downUntilSolid(GenUtils.RANDOMIZER, Material.COBBLESTONE);
+            largePillar.getRelative(one).downUntilSolid(GenUtils.RANDOMIZER, Material.COBBLESTONE);
+            largePillar.getRelative(two).downUntilSolid(GenUtils.RANDOMIZER, Material.COBBLESTONE);
 
             // Side stone walls
             largePillar.getRelative(one).getUp().Pillar(roomHeight - 2, Material.COBBLESTONE_WALL);

@@ -10,6 +10,7 @@ import org.terraform.utils.BlockUtils;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map.Entry;
 import java.util.Random;
 
@@ -19,7 +20,7 @@ import java.util.Random;
 public abstract class JigsawStructurePiece implements Cloneable {
     protected final JigsawType type;
     protected CubeRoom room;
-    protected HashMap<BlockFace, Boolean> validDirections = new HashMap<>();
+    protected HashMap<BlockFace, Boolean> validDirections = new LinkedHashMap<>();
     protected ArrayList<BlockFace> walledFaces = new ArrayList<>();
     protected JigsawStructurePiece[] allowedPieces;
     protected int depth = 0;
@@ -118,7 +119,7 @@ public abstract class JigsawStructurePiece implements Cloneable {
 
     public HashMap<BlockFace, Boolean> getValidDirections() {
         if (type == JigsawType.END) {
-            return new HashMap<>();
+            return new LinkedHashMap<>();
         }
         return validDirections;
     }

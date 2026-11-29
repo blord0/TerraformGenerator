@@ -33,6 +33,9 @@ public class ChunkCache {
     float[] yBarrierNoiseCache;
 
     CompressedChunkBools solids;
+    // False when this entry was dropped from the cache and made again after its
+    // chunk's terrain was generated, see TerraformGenerator.ensureCaveSolids
+    private volatile boolean solidsFilled = false;
     BiomeBank[] biomeCache;
 
     public ChunkCache(TerraformWorld tw, int chunkX, int chunkZ) {
@@ -72,6 +75,14 @@ public class ChunkCache {
     {
         solids.unSet(interChunkX,interChunkY,interChunkZ);
     }
+    public boolean areSolidsFilled() {
+        return solidsFilled;
+    }
+
+    public void markSolidsFilled() {
+        solidsFilled = true;
+    }
+
     public boolean isSolid(int interChunkX, int interChunkY, int interChunkZ)
     {
         return solids.isSet(interChunkX,interChunkY,interChunkZ);

@@ -11,6 +11,7 @@ import org.terraform.structure.room.jigsaw.JigsawStructurePiece;
 import org.terraform.structure.room.jigsaw.JigsawType;
 import org.terraform.structure.village.plains.PlainsVillagePopulator;
 import org.terraform.utils.BlockUtils;
+import org.terraform.utils.GenUtils;
 
 import java.util.Random;
 
@@ -28,7 +29,7 @@ public class PlainsVillageHouseJigsawBuilder extends JigsawBuilder {
     {
         super(widthX, widthZ, data, x, y, z);
         this.plainsVillagePopulator = plainsVillagePopulator;
-        this.var = PlainsVillageHouseVariant.roll(new Random());
+        this.var = PlainsVillageHouseVariant.roll(GenUtils.RANDOMIZER);
         this.pieceRegistry = new JigsawStructurePiece[] {
                 new PlainsVillageBedroomPiece(
                         plainsVillagePopulator,

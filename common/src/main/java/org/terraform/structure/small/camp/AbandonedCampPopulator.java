@@ -143,7 +143,7 @@ public class AbandonedCampPopulator  extends MultiMegaChunkStructurePopulator {
                            BiomeBank variant)
     {
         List<SimpleBlock> candidateSecretBlocks = new ArrayList<>();
-        HashSet<SimpleBlock> cushionPoses = new HashSet<>();
+        HashSet<SimpleBlock> cushionPoses = new LinkedHashSet<>();
         //patch of soil
         BlockUtils.replaceCircularPatch(random.nextInt(12309), 3, core, Material.DIRT_PATH);
 

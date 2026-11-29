@@ -75,7 +75,7 @@ public class CatacombsStandardPopulator extends RoomPopulatorAbstract {
                     int zDiffFromCent = Math.abs(z - room.getZ()) + rand.nextInt(2);
                     int extend = Math.round(((xDiffFromCent + zDiffFromCent) / (maxTotalDiff)) * maxDownExtend);
                     ceiling.getDown()
-                           .downLPillar(new Random(),
+                           .downLPillar(GenUtils.RANDOMIZER,
                                    extend,
                                    Material.STONE,
                                    Material.ANDESITE,
@@ -161,7 +161,7 @@ public class CatacombsStandardPopulator extends RoomPopulatorAbstract {
                 continue;
             }
 
-            target.getDown().downLPillar(new Random(), GenUtils.randInt(3, 5), Material.CHAIN);
+            target.getDown().downLPillar(GenUtils.RANDOMIZER, GenUtils.randInt(3, 5), Material.CHAIN);
         }
     }
 

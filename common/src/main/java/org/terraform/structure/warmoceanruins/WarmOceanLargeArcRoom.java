@@ -122,7 +122,7 @@ public class WarmOceanLargeArcRoom extends WarmOceanBaseRoom {
                     for (int nz = -2; nz <= 2; nz++) {
                         pillarCore.getRelative(nx, ny, nz).setType(Material.CHISELED_SANDSTONE);
                         if (ny == 0) {
-                            pillarCore.getDown().downLPillar(new Random(), 10 + rand.nextInt(5), Material.SANDSTONE);
+                            pillarCore.getDown().downLPillar(GenUtils.RANDOMIZER, 10 + rand.nextInt(5), Material.SANDSTONE);
                         }
                     }
                 }

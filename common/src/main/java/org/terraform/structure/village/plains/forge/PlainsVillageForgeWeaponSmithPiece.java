@@ -40,7 +40,7 @@ public class PlainsVillageForgeWeaponSmithPiece extends PlainsVillageForgeStanda
         }
 
         ArrayList<BlockFace> walledFaces = this.getWalledFaces();
-        Collections.shuffle(walledFaces);
+        Collections.shuffle(walledFaces, GenUtils.RANDOMIZER);
         boolean placedJobBlock = false;
         for (BlockFace face : walledFaces) {
             Entry<Wall, Integer> entry = this.getRoom().getWall(data, face, 0);

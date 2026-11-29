@@ -9,6 +9,7 @@ import org.terraform.data.Wall;
 import org.terraform.structure.room.jigsaw.JigsawType;
 import org.terraform.structure.village.plains.PlainsVillagePopulator;
 import org.terraform.utils.BlockUtils;
+import org.terraform.utils.GenUtils;
 import org.terraform.utils.blockdata.DirectionalBuilder;
 
 import java.util.ArrayList;
@@ -42,7 +43,7 @@ public class PlainsVillageForgeMasonPiece extends PlainsVillageForgeStandardPiec
             }
         }
         ArrayList<BlockFace> walledFaces = this.getWalledFaces();
-        Collections.shuffle(walledFaces);
+        Collections.shuffle(walledFaces, GenUtils.RANDOMIZER);
         for (BlockFace face : walledFaces) {
 
             // Don't spawn stone pile against entrance
@@ -90,7 +91,7 @@ public class PlainsVillageForgeMasonPiece extends PlainsVillageForgeStandardPiec
         while (target.isSolid()) {
             target = target.getUp();
         }
-        new DirectionalBuilder(Material.STONECUTTER).setFacing(BlockUtils.getDirectBlockFace(new Random()))
+        new DirectionalBuilder(Material.STONECUTTER).setFacing(BlockUtils.getDirectBlockFace(GenUtils.RANDOMIZER))
                                                     .apply(target);
 
         // Place one or two lamps next to the cutter
@@ -130,7 +131,7 @@ public class PlainsVillageForgeMasonPiece extends PlainsVillageForgeStandardPiec
         };
 
         // Place stone cutter
-        new DirectionalBuilder(Material.STONECUTTER).setFacing(BlockUtils.getDirectBlockFace(new Random())).apply(core);
+        new DirectionalBuilder(Material.STONECUTTER).setFacing(BlockUtils.getDirectBlockFace(GenUtils.RANDOMIZER)).apply(core);
         // core.setType(Material.STONECUTTER);
 
         // Move against the wall

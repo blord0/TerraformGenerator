@@ -20,6 +20,7 @@ import org.terraform.main.TerraformGeneratorPlugin;
 import org.terraform.main.config.TConfig;
 import org.terraform.structure.MultiMegaChunkStructurePopulator;
 import org.terraform.utils.*;
+import org.terraform.utils.GenUtils;
 import org.terraform.utils.SphereBuilder.SphereType;
 import org.terraform.utils.blockdata.*;
 
@@ -135,8 +136,8 @@ public class IglooPopulator extends MultiMegaChunkStructurePopulator {
                                                                                                        BlockFace.UP)
                                                                                                .build(entranceCore.getFront(
                                                                                                        4));
-            entranceCore.getFront(2).Pillar(2, new Random(), Material.AIR);
-            entranceCore.getFront(3).Pillar(2, new Random(), Material.AIR);
+            entranceCore.getFront(2).Pillar(2, GenUtils.RANDOMIZER, Material.AIR);
+            entranceCore.getFront(3).Pillar(2, GenUtils.RANDOMIZER, Material.AIR);
         }
         else {
             new StairwayBuilder(Material.COBBLESTONE_STAIRS, Material.MOSSY_COBBLESTONE_STAIRS).setAngled(true)
@@ -160,7 +161,7 @@ public class IglooPopulator extends MultiMegaChunkStructurePopulator {
                 for (int depth = 1; depth <= 2; depth++) {
                     if (chimneyCore.getRelative(face, depth).distanceSquared(core) < size * size) {
                         chimneyCore.getRelative(face, depth)
-                                   .LPillar(size, new Random(), Material.STONE, Material.COBBLESTONE);
+                                   .LPillar(size, GenUtils.RANDOMIZER, Material.STONE, Material.COBBLESTONE);
                     }
                 }
             }

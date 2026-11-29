@@ -163,7 +163,7 @@ public class ForestedMountainsHandler extends AbstractMountainHandler {
                 int treeY = GenUtils.getHighestGround(data, sLoc.getX(), sLoc.getZ());
                 sLoc = sLoc.getAtY(treeY);
                 if (data.getBiome(sLoc.getX(), sLoc.getZ()) == getBiome()
-                    && BlockUtils.isDirtLike(data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ())))
+                    && BlockUtils.isTreeGround(data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ())))
                 {
                     new FractalTreeBuilder(FractalTypes.Tree.JUNGLE_BIG).skipGradientCheck()
                                                                         .build(tw,
@@ -184,7 +184,7 @@ public class ForestedMountainsHandler extends AbstractMountainHandler {
             int treeY = GenUtils.getHighestGround(data, sLoc.getX(), sLoc.getZ());
             sLoc = sLoc.getAtY(treeY);
 
-            if (data.getBiome(sLoc.getX(), sLoc.getZ()) == getBiome() && BlockUtils.isDirtLike(data.getType(sLoc.getX(),
+            if (data.getBiome(sLoc.getX(), sLoc.getZ()) == getBiome() && BlockUtils.isTreeGround(data.getType(sLoc.getX(),
                     sLoc.getY(),
                     sLoc.getZ())))
             {
@@ -211,7 +211,7 @@ public class ForestedMountainsHandler extends AbstractMountainHandler {
                     }
 
                     // Generate some ground leaves
-                    if (leavesNoiseValue > -0.12 && Math.random() > 0.85) {
+                    if (leavesNoiseValue > -0.12 && GenUtils.RANDOMIZER.nextDouble() > 0.85) {
                         JungleHandler.createBush(data, leavesNoiseValue, x, y, z);
                     }
                     // Also generate it very commonly on steep areas.

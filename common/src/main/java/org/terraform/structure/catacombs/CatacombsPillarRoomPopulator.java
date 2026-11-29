@@ -8,6 +8,7 @@ import org.terraform.data.SimpleBlock;
 import org.terraform.data.Wall;
 import org.terraform.structure.room.CubeRoom;
 import org.terraform.utils.BlockUtils;
+import org.terraform.utils.GenUtils;
 import org.terraform.utils.blockdata.StairBuilder;
 
 import java.util.Random;
@@ -23,7 +24,7 @@ public class CatacombsPillarRoomPopulator extends CatacombsStandardPopulator {
     public void populate(@NotNull PopulatorDataAbstract data, @NotNull CubeRoom room) {
         super.populate(data, room);
         SimpleBlock center = room.getCenterSimpleBlock(data).getUp();
-        center.LPillar(room.getHeight(), new Random(), Material.BONE_BLOCK);
+        center.LPillar(room.getHeight(), GenUtils.RANDOMIZER, Material.BONE_BLOCK);
 
         if (rand.nextBoolean()) {
             center.getUp(2).setType(Material.GOLD_BLOCK);
@@ -40,7 +41,7 @@ public class CatacombsPillarRoomPopulator extends CatacombsStandardPopulator {
             target.getUp(3).getFront().CorrectMultipleFacing(1);
 
             target.getUp(3).setType(Material.BONE_BLOCK);
-            target.getUp(4).getFront().LPillar(room.getHeight() - 4, new Random(), Material.BONE_BLOCK);
+            target.getUp(4).getFront().LPillar(room.getHeight() - 4, GenUtils.RANDOMIZER, Material.BONE_BLOCK);
 
         }
 

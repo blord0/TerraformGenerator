@@ -105,7 +105,7 @@ public class OutpostLogpile extends RoomPopulatorAbstract {
         for (int nx = -4; nx <= 4; nx++) {
             for (int nz = -4; nz <= 4; nz++) {
                 core.getRelative(nx, 0, nz).get().lsetType(planksMat);
-                core.getRelative(nx, -1, nz).downUntilSolid(new Random(), fenceMat);
+                core.getRelative(nx, -1, nz).downUntilSolid(GenUtils.RANDOMIZER, fenceMat);
             }
         }
 

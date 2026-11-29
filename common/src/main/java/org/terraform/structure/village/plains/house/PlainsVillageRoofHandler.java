@@ -140,7 +140,7 @@ public class PlainsVillageRoofHandler {
                 // Cover the holes
                 if (i == 2 || i == length - 3) {
                     Material bottom = getLowestMaterial(target);
-                    target.downUntilSolid(new Random(), bottom);
+                    target.downUntilSolid(GenUtils.RANDOMIZER, bottom);
                     // target.CorrectMultipleFacing(1);
                 }
 

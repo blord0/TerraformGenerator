@@ -22,7 +22,7 @@ public class CatacombsDripstoneCavern extends CatacombsStandardPopulator {
     public void populate(@NotNull PopulatorDataAbstract data, @NotNull CubeRoom room) {
         super.populate(data, room);
         SimpleBlock center = room.getCenterSimpleBlock(data).getUp();
-        new SphereBuilder(new Random(), center.getDown(), Material.CAVE_AIR).setRadius(3f).setHardReplace(true).build();
+        new SphereBuilder(GenUtils.RANDOMIZER, center.getDown(), Material.CAVE_AIR).setRadius(3f).setHardReplace(true).build();
 
         for (int i = 3; i <= GenUtils.randInt(3, 7); i++) {
             int[] coords = room.randomCoords(rand, 3);

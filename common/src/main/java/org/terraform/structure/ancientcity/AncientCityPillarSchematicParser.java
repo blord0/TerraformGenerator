@@ -6,6 +6,7 @@ import org.bukkit.block.data.BlockData;
 import org.jetbrains.annotations.NotNull;
 import org.terraform.data.SimpleBlock;
 import org.terraform.schematic.SchematicParser;
+import org.terraform.utils.GenUtils;
 import org.terraform.utils.version.V_1_19;
 
 import java.util.ArrayList;
@@ -28,7 +29,7 @@ public class AncientCityPillarSchematicParser extends SchematicParser {
 
     @Override
     public void applyData(@NotNull SimpleBlock block, @NotNull BlockData data) {
-        Random rand = new Random();
+        Random rand = GenUtils.RANDOMIZER;
         totalCount += 1;
         if (block.isSolid() && block.getType() != V_1_19.SCULK_VEIN) {
             failCount += 1;

@@ -6,6 +6,7 @@ import org.terraform.structure.room.CubeRoom;
 import org.terraform.utils.datastructs.CompressedCoordBools;
 
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 
 public class LargeCaveRoomPiece extends CubeRoom {
 
@@ -13,7 +14,7 @@ public class LargeCaveRoomPiece extends CubeRoom {
     // Boolean is true if the location is a boundary.
     protected final CompressedCoordBools toCarve = new CompressedCoordBools();
     protected final CompressedCoordBools boundaries = new CompressedCoordBools();
-    protected final HashMap<CoordPair,CoordPair> ceilFloorPairs = new HashMap<>();
+    protected final HashMap<CoordPair,CoordPair> ceilFloorPairs = new LinkedHashMap<>();
     protected int waterLevel = -64;
 
     public LargeCaveRoomPiece(int widthX, int widthZ, int height, int x, int y, int z) {

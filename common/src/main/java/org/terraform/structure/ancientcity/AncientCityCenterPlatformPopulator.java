@@ -165,7 +165,7 @@ public class AncientCityCenterPlatformPopulator extends AncientCityAbstractRoomP
 
         // Spawn a rectangular slab of deepslate bricks
         new CylinderBuilder(
-                new Random(),
+                GenUtils.RANDOMIZER,
                 room.getCenterSimpleBlock(data).getUp(13),
                 AncientCityUtils.deepslateBricks
         ).setRX(modX).setRZ(modZ).setRY(20).build();
@@ -272,7 +272,7 @@ public class AncientCityCenterPlatformPopulator extends AncientCityAbstractRoomP
                     }
                     else {
                         core.getRelative(rel, radius)
-                            .Pillar(headHeight, true, new Random(), Material.DEEPSLATE_TILES, Material.DIORITE);
+                            .Pillar(headHeight, true, GenUtils.RANDOMIZER, Material.DEEPSLATE_TILES, Material.DIORITE);
                     }
 
                     // Fuzz left and right
@@ -319,7 +319,7 @@ public class AncientCityCenterPlatformPopulator extends AncientCityAbstractRoomP
                 SimpleBlock target = core.getRelative(relX, 1, relZ);
                 if (Math.abs(relX) == 2 || Math.abs(relZ) == 2 || (relX == 0 && relZ == 0)) {
                     target.RPillar(10,
-                            new Random(),
+                            GenUtils.RANDOMIZER,
                             Material.DEEPSLATE_BRICKS,
                             Material.CRACKED_DEEPSLATE_BRICKS,
                             Material.DEEPSLATE_BRICKS,

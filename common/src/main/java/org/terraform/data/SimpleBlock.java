@@ -20,6 +20,7 @@ import org.terraform.coregen.populatordata.PopulatorDataPostGen;
 import org.terraform.main.TerraformGeneratorPlugin;
 import org.terraform.utils.BlockUtils;
 import org.terraform.utils.GenUtils;
+import org.terraform.utils.GenerationRandom;
 
 import javax.annotation.Nullable;
 import java.util.Arrays;
@@ -356,7 +357,7 @@ public class SimpleBlock {
     }
 
     public void setType(Material... types) {
-        setType(GenUtils.randChoice(types));
+        setType(pickFor(this, GenUtils.RANDOMIZER, types));
     }
 
     public boolean isAir() {
@@ -414,7 +415,7 @@ public class SimpleBlock {
     }
 
     public boolean lsetType(Material... types) {
-        return lsetType(GenUtils.randChoice(types));
+        return lsetType(pickFor(this, GenUtils.RANDOMIZER, types));
     }
 
     public void RSolSetType(@NotNull Material type) {
@@ -598,12 +599,43 @@ public class SimpleBlock {
 
 
     /**
+     * Picks one of the materials for one block of a pillar or fill. During
+     * world generation the pick comes from the seed and the block's position
+     * instead of the next number in rand. Many of these stop early when they
+     * reach something solid, which can depend on what a neighbouring chunk
+     * already built, and with rand that would change every pick after it.
+     * Outside generation (commands, saplings) rand is used like before.
+     */
+    private @NotNull Material pickFor(@NotNull SimpleBlock target, @NotNull Random rand, Material @NotNull [] types) {
+        if (!GenerationRandom.isActive()) {
+            return GenUtils.randChoice(rand, types);
+        }
+        if (types.length == 1) {
+            return types[0];
+        }
+        // Mix in the materials too, so two different fills over the same
+        // block with the same number of materials don't always line up.
+        // Ordinals, as enum hash codes change every server start.
+        int materialsHash = 1;
+        for (Material type : types) {
+            materialsHash = 31 * materialsHash + type.ordinal();
+        }
+        long hash = GenerationRandom.mixIn(GenerationRandom.seedFor(popData.getTerraformWorld(),
+                GenerationRandom.BLOCK_PICK,
+                target.getX(),
+                target.getY(),
+                target.getZ()
+        ), materialsHash);
+        return types[(int) Math.floorMod(hash, (long) types.length)];
+    }
+
+    /**
      * Replaces everything in its way
      */
     public void Pillar(int height, Material... types) {
-        Random rand = new Random();
+        Random rand = GenUtils.RANDOMIZER;
         for (int i = 0; i < height; i++) {
-            this.getRelative(0, i, 0).setType(GenUtils.randChoice(rand, types));
+            this.getRelative(0, i, 0).setType(pickFor(this.getRelative(0, i, 0), rand, types));
         }
     }
 
@@ -635,7 +667,7 @@ public class SimpleBlock {
      */
     public void Pillar(int height, @NotNull Random rand, Material... types) {
         for (int i = 0; i < height; i++) {
-            this.getRelative(0, i, 0).setType(GenUtils.randChoice(rand, types));
+            this.getRelative(0, i, 0).setType(pickFor(this.getRelative(0, i, 0), rand, types));
         }
     }
 
@@ -648,7 +680,7 @@ public class SimpleBlock {
                 continue;
             }
             if (!pattern) {
-                this.getRelative(0, i, 0).setType(GenUtils.randChoice(rand, types));
+                this.getRelative(0, i, 0).setType(pickFor(this.getRelative(0, i, 0), rand, types));
             }
             else if (types[i % types.length] != Material.BARRIER) {
                 this.getRelative(0, i, 0).setType(types[i % types.length]);
@@ -671,7 +703,7 @@ public class SimpleBlock {
      * Replaces until a solid block is reached.
      */
     public void LPillar(int height, Material... types) {
-        LPillar(height, false, new Random(), types);
+        LPillar(height, false, GenUtils.RANDOMIZER, types);
     }
 
     /**
@@ -697,7 +729,7 @@ public class SimpleBlock {
                 continue;
             }
             if (!pattern) {
-                this.getRelative(0, i, 0).setType(GenUtils.randChoice(rand, types));
+                this.getRelative(0, i, 0).setType(pickFor(this.getRelative(0, i, 0), rand, types));
             }
             else {
                 this.getRelative(0, i, 0).setType(types[i % types.length]);
@@ -712,7 +744,7 @@ public class SimpleBlock {
     public void RPillar(int height, @NotNull Random rand, Material... types) {
         for (int i = 0; i < height; i++) {
             if (!this.getRelative(0, i, 0).isSolid()) {
-                this.getRelative(0, i, 0).setType(GenUtils.randChoice(rand, types));
+                this.getRelative(0, i, 0).setType(pickFor(this.getRelative(0, i, 0), rand, types));
             }
         }
     }
@@ -726,7 +758,7 @@ public class SimpleBlock {
     public void ReplacePillar(int height, Material... types) {
         for (int i = 0; i < height; i++) {
             if (this.getRelative(0, i, 0).isSolid()) {
-                this.getRelative(0, i, 0).setType(GenUtils.randChoice(types));
+                this.getRelative(0, i, 0).setType(pickFor(this.getRelative(0, i, 0), GenUtils.RANDOMIZER, types));
             }
         }
     }
@@ -741,7 +773,7 @@ public class SimpleBlock {
     public void CAPillar(int height, @NotNull Random rand, Material... types) {
         for (int i = 0; i < height; i++) {
             if (this.getRelative(0, i, 0).getType() != Material.CAVE_AIR) {
-                this.getRelative(0, i, 0).setType(GenUtils.randChoice(rand, types));
+                this.getRelative(0, i, 0).setType(pickFor(this.getRelative(0, i, 0), rand, types));
             }
         }
     }
@@ -760,7 +792,7 @@ public class SimpleBlock {
         int depth = 0;
         for (int y = this.y; y > TerraformGeneratorPlugin.injector.getMinY(); y--) {
             if (!this.getRelative(0, -depth, 0).isSolid()) {
-                this.getRelative(0, -depth, 0).setType(GenUtils.randChoice(rand, types));
+                this.getRelative(0, -depth, 0).setType(pickFor(this.getRelative(0, -depth, 0), rand, types));
             }
             else {
                 break;
@@ -775,7 +807,7 @@ public class SimpleBlock {
         int depth = 0;
         while (depth <= maxDepth) {
             if (!this.getRelative(face).isSolid()) {
-                this.getRelative(face).setType(GenUtils.randChoice(rand, types));
+                this.getRelative(face).setType(pickFor(this.getRelative(face), rand, types));
             }
             else {
                 break;
@@ -789,7 +821,7 @@ public class SimpleBlock {
     public int blockface(int maxDepth, @NotNull Random rand, @NotNull BlockFace face, Material... types) {
         int depth = 0;
         while (depth <= maxDepth) {
-            this.getRelative(face).setType(GenUtils.randChoice(rand, types));
+            this.getRelative(face).setType(pickFor(this.getRelative(face), rand, types));
             depth++;
         }
 
@@ -797,7 +829,7 @@ public class SimpleBlock {
     }
 
     public void downPillar(int h, Material... types) {
-        downPillar(new Random(), h, types);
+        downPillar(GenUtils.RANDOMIZER, h, types);
     }
 
     public void downPillar(@NotNull Random rand, int h, Material... types) {
@@ -806,7 +838,7 @@ public class SimpleBlock {
             if (depth >= h) {
                 break;
             }
-            this.getRelative(0, -depth, 0).setType(GenUtils.randChoice(rand, types));
+            this.getRelative(0, -depth, 0).setType(pickFor(this.getRelative(0, -depth, 0), rand, types));
             depth++;
         }
     }
@@ -818,7 +850,7 @@ public class SimpleBlock {
                 break;
             }
             if (!this.getRelative(0, -depth, 0).isSolid()) {
-                this.getRelative(0, -depth, 0).setType(GenUtils.randChoice(rand, types));
+                this.getRelative(0, -depth, 0).setType(pickFor(this.getRelative(0, -depth, 0), rand, types));
             }
             else {
                 break;
@@ -834,7 +866,7 @@ public class SimpleBlock {
                 break;
             }
             if (!this.getRelative(0, -depth, 0).isSolid()) {
-                this.getRelative(0, -depth, 0).setType(GenUtils.randChoice(rand, types));
+                this.getRelative(0, -depth, 0).setType(pickFor(this.getRelative(0, -depth, 0), rand, types));
             }
             depth++;
         }
@@ -847,7 +879,7 @@ public class SimpleBlock {
                 break;
             }
             if (!this.getRelative(face, depth).isSolid()) {
-                this.getRelative(face, depth).setType(GenUtils.randChoice(rand, types));
+                this.getRelative(face, depth).setType(pickFor(this.getRelative(face, depth), rand, types));
             }
             else {
                 break;

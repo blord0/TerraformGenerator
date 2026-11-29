@@ -25,8 +25,8 @@ import java.util.Map.Entry;
 public abstract class MansionStandardRoomPiece extends JigsawStructurePiece {
 
     public static int spawnedGuards = 0;
-    public @NotNull HashMap<BlockFace, MansionStandardRoomPiece> adjacentPieces = new HashMap<>();
-    public @NotNull HashMap<BlockFace, MansionInternalWallState> internalWalls = new HashMap<>();
+    public @NotNull HashMap<BlockFace, MansionStandardRoomPiece> adjacentPieces = new LinkedHashMap<>();
+    public @NotNull HashMap<BlockFace, MansionInternalWallState> internalWalls = new LinkedHashMap<>();
     // Mansion standard pieces decorate themselves with a special populator.
     // If it is null, it will not do anything.
     private @Nullable MansionRoomPopulator roomPopulator = null;
@@ -131,14 +131,14 @@ public abstract class MansionStandardRoomPiece extends JigsawStructurePiece {
         if (clone == null) {
             return null;
         }
-        clone.adjacentPieces = new HashMap<>();
-        clone.internalWalls = new HashMap<>();
+        clone.adjacentPieces = new LinkedHashMap<>();
+        clone.internalWalls = new LinkedHashMap<>();
         return clone;
     }
 
     public @NotNull Collection<BlockFace> getShuffledInternalWalls() {
         ArrayList<BlockFace> shuffled = new ArrayList<>(internalWalls.keySet());
-        Collections.shuffle(shuffled);
+        Collections.shuffle(shuffled, GenUtils.RANDOMIZER);
         return shuffled;
     }
 

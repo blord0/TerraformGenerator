@@ -9,8 +9,8 @@ import org.jetbrains.annotations.NotNull;
 import org.terraform.coregen.TerraLootTable;
 import org.terraform.data.SimpleBlock;
 import org.terraform.main.config.TConfig;
+import org.terraform.utils.GenUtils;
 
-import java.util.Random;
 
 public class BarrelBuilder {
     private final @NotNull BlockData blockData;
@@ -21,7 +21,7 @@ public class BarrelBuilder {
     }
 
     public @NotNull BarrelBuilder setLootTable(TerraLootTable @NotNull ... loottable) {
-        this.lootTable = loottable[new Random().nextInt(loottable.length)];
+        this.lootTable = loottable[GenUtils.RANDOMIZER.nextInt(loottable.length)];
         return this;
     }
 

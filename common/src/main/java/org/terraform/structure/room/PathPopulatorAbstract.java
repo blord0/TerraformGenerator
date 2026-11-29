@@ -1,7 +1,10 @@
 package org.terraform.structure.room;
 
 import org.bukkit.block.BlockFace;
+import org.jetbrains.annotations.Nullable;
 import org.terraform.data.SimpleBlock;
+
+import java.util.Random;
 
 
 public abstract class PathPopulatorAbstract {
@@ -28,6 +31,15 @@ public abstract class PathPopulatorAbstract {
     }
 
     public abstract void populate(PathPopulatorData ppd);
+
+    /**
+     * The Random this populator keeps, if it has one. The jigsaw system
+     * reseeds it for every path piece, so pieces come out the same whichever
+     * order their chunks generate in.
+     */
+    public @Nullable Random getRand() {
+        return null;
+    }
 
     /**
      * To return false if you want the default carver to happen.

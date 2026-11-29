@@ -1,6 +1,5 @@
 package org.terraform.structure.pillager.mansion;
 
-import com.google.common.collect.Maps;
 import org.bukkit.block.BlockFace;
 import org.jetbrains.annotations.NotNull;
 import org.terraform.data.SimpleLocation;
@@ -26,41 +25,39 @@ import java.util.*;
  */
 public class MansionCompoundRoomDistributor {
 
-    // A map of populators and their respective room areas
-    public static final @NotNull HashMap<MansionRoomSize, ArrayList<MansionRoomPopulator>> groundFloorPopulators =
-            Maps.newHashMap(Map.of(
-        new MansionRoomSize(3, 3), MansionRoomPopulatorRegistry.GROUND_3_3.getPopulators(),
-        new MansionRoomSize(2, 2), MansionRoomPopulatorRegistry.GROUND_2_2.getPopulators(),
-        new MansionRoomSize(1, 2), MansionRoomPopulatorRegistry.GROUND_1_2.getPopulators(),
-        new MansionRoomSize(2, 1), MansionRoomPopulatorRegistry.GROUND_2_1.getPopulators(),
-        new MansionRoomSize(1, 1), MansionRoomPopulatorRegistry.GROUND_1_1.getPopulators()
-    ));
+    private static final MansionRoomSize[] ROOM_SIZES = {
+            new MansionRoomSize(3, 3),
+            new MansionRoomSize(2, 2),
+            new MansionRoomSize(1, 2),
+            new MansionRoomSize(2, 1),
+            new MansionRoomSize(1, 1)
+    };
 
-    public static final @NotNull HashMap<MansionRoomSize, ArrayList<MansionRoomPopulator>> secondFloorPopulators =
-            Maps.newHashMap(Map.of(
-        new MansionRoomSize(3, 3), MansionRoomPopulatorRegistry.SECOND_3_3.getPopulators(),
-        new MansionRoomSize(2, 2), MansionRoomPopulatorRegistry.SECOND_2_2.getPopulators(),
-        new MansionRoomSize(1, 2), MansionRoomPopulatorRegistry.SECOND_1_2.getPopulators(),
-        new MansionRoomSize(2, 1), MansionRoomPopulatorRegistry.SECOND_2_1.getPopulators(),
-        new MansionRoomSize(1, 1), MansionRoomPopulatorRegistry.SECOND_1_1.getPopulators()
-    ));
+    /**
+     * A fresh map of populators and their respective room areas. Every
+     * mansion gets its own, since rooms are shuffled and taken out of it, and
+     * a shared one would make each mansion depend on the ones built before it.
+     */
+    private static @NotNull Map<MansionRoomSize, ArrayList<MansionRoomPopulator>> newRoomPool(boolean isGround) {
+        Map<MansionRoomSize, ArrayList<MansionRoomPopulator>> pool = new LinkedHashMap<>();
+        for (MansionRoomSize size : ROOM_SIZES) {
+            pool.put(size, MansionRoomPopulatorRegistry.getByRoomSize(size, isGround).getPopulators());
+        }
+        return pool;
+    }
 
     public static void distributeRooms(@NotNull Collection<JigsawStructurePiece> pieces,
                                        @NotNull Random random,
                                        boolean isGround)
     {
 
-        Map<MansionRoomSize, ArrayList<MansionRoomPopulator>> activeRoomPool;
+        Map<MansionRoomSize, ArrayList<MansionRoomPopulator>> activeRoomPool = newRoomPool(isGround);
         ArrayList<JigsawStructurePiece> shuffledList = new ArrayList<>(pieces);
 
         ArrayList<MansionRoomSize> potentialRoomSizes = new ArrayList<>();
         int occupiedCells = 13;
         if (isGround) {
-            activeRoomPool = groundFloorPopulators;
             potentialRoomSizes.add(new MansionRoomSize(3, 3)); // Stairway Room
-        }
-        else {
-            activeRoomPool = secondFloorPopulators;
         }
         potentialRoomSizes.add(new MansionRoomSize(2, 2)); // At least one 2x2 room
 
@@ -86,7 +83,7 @@ public class MansionCompoundRoomDistributor {
 
         // Iterate this way because index 0 is the 3x3 room which we want.
         for (MansionRoomSize roomSize : potentialRoomSizes) {
-            Collections.shuffle(shuffledList);
+            Collections.shuffle(shuffledList, GenUtils.RANDOMIZER);
             for (JigsawStructurePiece piece : shuffledList) {
                 // Force every room to generate at least once before generating duplicate types
                 Collections.shuffle(activeRoomPool.get(roomSize), random);

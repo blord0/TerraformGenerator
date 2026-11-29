@@ -8,7 +8,6 @@ import org.terraform.main.TerraformGeneratorPlugin;
 import org.terraform.utils.blockdata.StairBuilder;
 
 import java.util.ArrayList;
-import java.util.Random;
 
 /**
  * Used to generate 1-block wide stairways from a starting point
@@ -78,12 +77,12 @@ public class StairwayBuilder {
 
                 if (threshold == 0) {
                     start.setType(downTypes);
-                    start.getDown().downUntilSolid(new Random(), downTypes);
-                    extensionDir = BlockUtils.getTurnBlockFace(new Random(), extensionDir);
+                    start.getDown().downUntilSolid(GenUtils.RANDOMIZER, downTypes);
+                    extensionDir = BlockUtils.getTurnBlockFace(GenUtils.RANDOMIZER, extensionDir);
                     start = start.getRelative(extensionDir);
                 }
 
-                Material stairType = stairTypes[new Random().nextInt(stairTypes.length)];
+                Material stairType = stairTypes[GenUtils.RANDOMIZER.nextInt(stairTypes.length)];
                 if (stairType.toString().endsWith("STAIRS")) {
                     new StairBuilder(stairType).setFacing(extensionDir.getOppositeFace()).apply(start);
                 }
@@ -91,7 +90,7 @@ public class StairwayBuilder {
                     start.setType(stairType);
                 }
 
-                start.getDown().downUntilSolid(new Random(), downTypes);
+                start.getDown().downUntilSolid(GenUtils.RANDOMIZER, downTypes);
 
                 if (angled) {
                     threshold--;
@@ -108,7 +107,7 @@ public class StairwayBuilder {
                         break;
                     }
 
-                    start.downUntilSolid(new Random(), downTypes);
+                    start.downUntilSolid(GenUtils.RANDOMIZER, downTypes);
                     start = start.getFront();
                 }
             }
@@ -122,15 +121,15 @@ public class StairwayBuilder {
                 if (threshold == 0) {
                     start = start.getDown();
                     if (carveAirSpace) {
-                        start.getUp().Pillar(3, new Random(), Material.AIR);
+                        start.getUp().Pillar(3, GenUtils.RANDOMIZER, Material.AIR);
                     }
                     start.setType(downTypes);
-                    start.getDown().downUntilSolid(new Random(), downTypes);
-                    extensionDir = BlockUtils.getTurnBlockFace(new Random(), extensionDir);
+                    start.getDown().downUntilSolid(GenUtils.RANDOMIZER, downTypes);
+                    extensionDir = BlockUtils.getTurnBlockFace(GenUtils.RANDOMIZER, extensionDir);
                     start = start.getRelative(extensionDir).getUp();
                 }
 
-                Material stairType = stairTypes[new Random().nextInt(stairTypes.length)];
+                Material stairType = stairTypes[GenUtils.RANDOMIZER.nextInt(stairTypes.length)];
                 if (stairType.toString().endsWith("STAIRS")) {
                     new StairBuilder(stairTypes).setFacing(extensionDir).apply(start);
                 }
@@ -138,11 +137,11 @@ public class StairwayBuilder {
                     start.setType(stairType);
                 }
 
-                start.getDown().downUntilSolid(new Random(), downTypes);
+                start.getDown().downUntilSolid(GenUtils.RANDOMIZER, downTypes);
 
                 // This space is required for movement
                 if (carveAirSpace) {
-                    start.getUp().Pillar(3, new Random(), Material.AIR);
+                    start.getUp().Pillar(3, GenUtils.RANDOMIZER, Material.AIR);
                     start.getUp(2).getRelative(extensionDir).setType(Material.AIR);
                 }
 

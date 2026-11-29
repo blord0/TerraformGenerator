@@ -73,8 +73,8 @@ public class MansionPopulator extends SingleMegaChunkStructurePopulator {
                 y,
                 coords.z()
         );
-        builder.generate(new Random());
-        builder.build(new Random());
+        builder.generate(GenUtils.RANDOMIZER);
+        builder.build(GenUtils.RANDOMIZER);
 
     }
 

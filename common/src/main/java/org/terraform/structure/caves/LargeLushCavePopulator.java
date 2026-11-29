@@ -57,7 +57,7 @@ public class LargeLushCavePopulator extends GenericLargeCavePopulator {
             if (h > waterDepth) {
                 h = (int) Math.round(waterDepth + Math.sqrt(h - waterDepth));
             }
-            floor.getUp().RPillar(h, new Random(), Material.CLAY);
+            floor.getUp().RPillar(h, GenUtils.RANDOMIZER, Material.CLAY);
             floor = floor.getUp(h - 1);
         }
 
@@ -104,7 +104,7 @@ public class LargeLushCavePopulator extends GenericLargeCavePopulator {
         }
 
         // Invoke OneUnit from the lush cave populator
-        LushNoiseClusterPopulator.oneUnit(tw, new Random(), ceil, floor, true);
+        LushNoiseClusterPopulator.oneUnit(tw, GenUtils.RANDOMIZER, ceil, floor, true);
 
         // Spawn potential stalactites and stalagmites
         if (GenUtils.chance(rand, 1, 150)) {

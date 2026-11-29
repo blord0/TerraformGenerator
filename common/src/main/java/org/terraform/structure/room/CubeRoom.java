@@ -14,6 +14,7 @@ import org.terraform.utils.GenUtils;
 
 import java.util.AbstractMap.SimpleEntry;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Random;
 
 public class CubeRoom {
@@ -79,7 +80,7 @@ public class CubeRoom {
     public @NotNull HashMap<Wall, Integer> getFourWalls(@NotNull PopulatorDataAbstract data, int padding) {
         int[] lowerBounds = getLowerCorner();
         int[] upperBounds = getUpperCorner();
-        HashMap<Wall, Integer> walls = new HashMap<>();
+        HashMap<Wall, Integer> walls = new LinkedHashMap<>();
         Wall north = new Wall(new SimpleBlock(data, lowerBounds[0] + padding, y + 1, upperBounds[1] - padding),
                 BlockFace.NORTH);
         Wall south = new Wall(new SimpleBlock(data, upperBounds[0] - padding, y + 1, lowerBounds[1] + padding),

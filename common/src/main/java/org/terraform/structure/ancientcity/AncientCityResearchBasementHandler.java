@@ -12,6 +12,7 @@ import org.terraform.main.TerraformGeneratorPlugin;
 import org.terraform.schematic.TerraSchematic;
 import org.terraform.structure.room.CubeRoom;
 import org.terraform.utils.BlockUtils;
+import org.terraform.utils.GenUtils;
 import org.terraform.utils.StairwayBuilder;
 import org.terraform.utils.blockdata.OrientableBuilder;
 import org.terraform.utils.blockdata.StairBuilder;
@@ -125,7 +126,7 @@ public class AncientCityResearchBasementHandler {
                     SimpleBlock target = core.getRelative(relX, 1, relZ);
                     target.RPillar(
                             4,
-                            new Random(),
+                            GenUtils.RANDOMIZER,
                             Material.DEEPSLATE_BRICKS,
                             Material.CRACKED_DEEPSLATE_BRICKS,
                             Material.DEEPSLATE_BRICKS,

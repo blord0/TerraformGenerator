@@ -29,7 +29,6 @@ import org.terraform.utils.GenUtils;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.Random;
 
 public class PopulatorData extends PopulatorDataAbstract
         implements IPopulatorDataBaseHeightAccess, IPopulatorDataBeehiveEditor
@@ -226,7 +225,7 @@ public class PopulatorData extends PopulatorDataAbstract
                 if (nmsEntity == null) {
                     TerraformGeneratorPlugin.logger.error(type + " was not present in the EntityTypeDict.");
                 }
-                tileentity.setEntityId(nmsEntity, new RandomSourceWrapper(new Random()));
+                tileentity.setEntityId(nmsEntity, new RandomSourceWrapper(GenUtils.RANDOMIZER));
             }
             catch (IllegalArgumentException | SecurityException e) {
                 TerraformGeneratorPlugin.logger.stackTrace(e);

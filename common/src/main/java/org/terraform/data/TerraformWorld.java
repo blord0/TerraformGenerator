@@ -145,6 +145,17 @@ public class TerraformWorld {
     }
 
 
+    /**
+     * Stable between server restarts, unlike the default identity hash. Blocks
+     * and other keys mix this in, so it keeps hash-based iteration orders and
+     * seeds the same every time the world is generated. There's only ever one
+     * instance per world, so equals can stay as identity.
+     */
+    @Override
+    public int hashCode() {
+        return Objects.hash(worldName, seed);
+    }
+
     public String getName() {
         return worldName;
     }

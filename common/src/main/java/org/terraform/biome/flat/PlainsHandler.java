@@ -132,7 +132,7 @@ public class PlainsHandler extends BiomeHandler {
             switch(random.nextInt(5)){
                 case 0,1 -> {
                     if (data.getBiome(sLoc.getX(), sLoc.getZ()) == getBiome()
-                        && BlockUtils.isDirtLike(data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ())))
+                        && BlockUtils.isTreeGround(data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ())))
                     {
                         new FractalTreeBuilder(FractalTypes.Tree.NORMAL_SMALL).build(
                                 tw,
@@ -146,7 +146,7 @@ public class PlainsHandler extends BiomeHandler {
                 case 2,3 ->{
                     if (TConfig.arePlantsEnabled()
                         && data.getBiome(sLoc.getX(), sLoc.getZ()) == getBiome()
-                        && BlockUtils.isDirtLike(data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ())))
+                        && BlockUtils.isTreeGround(data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ())))
                     {
                         BlockUtils.replaceSphere(random.nextInt(424444),
                                 2,

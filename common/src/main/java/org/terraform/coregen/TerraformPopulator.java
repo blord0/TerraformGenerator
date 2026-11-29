@@ -16,11 +16,21 @@ import org.terraform.structure.MultiMegaChunkStructurePopulator;
 import org.terraform.structure.StructureBufferDistanceHandler;
 import org.terraform.structure.StructureRegistry;
 import org.terraform.utils.GenUtils;
+import org.terraform.utils.GenerationRandom;
 
 import java.util.EnumSet;
 import java.util.Random;
+import java.util.function.Consumer;
 
 public class TerraformPopulator extends BlockPopulator {
+
+    // Decoration stages, see runStage
+    private static final int STAGE_GEODE = 1;
+    private static final int STAGE_SMALL_ITEMS = 2;
+    private static final int STAGE_CAVES = 3;
+    private static final int STAGE_ORES = 1000;
+    private static final int STAGE_LARGE_ITEMS = 2000;
+    private static final int STAGE_STRUCTURES = 3000;
 
     private static final OrePopulator[] ORE_POPS = {
             // Ores
@@ -212,25 +222,43 @@ public class TerraformPopulator extends BlockPopulator {
     }
 
     public void populate(@NotNull TerraformWorld tw, @NotNull PopulatorDataAbstract data) {
-        Random random = tw.getHashedRand(571162, data.getChunkX(), data.getChunkZ());
+        Random previous = GenerationRandom.enter(tw, GenerationRandom.DECORATION, data.getChunkX(), data.getChunkZ());
+        try {
+            populateScoped(tw, data);
+        }
+        finally {
+            GenerationRandom.exit(previous);
+        }
+    }
+
+    private void populateScoped(@NotNull TerraformWorld tw, @NotNull PopulatorDataAbstract data) {
+        int chunkX = data.getChunkX();
+        int chunkZ = data.getChunkZ();
+
+        // Every stage below gets its own numbers. Each one reads blocks that
+        // neighbouring chunks may or may not have decorated yet, so with one
+        // shared sequence a single extra draw would shift everything after it.
 
         // ores
-        for (OrePopulator ore : ORE_POPS) {
-            ore.populate(tw, random, data);
+        for (int i = 0; i < ORE_POPS.length; i++) {
+            int oreIndex = i;
+            runStage(tw, chunkX, STAGE_ORES + oreIndex, chunkZ,
+                    random -> ORE_POPS[oreIndex].populate(tw, random, data));
         }
         
         // Get all biomes in a chunk
         EnumSet<BiomeBank> banks = EnumSet.noneOf(BiomeBank.class);
 
-        boolean[] canDecorate = StructureBufferDistanceHandler.canDecorateChunk(tw, data.getChunkX(), data.getChunkZ());
+        boolean[] canDecorate = StructureBufferDistanceHandler.canDecorateChunk(tw, chunkX, chunkZ);
 
         // Amethysts
         if(canDecorate[1])
-            amethystGeodePopulator.populate(tw, random, data);
+            runStage(tw, chunkX, STAGE_GEODE, chunkZ, random -> amethystGeodePopulator.populate(tw, random, data));
 
-        // Small Populators run per block.
-        for (int rawX = data.getChunkX() * 16; rawX <= data.getChunkX() * 16 + 16; rawX++) {
-            for (int rawZ = data.getChunkZ() * 16; rawZ <= data.getChunkZ() * 16 + 16; rawZ++) {
+        // Small Populators run per block, each column with its own numbers.
+        // Only this chunk's own columns, as the neighbours decorate theirs.
+        for (int rawX = chunkX * 16; rawX < chunkX * 16 + 16; rawX++) {
+            for (int rawZ = chunkZ * 16; rawZ < chunkZ * 16 + 16; rawZ++) {
                 int surfaceY = GenUtils.getTransformedHeight(data.getTerraformWorld(), rawX, rawZ);
                 BiomeBank bank = tw.getBiomeBank(rawX, surfaceY, rawZ);
                 banks.add(bank);
@@ -239,24 +267,30 @@ public class TerraformPopulator extends BlockPopulator {
                 if (!bank.isDry() && data.getType(rawX, surfaceY + 1, rawZ) != Material.WATER) {
                     continue;
                 }
-                bank.getHandler().populateSmallItems(tw, random, rawX, surfaceY, rawZ, data);
+                int x = rawX;
+                int z = rawZ;
+                runStage(tw, x, STAGE_SMALL_ITEMS, z,
+                        random -> bank.getHandler().populateSmallItems(tw, random, x, surfaceY, z, data));
             }
         }
 
         // Only decorate disruptive features if the structures allow for them
         if (canDecorate[0]) {
             for (BiomeBank bank : banks) {
-                bank.getHandler().populateLargeItems(tw, random, data);
+                runStage(tw, chunkX, STAGE_LARGE_ITEMS + bank.ordinal(), chunkZ,
+                        random -> bank.getHandler().populateLargeItems(tw, random, data));
             }
         }
 
 
         // Cave populators
         // They will recalculate biomes per block.
-        caveDistributor.populate(tw, random, data, canDecorate[1]);
+        runStage(tw, chunkX, STAGE_CAVES, chunkZ, random -> caveDistributor.populate(tw, data, canDecorate[1]));
 
         // Multi-megachunk structures
+        int structureIndex = 0;
         for (MultiMegaChunkStructurePopulator spop : StructureRegistry.smallStructureRegistry) {
+            int stage = STAGE_STRUCTURES + structureIndex++;
             if (TConfig.areStructuresEnabled() && spop.canSpawn(tw, data.getChunkX(), data.getChunkZ())) {
                 TerraformGeneratorPlugin.logger.info("Generating "
                                                      + spop.getClass().getName()
@@ -268,8 +302,23 @@ public class TerraformPopulator extends BlockPopulator {
                 // No async events
                 // Bukkit.getPluginManager().callEvent(new TerraformStructureSpawnEvent(data.getChunkX()*16+8, data.getChunkZ()*16+8, spop.getClass().getName()));
 
-                spop.populate(tw, data);
+                runStage(tw, chunkX, stage, chunkZ, random -> spop.populate(tw, data));
             }
+        }
+    }
+
+    /**
+     * Runs one decoration stage with a Random and a {@link GenerationRandom}
+     * scope of its own, both seeded from the world seed, the stage and where
+     * it runs.
+     */
+    private static void runStage(@NotNull TerraformWorld tw, int x, int stage, int z, @NotNull Consumer<Random> action) {
+        Random previous = GenerationRandom.enter(tw, GenerationRandom.DECORATION, x, stage, z);
+        try {
+            action.accept(GenerationRandom.explicitRandom(tw, GenerationRandom.DECORATION, x, stage, z));
+        }
+        finally {
+            GenerationRandom.exit(previous);
         }
     }
 }

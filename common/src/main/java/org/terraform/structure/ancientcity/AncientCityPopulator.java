@@ -18,6 +18,7 @@ import org.terraform.utils.GenUtils;
 import org.terraform.utils.version.Version;
 
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Random;
 
 public class AncientCityPopulator extends JigsawStructurePopulator {
@@ -77,7 +78,7 @@ public class AncientCityPopulator extends JigsawStructurePopulator {
 
 
         // Level One
-        HashSet<SimpleLocation> occupied = new HashSet<>();
+        HashSet<SimpleLocation> occupied = new LinkedHashSet<>();
         Random hashedRand = tw.getHashedRand(x, y, z);
         RoomLayoutGenerator gen = new RoomLayoutGenerator(hashedRand, RoomLayout.RANDOM_BRUTEFORCE, 40, x, y, z, 120);
         gen.setPathPopulator(new AncientCityPathPopulator(tw.getHashedRand(x, y, z, 2), gen, occupied));

@@ -11,6 +11,7 @@ import org.terraform.structure.pillager.mansion.MansionStandardRoomPiece;
 import org.terraform.structure.room.CubeRoom;
 import org.terraform.structure.room.jigsaw.JigsawType;
 import org.terraform.utils.BlockUtils;
+import org.terraform.utils.GenUtils;
 import org.terraform.utils.blockdata.DirectionalBuilder;
 import org.terraform.utils.blockdata.StairBuilder;
 
@@ -92,7 +93,7 @@ public abstract class MansionStandardGroundRoomPiece extends MansionStandardRoom
                         b.setType(Material.COBBLESTONE);
                     }
 
-                    new Wall(b.getDown()).downUntilSolid(new Random(),
+                    new Wall(b.getDown()).downUntilSolid(GenUtils.RANDOMIZER,
                             Material.COBBLESTONE,
                             Material.COBBLESTONE,
                             Material.COBBLESTONE,

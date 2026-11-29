@@ -11,6 +11,7 @@ import org.terraform.structure.pillager.mansion.MansionJigsawBuilder;
 import org.terraform.structure.room.jigsaw.JigsawStructurePiece;
 import org.terraform.structure.room.jigsaw.JigsawType;
 import org.terraform.utils.BlockUtils;
+import org.terraform.utils.GenUtils;
 import org.terraform.utils.blockdata.DirectionalBuilder;
 import org.terraform.utils.blockdata.OrientableBuilder;
 import org.terraform.utils.blockdata.StairBuilder;
@@ -52,13 +53,13 @@ public class MansionEntrancePiece extends JigsawStructurePiece {
         w = w.getRight(5).getUp();
 
         // Carve empty frame
-        w.getRight().Pillar(2, new Random(), Material.AIR);
-        w.Pillar(3, new Random(), Material.AIR);
-        w.getLeft().Pillar(2, new Random(), Material.AIR);
+        w.getRight().Pillar(2, GenUtils.RANDOMIZER, Material.AIR);
+        w.Pillar(3, GenUtils.RANDOMIZER, Material.AIR);
+        w.getLeft().Pillar(2, GenUtils.RANDOMIZER, Material.AIR);
 
         // Wall first layer decorations
-        w.getFront().getRight(3).Pillar(3, new Random(), Material.DARK_OAK_LOG);
-        w.getFront().getLeft(3).Pillar(3, new Random(), Material.DARK_OAK_LOG);
+        w.getFront().getRight(3).Pillar(3, GenUtils.RANDOMIZER, Material.DARK_OAK_LOG);
+        w.getFront().getLeft(3).Pillar(3, GenUtils.RANDOMIZER, Material.DARK_OAK_LOG);
 
         new StairBuilder(Material.DARK_OAK_STAIRS).setHalf(Half.TOP)
                                                   .setFacing(BlockUtils.getRight(w.getDirection()))
@@ -154,7 +155,7 @@ public class MansionEntrancePiece extends JigsawStructurePiece {
                     if (rel.getType() != Material.STONE_BRICKS) {
                         rel.setType(Material.COBBLESTONE);
                     }
-                    rel.getDown().downUntilSolid(new Random(), Material.COBBLESTONE);
+                    rel.getDown().downUntilSolid(GenUtils.RANDOMIZER, Material.COBBLESTONE);
                     rel.getRelative(0, this.getRoom().getHeight() + 1, 0).setType(Material.STONE_BRICKS);
                 }
             }

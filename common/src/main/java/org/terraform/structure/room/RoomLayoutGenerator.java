@@ -23,15 +23,15 @@ import java.util.*;
  */
 public class RoomLayoutGenerator {
 
-    private final HashSet<CubeRoom> rooms = new HashSet<>();
+    private final HashSet<CubeRoom> rooms = new LinkedHashSet<>();
     private final int @NotNull [] upperBound;
     private final int @NotNull [] lowerBound;
     private final RoomLayout layout;
     /**
      * LEGACY SHIT. Disorganised nonsense from a bygone era
      */
-    private final HashSet<LegacyPathGenerator> pathGens = new HashSet<>();
-    private final HashSet<PathPopulatorData> pathPopulators = new HashSet<>();
+    private final HashSet<LegacyPathGenerator> pathGens = new LinkedHashSet<>();
+    private final HashSet<PathPopulatorData> pathPopulators = new LinkedHashSet<>();
     private final ArrayList<RoomPopulatorAbstract> roomPops = new ArrayList<>();
     public @Nullable RoomCarver roomCarver = null;
     /**

@@ -260,11 +260,11 @@ public class MansionRoofHandler {
                                 bottom.setType(Material.DARK_OAK_PLANKS);
                             }
                             target.getDown(2)
-                                  .downPillar(new Random(), target.getY() - bottom.getY() - 2, bottom.getType());
+                                  .downPillar(GenUtils.RANDOMIZER, target.getY() - bottom.getY() - 2, bottom.getType());
                         }
                         else if (i != 1 && i != length - 2)// Force set air for things below the roof within the walls
                         {
-                            target.getDown(2).downPillar(new Random(), target.getY() - y + 1, Material.AIR);
+                            target.getDown(2).downPillar(GenUtils.RANDOMIZER, target.getY() - y + 1, Material.AIR);
                         }
                     }
                 }
@@ -413,7 +413,7 @@ public class MansionRoofHandler {
             Wall ceiling = new Wall(target).findCeiling(15);
             // Height more than 1
             if (ceiling != null && ceiling.getY() > target.getY() + 1) {
-                ceiling.getDown().downUntilSolid(new Random(), Material.DARK_OAK_LOG);
+                ceiling.getDown().downUntilSolid(GenUtils.RANDOMIZER, Material.DARK_OAK_LOG);
                 for (BlockFace face : BlockUtils.directBlockFaces) {
                     // Webs
                     if (GenUtils.chance(rand, 1, 8)) {

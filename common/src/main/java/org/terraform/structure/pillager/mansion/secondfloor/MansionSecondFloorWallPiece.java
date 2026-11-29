@@ -13,6 +13,7 @@ import org.terraform.structure.pillager.mansion.MansionJigsawBuilder;
 import org.terraform.structure.room.jigsaw.JigsawStructurePiece;
 import org.terraform.structure.room.jigsaw.JigsawType;
 import org.terraform.utils.BlockUtils;
+import org.terraform.utils.GenUtils;
 import org.terraform.utils.blockdata.OrientableBuilder;
 import org.terraform.utils.blockdata.SlabBuilder;
 import org.terraform.utils.blockdata.StairBuilder;
@@ -216,11 +217,11 @@ public class MansionSecondFloorWallPiece extends JigsawStructurePiece {
                 case LARGE_WINDOW:
                     if (i == 1 || i == entry.getValue() - 2) // Side decoration
                     {
-                        w.getUp().Pillar(this.getRoom().getHeight(), new Random(), Material.DARK_OAK_LOG);
+                        w.getUp().Pillar(this.getRoom().getHeight(), GenUtils.RANDOMIZER, Material.DARK_OAK_LOG);
                     }
 
                     if (i == 3 || i == 4 || i == 5) { // Window Panes and decorations at the base
-                        w.getUp(2).Pillar(4, new Random(), Material.LIGHT_GRAY_STAINED_GLASS_PANE);
+                        w.getUp(2).Pillar(4, GenUtils.RANDOMIZER, Material.LIGHT_GRAY_STAINED_GLASS_PANE);
                         w.getUp(2).CorrectMultipleFacing(4);
 
                         new OrientableBuilder(Material.DARK_OAK_LOG).setAxis(BlockUtils.getAxisFromBlockFace(w.getDirection()))
@@ -234,7 +235,7 @@ public class MansionSecondFloorWallPiece extends JigsawStructurePiece {
 
                     if (i == 2 || i == entry.getValue() - 3) {// Supporting Pillars
                         w.getFront().getUp().setType(Material.COBBLESTONE);
-                        w.getFront().getUp(2).Pillar(3, new Random(), Material.STONE_BRICK_WALL);
+                        w.getFront().getUp(2).Pillar(3, GenUtils.RANDOMIZER, Material.STONE_BRICK_WALL);
                         w.getFront().getUp(2).CorrectMultipleFacing(3);
                         new OrientableBuilder(Material.DARK_OAK_LOG).setAxis(BlockUtils.getAxisFromBlockFace(w.getDirection()))
                                                                     .apply(w.getFront().getUp(5));
@@ -302,7 +303,7 @@ public class MansionSecondFloorWallPiece extends JigsawStructurePiece {
                 case THIN_WINDOWS:
                     if (i == 2 || i == entry.getValue() - 3) // Side decoration
                     {
-                        w.getUp().Pillar(this.getRoom().getHeight(), new Random(), Material.DARK_OAK_LOG);
+                        w.getUp().Pillar(this.getRoom().getHeight(), GenUtils.RANDOMIZER, Material.DARK_OAK_LOG);
 
                         new StairBuilder(Material.POLISHED_ANDESITE_STAIRS).setHalf(Half.TOP)
                                                                            .setFacing(w.getDirection()
@@ -315,7 +316,7 @@ public class MansionSecondFloorWallPiece extends JigsawStructurePiece {
                         w.getUp(5).getFront().setType(Material.COBBLESTONE_SLAB);
                     }
                     if (i % 2 == 1) {
-                        w.getUp(2).Pillar(4, new Random(), Material.LIGHT_GRAY_STAINED_GLASS_PANE);
+                        w.getUp(2).Pillar(4, GenUtils.RANDOMIZER, Material.LIGHT_GRAY_STAINED_GLASS_PANE);
                         w.getUp(2).CorrectMultipleFacing(4);
                     }
 
@@ -342,7 +343,7 @@ public class MansionSecondFloorWallPiece extends JigsawStructurePiece {
 
             // Link the wall to the roof above
             if (target.findCeiling(10) != null) {
-                int spawnedHeight = target.getUp().LPillar(10, new Random(), target.getType());
+                int spawnedHeight = target.getUp().LPillar(10, GenUtils.RANDOMIZER, target.getType());
 
                 if (!isTentRoofFace)
                 // Spawn slightly overhanging roof
@@ -381,7 +382,7 @@ public class MansionSecondFloorWallPiece extends JigsawStructurePiece {
     }
 
     private void spawnWallSupportingPillar(@NotNull Wall w, int height) {
-        w.Pillar(height, new Random(), Material.POLISHED_ANDESITE);
+        w.Pillar(height, GenUtils.RANDOMIZER, Material.POLISHED_ANDESITE);
 
         new StairBuilder(Material.POLISHED_ANDESITE_STAIRS).setFacing(w.getDirection().getOppositeFace())
                                                            .apply(w.getFront());

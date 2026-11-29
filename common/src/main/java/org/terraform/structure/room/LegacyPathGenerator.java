@@ -11,11 +11,12 @@ import org.terraform.utils.GenUtils;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Random;
 
 public class LegacyPathGenerator {
     @NotNull
-    final HashSet<PathPopulatorData> path = new HashSet<>();
+    final HashSet<PathPopulatorData> path = new LinkedHashSet<>();
     final Random rand;
     final Material[] mat;
     private final int[] upperBound;

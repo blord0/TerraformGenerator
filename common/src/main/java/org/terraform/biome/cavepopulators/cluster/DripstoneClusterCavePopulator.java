@@ -7,7 +7,6 @@ import org.jetbrains.annotations.NotNull;
 import org.terraform.coregen.populatordata.PopulatorDataICABiomeWriterAbstract;
 import org.terraform.data.SimpleBlock;
 import org.terraform.data.TerraformWorld;
-import org.terraform.main.TerraformGeneratorPlugin;
 import org.terraform.utils.BlockUtils;
 import org.terraform.utils.GenUtils;
 
@@ -71,17 +70,12 @@ public class DripstoneClusterCavePopulator extends AbstractCaveClusterPopulator 
             }
             BlockUtils.upLPointedDripstone(GenUtils.randInt(1, h), floor.getUp());
         }
-
-        // =========================
-        // Biome Setter
-        // =========================
-        if (TerraformGeneratorPlugin.injector.getICAData(ceil.getPopData()) instanceof PopulatorDataICABiomeWriterAbstract data) {
-            while (floor.getY() < ceil.getY()) {
-                data.setBiome(floor.getX(), floor.getY(), floor.getZ(), Biome.DRIPSTONE_CAVES);
-                floor = floor.getUp();
-            }
-        }
     }
 
-
+    @Override
+    public void applyBiome(@NotNull PopulatorDataICABiomeWriterAbstract data, int x, int floorY, int ceilY, int z) {
+        for (int y = floorY; y < ceilY; y++) {
+            data.setBiome(x, y, z, Biome.DRIPSTONE_CAVES);
+        }
+    }
 }

@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 
 /**
  * Responsible for generating a list of locations
@@ -24,7 +25,7 @@ public class PathState {
     */
 
     // This will contain some path nodes
-    public final @NotNull HashSet<PathNode> nodes = new HashSet<>();
+    public final @NotNull HashSet<PathNode> nodes = new LinkedHashSet<>();
     // If the path generator is not to run while inside room areas,
     // then set this to true.
     private final boolean ignoreWithinRooms = true;
@@ -127,7 +128,7 @@ public class PathState {
         public final int pathRadius;
         public final @NotNull SimpleLocation center;
         public final PathPopulatorAbstract populator;
-        public final HashSet<BlockFace> connected = new HashSet<>();
+        public final HashSet<BlockFace> connected = new LinkedHashSet<>();
 
         // Assumes input is new
         public PathNode(@NotNull SimpleLocation center,

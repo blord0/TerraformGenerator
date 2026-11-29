@@ -7,6 +7,7 @@ import org.bukkit.generator.LimitedRegion;
 import org.bukkit.generator.WorldInfo;
 import org.jetbrains.annotations.NotNull;
 import org.terraform.data.TerraformWorld;
+import org.terraform.utils.GenerationRandom;
 
 import java.util.Random;
 
@@ -35,15 +36,21 @@ public class TerraformBukkitBlockPopulator extends BlockPopulator {
 
     @Override
     public void populate(@NotNull World world, @NotNull Random random, @NotNull Chunk chunk) {
-        // Run the fixers first
-        this.nativePatcherPopulator.populate(world, random, chunk);
-        this.physicsUpdaterPopulator.populate(world, random, chunk);
+        Random previous = GenerationRandom.enter(tw, GenerationRandom.STRUCTURE, chunk.getX(), chunk.getZ());
+        try {
+            // Run the fixers first
+            this.nativePatcherPopulator.populate(world, random, chunk);
+            this.physicsUpdaterPopulator.populate(world, random, chunk);
 
-        // Populate structures next
-        this.structurePopulator.populate(world, random, chunk);
+            // Populate structures next
+            this.structurePopulator.populate(world, random, chunk);
 
-        // Populate animals last
-        this.animalPopulator.populate(world, random, chunk);
+            // Populate animals last
+            this.animalPopulator.populate(world, random, chunk);
+        }
+        finally {
+            GenerationRandom.exit(previous);
+        }
     }
 
     @Override
@@ -53,7 +60,13 @@ public class TerraformBukkitBlockPopulator extends BlockPopulator {
                          int chunkZ,
                          @NotNull LimitedRegion lr)
     {
-        this.structurePopulator.populate(worldInfo, random, chunkX, chunkZ, lr);
+        Random previous = GenerationRandom.enter(tw, GenerationRandom.STRUCTURE_SMALL, chunkX, chunkZ);
+        try {
+            this.structurePopulator.populate(worldInfo, random, chunkX, chunkZ, lr);
+        }
+        finally {
+            GenerationRandom.exit(previous);
+        }
     }
 
     public @NotNull TerraformStructurePopulator getStructurePopulator() {

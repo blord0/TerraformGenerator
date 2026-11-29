@@ -142,7 +142,7 @@ public class BadlandsMinePopulator extends JigsawStructurePopulator {
                 inDir.getModZ() * 3
         ),
                 new Material[] {Material.CAVE_AIR},
-                new Random(),
+                GenUtils.RANDOMIZER,
                 new int[] {0, 0},
                 new int[] {0, 0},
                 -1
@@ -375,7 +375,7 @@ public class BadlandsMinePopulator extends JigsawStructurePopulator {
     }
 
     private void spawnShaftPlatform(@NotNull SimpleBlock center) {
-        BlockUtils.carveCaveAir(new Random().nextInt(777123),
+        BlockUtils.carveCaveAir(GenUtils.RANDOMIZER.nextInt(777123),
                 2.5f,
                 1.5f,
                 2.5f,

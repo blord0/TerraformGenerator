@@ -73,7 +73,7 @@ public class LargeCavePopulator extends JigsawStructurePopulator {
                 }
         ));
 
-        RoomLayoutGenerator gen = new RoomLayoutGenerator(new Random(), RoomLayout.RANDOM_BRUTEFORCE, 10, x, y, z, 150);
+        RoomLayoutGenerator gen = new RoomLayoutGenerator(GenUtils.RANDOMIZER, RoomLayout.RANDOM_BRUTEFORCE, 10, x, y, z, 150);
         gen.setGenPaths(false);
         gen.roomCarver = new LargeCaveRoomCarver(GenUtils.randChoice(rand, Material.LAVA, Material.WATER));
         SimpleLocation center = new SimpleLocation(x, y, z);
@@ -83,11 +83,11 @@ public class LargeCavePopulator extends JigsawStructurePopulator {
                                              + minY
                                              + " with populator "
                                              + cavePopulator.getClass().getSimpleName());
-        HashMap<SimpleChunkLocation, LargeCaveRoomPiece> chunkToRoom = new HashMap<>();
+        HashMap<SimpleChunkLocation, LargeCaveRoomPiece> chunkToRoom = new LinkedHashMap<>();
 
         // BFS against center with "edges" as the noise equation
         ArrayDeque<SimpleLocation> queue = new ArrayDeque<>();
-        HashSet<SimpleLocation> seen = new HashSet<>();
+        HashSet<SimpleLocation> seen = new LinkedHashSet<>();
         int actualMinY = y;
         seen.add(center);
         queue.add(center);

@@ -28,7 +28,7 @@ public class AncientCityUtils {
     private static @Nullable Tag<Material> t = null;
 
     public static void placeSupportPillar(@NotNull SimpleBlock w) {
-        Random dud = new Random();
+        Random dud = GenUtils.RANDOMIZER;
         // w.getUp().lsetType(Material.GRAY_WOOL);
         w.downUntilSolid(dud, Material.DEEPSLATE_BRICKS);
         for (BlockFace face : BlockUtils.directBlockFaces) {

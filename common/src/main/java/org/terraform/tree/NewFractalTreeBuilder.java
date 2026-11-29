@@ -10,11 +10,13 @@ import org.terraform.data.TerraformWorld;
 import org.terraform.main.config.TConfig;
 import org.terraform.utils.BlockUtils;
 import org.terraform.utils.GenUtils;
+import org.terraform.utils.GenerationRandom;
 import org.terraform.utils.noise.FastNoise;
 import org.terraform.utils.noise.NoiseCacheHandler;
 import org.terraform.utils.version.BeeHiveSpawner;
 
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Random;
 import java.util.function.BiConsumer;
@@ -82,6 +84,23 @@ public class NewFractalTreeBuilder implements Cloneable {
 
     public boolean build(@NotNull TerraformWorld tw, @NotNull SimpleBlock base)
     {
+        // Saplings and commands stay unseeded, like before
+        if (!GenerationRandom.isActive()) {
+            return buildScoped(tw, base);
+        }
+        // Each tree gets its own numbers, so a tree cut short by a neighbour
+        // doesn't change every tree generated after it
+        Random previous = GenerationRandom.enter(tw, GenerationRandom.OBJECT, base.getX(), base.getY(), base.getZ());
+        try {
+            return buildScoped(tw, base);
+        }
+        finally {
+            GenerationRandom.exit(previous);
+        }
+    }
+
+    private boolean buildScoped(@NotNull TerraformWorld tw, @NotNull SimpleBlock base)
+    {
         if (!TConfig.areTreesEnabled()) {
             return false;
         }
@@ -98,7 +117,7 @@ public class NewFractalTreeBuilder implements Cloneable {
             prePlacement.accept(random, base);
 
         double displacementTheta = GenUtils.randDouble(random, 0, displacementThetaDelta);
-        HashSet<SimpleBlock> prospectiveHives = new HashSet<>();
+        HashSet<SimpleBlock> prospectiveHives = new LinkedHashSet<>();
         double currentBranchTheta = GenUtils.randInt(random, 0, randomBranchSegmentCount);
 
         fractalLeaves.purgeOccupiedLeavesCache();

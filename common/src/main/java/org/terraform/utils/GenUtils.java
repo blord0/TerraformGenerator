@@ -23,7 +23,11 @@ import org.terraform.utils.noise.FastNoise;
 import java.util.*;
 
 public class GenUtils {
-    public static final Random RANDOMIZER = new Random();
+    /**
+     * Seeded from whichever generation step is running on this thread, see
+     * {@link GenerationRandom}. Unseeded outside of generation.
+     */
+    public static final Random RANDOMIZER = GenerationRandom.INSTANCE;
     private static final EnumSet<Material> BLACKLIST_HIGHEST_GROUND = EnumSet.noneOf(Material.class);
     public static ConcurrentLRUCache<ChunkCache, EnumSet<BiomeBank>> biomeQueryCache;
 
@@ -131,7 +135,7 @@ public class GenUtils {
     }
 
     public static boolean chance(int chance, int outOf) {
-        return randInt(new Random(), 1, outOf) <= chance;
+        return randInt(RANDOMIZER, 1, outOf) <= chance;
     }
 
     public static @NotNull EnumSet<BiomeBank> getBiomesInChunk(TerraformWorld tw, int chunkX, int chunkZ) {
@@ -647,7 +651,7 @@ public class GenUtils {
      * @return An angle between lowerBound*base to upperBound*base degrees in radians
      */
     public static double randAngle(double base, double lowerBound, double upperBound) {
-        return GenUtils.randDouble(new Random(), lowerBound * base, upperBound * base);
+        return GenUtils.randDouble(RANDOMIZER, lowerBound * base, upperBound * base);
     }
 
     public static <T> @NotNull T choice(@NotNull Random rand, T @NotNull [] array)

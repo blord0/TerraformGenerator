@@ -6,6 +6,7 @@ import org.terraform.coregen.populatordata.PopulatorDataAbstract;
 import org.terraform.data.SimpleBlock;
 import org.terraform.structure.room.CubeRoom;
 import org.terraform.utils.*;
+import org.terraform.utils.GenUtils;
 import org.terraform.utils.SphereBuilder.SphereType;
 
 import java.util.Random;
@@ -22,13 +23,13 @@ public class CatacombsDripstoneBasinPopulator extends CatacombsStandardPopulator
         super.populate(data, room);
         SimpleBlock center = room.getCenterSimpleBlock(data).getUp();
 
-        new SphereBuilder(new Random(), center.getDown(), Material.WATER).setRadius(3f)
+        new SphereBuilder(GenUtils.RANDOMIZER, center.getDown(), Material.WATER).setRadius(3f)
                                                                          .setSphereType(SphereType.LOWER_SEMISPHERE)
                                                                          .setDoLiquidContainment(true)
                                                                          .setHardReplace(true)
                                                                          .build();
 
-        new CylinderBuilder(new Random(), center.getUp(10), Material.CAVE_AIR).setRadius(2.5f)
+        new CylinderBuilder(GenUtils.RANDOMIZER, center.getUp(10), Material.CAVE_AIR).setRadius(2.5f)
                                                                               .setRY(6f)
                                                                               .setHardReplace(true)
                                                                               .build();

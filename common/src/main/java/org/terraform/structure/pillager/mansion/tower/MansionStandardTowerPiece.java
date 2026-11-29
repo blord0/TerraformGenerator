@@ -11,6 +11,7 @@ import org.terraform.structure.pillager.mansion.MansionJigsawBuilder;
 import org.terraform.structure.room.jigsaw.JigsawStructurePiece;
 import org.terraform.structure.room.jigsaw.JigsawType;
 import org.terraform.utils.BlockUtils;
+import org.terraform.utils.GenUtils;
 import org.terraform.utils.blockdata.SlabBuilder;
 import org.terraform.utils.blockdata.StairBuilder;
 
@@ -126,7 +127,7 @@ public class MansionStandardTowerPiece extends JigsawStructurePiece {
                     if (i <= 3) {
                         if (depth == 1 || depth == MansionJigsawBuilder.groundFloorRoomWidth) {
                             w.getUp().setType(Material.DARK_OAK_PLANKS);
-                            w.getUp(2).LPillar(4, new Random(), Material.DARK_OAK_PLANKS);
+                            w.getUp(2).LPillar(4, GenUtils.RANDOMIZER, Material.DARK_OAK_PLANKS);
                         }
                     }
 

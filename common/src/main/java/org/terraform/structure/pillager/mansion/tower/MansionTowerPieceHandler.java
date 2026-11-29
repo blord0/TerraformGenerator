@@ -13,13 +13,14 @@ import org.terraform.utils.GenUtils;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Random;
 
 public class MansionTowerPieceHandler {
 
     public static final int towerPieceWidth = 7; // 2 less than groundFloorPiece
     // Contains rooms in 3d.
-    public final @NotNull HashMap<SimpleLocation, JigsawStructurePiece> pieces = new HashMap<>();
+    public final @NotNull HashMap<SimpleLocation, JigsawStructurePiece> pieces = new LinkedHashMap<>();
     public final @NotNull ArrayList<JigsawStructurePiece> overlapperPieces = new ArrayList<>();
     private final MansionJigsawBuilder builder;
     private final PopulatorDataAbstract data;
@@ -44,7 +45,7 @@ public class MansionTowerPieceHandler {
                         towerPieceWidth,
                         JigsawType.STANDARD,
                         BlockUtils.directBlockFaces
-                ).getInstance(new Random(), 0);
+                ).getInstance(GenUtils.RANDOMIZER, 0);
             }
             else {
                 newPiece = new MansionStandardTowerPiece(
@@ -54,7 +55,7 @@ public class MansionTowerPieceHandler {
                         towerPieceWidth,
                         JigsawType.STANDARD,
                         BlockUtils.directBlockFaces
-                ).getInstance(new Random(), 0);
+                ).getInstance(GenUtils.RANDOMIZER, 0);
             }
 
             if (i == height) {
@@ -85,7 +86,7 @@ public class MansionTowerPieceHandler {
                                 towerPieceWidth,
                                 JigsawType.STANDARD,
                                 BlockUtils.directBlockFaces
-                        ).getInstance(new Random(), 0);
+                        ).getInstance(GenUtils.RANDOMIZER, 0);
                     }
                     else {
                         newWall = new MansionLookoutTowerWallPiece(
@@ -95,7 +96,7 @@ public class MansionTowerPieceHandler {
                                 towerPieceWidth,
                                 JigsawType.STANDARD,
                                 BlockUtils.directBlockFaces
-                        ).getInstance(new Random(), 0);
+                        ).getInstance(GenUtils.RANDOMIZER, 0);
                     }
 
                     newWall.getRoom().setX(piece.getRoom().getX() + face.getModX() * towerPieceWidth);

@@ -12,6 +12,7 @@ import org.terraform.structure.pillager.mansion.MansionJigsawBuilder;
 import org.terraform.structure.room.jigsaw.JigsawStructurePiece;
 import org.terraform.structure.room.jigsaw.JigsawType;
 import org.terraform.utils.BlockUtils;
+import org.terraform.utils.GenUtils;
 import org.terraform.utils.blockdata.OrientableBuilder;
 import org.terraform.utils.blockdata.SlabBuilder;
 import org.terraform.utils.blockdata.StairBuilder;
@@ -83,11 +84,11 @@ public class MansionGroundWallPiece extends JigsawStructurePiece {
                 case LARGE_WINDOW:
                     if (i == 1 || i == entry.getValue() - 2) // Side decoration
                     {
-                        w.getUp().Pillar(this.getRoom().getHeight(), new Random(), Material.DARK_OAK_LOG);
+                        w.getUp().Pillar(this.getRoom().getHeight(), GenUtils.RANDOMIZER, Material.DARK_OAK_LOG);
                     }
 
                     if (i == 3 || i == 4 || i == 5) { // Window Panes and decorations at the base
-                        w.getUp(2).Pillar(4, new Random(), Material.LIGHT_GRAY_STAINED_GLASS_PANE);
+                        w.getUp(2).Pillar(4, GenUtils.RANDOMIZER, Material.LIGHT_GRAY_STAINED_GLASS_PANE);
                         w.getUp(2).CorrectMultipleFacing(4);
 
                         new OrientableBuilder(Material.DARK_OAK_LOG).setAxis(BlockUtils.getAxisFromBlockFace(w.getDirection()))
@@ -101,7 +102,7 @@ public class MansionGroundWallPiece extends JigsawStructurePiece {
 
                     if (i == 2 || i == entry.getValue() - 3) {// Supporting Pillars
                         w.getFront().getUp().setType(Material.COBBLESTONE);
-                        w.getFront().getUp(2).Pillar(3, new Random(), Material.STONE_BRICK_WALL);
+                        w.getFront().getUp(2).Pillar(3, GenUtils.RANDOMIZER, Material.STONE_BRICK_WALL);
                         w.getFront().getUp(2).CorrectMultipleFacing(3);
                         new OrientableBuilder(Material.DARK_OAK_LOG).setAxis(BlockUtils.getAxisFromBlockFace(w.getDirection()))
                                                                     .apply(w.getFront().getUp(5));
@@ -118,7 +119,7 @@ public class MansionGroundWallPiece extends JigsawStructurePiece {
                 case THIN_WINDOWS:
                     if (i == 2 || i == entry.getValue() - 3) // Side decoration
                     {
-                        w.getUp().Pillar(this.getRoom().getHeight(), new Random(), Material.DARK_OAK_LOG);
+                        w.getUp().Pillar(this.getRoom().getHeight(), GenUtils.RANDOMIZER, Material.DARK_OAK_LOG);
 
                         new StairBuilder(Material.POLISHED_ANDESITE_STAIRS).setHalf(Half.TOP)
                                                                            .setFacing(w.getDirection()
@@ -131,7 +132,7 @@ public class MansionGroundWallPiece extends JigsawStructurePiece {
                         w.getUp(5).getFront().setType(Material.COBBLESTONE_SLAB);
                     }
                     if (i % 2 == 1) {
-                        w.getUp(2).Pillar(4, new Random(), Material.LIGHT_GRAY_STAINED_GLASS_PANE);
+                        w.getUp(2).Pillar(4, GenUtils.RANDOMIZER, Material.LIGHT_GRAY_STAINED_GLASS_PANE);
                         w.getUp(2).CorrectMultipleFacing(4);
                     }
 
@@ -161,7 +162,7 @@ public class MansionGroundWallPiece extends JigsawStructurePiece {
                     target.getFront()
                           .getRelative(0, MansionJigsawBuilder.roomHeight - 1, 0)
                           .setType(Material.COBBLESTONE);
-                    target.getFront().getDown().downUntilSolid(new Random(), Material.COBBLESTONE);
+                    target.getFront().getDown().downUntilSolid(GenUtils.RANDOMIZER, Material.COBBLESTONE);
 
                     new SlabBuilder(Material.COBBLESTONE_SLAB).setType(Type.TOP)
                                                               .apply(target.getFront()
@@ -184,8 +185,8 @@ public class MansionGroundWallPiece extends JigsawStructurePiece {
                     PlantBuilder.GRASS.build(target.getUp(2).getRight());
                     target.getUp().getLeft().setType(Material.GRASS_BLOCK);
                     PlantBuilder.GRASS.build(target.getUp(2).getLeft());
-                    target.getFront().getRight().getDown().downUntilSolid(new Random(), Material.COBBLESTONE);
-                    target.getFront().getLeft().getDown().downUntilSolid(new Random(), Material.COBBLESTONE);
+                    target.getFront().getRight().getDown().downUntilSolid(GenUtils.RANDOMIZER, Material.COBBLESTONE);
+                    target.getFront().getLeft().getDown().downUntilSolid(GenUtils.RANDOMIZER, Material.COBBLESTONE);
 
                     new TrapdoorBuilder(Material.DARK_OAK_TRAPDOOR).setFacing(target.getDirection())
                                                                    .setOpen(true)
@@ -198,8 +199,8 @@ public class MansionGroundWallPiece extends JigsawStructurePiece {
                     new StairBuilder(Material.STONE_BRICK_STAIRS).setFacing(target.getDirection().getOppositeFace())
                                                                  .apply(target.getRight(2).getFront())
                                                                  .apply(target.getLeft(2).getFront());
-                    target.getFront().getRight(2).getDown().downUntilSolid(new Random(), Material.COBBLESTONE);
-                    target.getFront().getLeft(2).getDown().downUntilSolid(new Random(), Material.COBBLESTONE);
+                    target.getFront().getRight(2).getDown().downUntilSolid(GenUtils.RANDOMIZER, Material.COBBLESTONE);
+                    target.getFront().getLeft(2).getDown().downUntilSolid(GenUtils.RANDOMIZER, Material.COBBLESTONE);
 
                     target.getRight(2).setType(Material.STONE_BRICKS);
                     target.getLeft(2).setType(Material.STONE_BRICKS);
@@ -262,7 +263,7 @@ public class MansionGroundWallPiece extends JigsawStructurePiece {
     }
 
     private void spawnWallSupportingPillar(@NotNull Wall w, int height) {
-        w.Pillar(height, new Random(), Material.POLISHED_ANDESITE);
+        w.Pillar(height, GenUtils.RANDOMIZER, Material.POLISHED_ANDESITE);
 
         new StairBuilder(Material.POLISHED_ANDESITE_STAIRS).setFacing(w.getDirection().getOppositeFace())
                                                            .apply(w.getFront());

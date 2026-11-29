@@ -13,6 +13,7 @@ import org.terraform.structure.room.jigsaw.JigsawStructurePiece;
 import org.terraform.structure.room.jigsaw.JigsawType;
 import org.terraform.structure.village.plains.PlainsVillagePopulator;
 import org.terraform.utils.BlockUtils;
+import org.terraform.utils.GenUtils;
 import org.terraform.utils.StairwayBuilder;
 import org.terraform.utils.blockdata.SlabBuilder;
 
@@ -74,9 +75,9 @@ public class PlainsVillageEntrancePiece extends JigsawStructurePiece {
                                                                                                .setStairwayDirection(
                                                                                                        BlockFace.UP)
                                                                                                .build(w.getFront(4));
-            w.getFront().Pillar(2, new Random(), Material.AIR);
-            w.getFront(2).Pillar(2, new Random(), Material.AIR);
-            w.getFront(3).Pillar(3, new Random(), Material.AIR);
+            w.getFront().Pillar(2, GenUtils.RANDOMIZER, Material.AIR);
+            w.getFront(2).Pillar(2, GenUtils.RANDOMIZER, Material.AIR);
+            w.getFront(3).Pillar(3, GenUtils.RANDOMIZER, Material.AIR);
         }
         else {
             new StairwayBuilder(plainsVillagePopulator.cobblestoneStairs, plainsVillagePopulator.mossyCobblestoneStairs).setAngled(true)

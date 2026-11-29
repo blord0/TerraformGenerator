@@ -37,6 +37,7 @@ import org.terraform.coregen.populatordata.PopulatorDataAbstract;
 import org.terraform.coregen.populatordata.PopulatorDataICABiomeWriterAbstract;
 import org.terraform.data.TerraformWorld;
 import org.terraform.main.TerraformGeneratorPlugin;
+import org.terraform.utils.GenUtils;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
@@ -165,7 +166,7 @@ public class PopulatorDataICA extends PopulatorDataICABiomeWriterAbstract {
 
         StructureFeature<?, ?> structureFeature = featureRegistry.a(structureKey);
 
-        StructurePiece customBoundPiece = new WorldGenMonumentPieces.WorldGenMonumentPiece1(new Random(),
+        StructurePiece customBoundPiece = new WorldGenMonumentPieces.WorldGenMonumentPiece1(GenUtils.RANDOMIZER,
                 x0,
                 z0,
                 EnumDirection.a

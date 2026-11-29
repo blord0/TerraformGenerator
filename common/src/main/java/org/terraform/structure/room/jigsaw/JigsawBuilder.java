@@ -24,7 +24,7 @@ public class JigsawBuilder {
     protected final int maxDepth = 5; // The amount of pieces before an end piece is forced.
     protected final SimpleBlock core;
     protected final @NotNull Stack<JigsawStructurePiece> traverseStack = new Stack<>();
-    protected final @NotNull HashMap<SimpleLocation, JigsawStructurePiece> pieces = new HashMap<>();
+    protected final @NotNull HashMap<SimpleLocation, JigsawStructurePiece> pieces = new LinkedHashMap<>();
     protected final @NotNull ArrayList<JigsawStructurePiece> overlapperPieces = new ArrayList<>();
     protected int chanceToAddNewPiece = 60;
     protected int minimumPieces = 0;
@@ -76,7 +76,7 @@ public class JigsawBuilder {
         // MAKE SURE NO CELL HAS 4 WALLS. Remove all 4 walls and
         // replace it with a room.
         ArrayList<SimpleLocation> problemCells = new ArrayList<>();
-        HashMap<SimpleLocation, Integer> map = new HashMap<>();
+        HashMap<SimpleLocation, Integer> map = new LinkedHashMap<>();
         for (JigsawStructurePiece piece : overlapperPieces) {
             if (map.containsKey(piece.getRoom().getSimpleLocation())) {
                 map.put(piece.getRoom().getSimpleLocation(), map.get(piece.getRoom().getSimpleLocation()) + 1);
@@ -246,7 +246,7 @@ public class JigsawBuilder {
         ArrayList<JigsawStructurePiece> toRemove = new ArrayList<>();
         JigsawStructurePiece entrance = null;
         // Overlapper pieces are stuff like walls and entrances.
-        Collections.shuffle(overlapperPieces);
+        Collections.shuffle(overlapperPieces, GenUtils.RANDOMIZER);
         for (JigsawStructurePiece piece : overlapperPieces) {
             // Don't place overlapper objects where rooms have been placed.
             SimpleLocation pieceLoc = new SimpleLocation(

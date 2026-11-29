@@ -54,7 +54,7 @@ public class MushroomCavePopulator extends GenericLargeCavePopulator {
                 if (h > waterDepth) {
                     h = (int) Math.round(waterDepth + Math.sqrt(h - waterDepth));
                 }
-                floor.getUp().RPillar(h, new Random(), Material.DIRT);
+                floor.getUp().RPillar(h, GenUtils.RANDOMIZER, Material.DIRT);
                 floor = floor.getUp(h); // ????
             }
         }

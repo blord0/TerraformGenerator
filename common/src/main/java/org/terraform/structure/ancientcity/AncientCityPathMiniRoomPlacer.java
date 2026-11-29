@@ -7,9 +7,9 @@ import org.jetbrains.annotations.NotNull;
 import org.terraform.data.SimpleBlock;
 import org.terraform.data.Wall;
 import org.terraform.utils.BlockUtils;
+import org.terraform.utils.GenUtils;
 import org.terraform.utils.blockdata.StairBuilder;
 
-import java.util.Random;
 
 
 public class AncientCityPathMiniRoomPlacer {
@@ -74,7 +74,7 @@ public class AncientCityPathMiniRoomPlacer {
                 double equationResult = Math.pow(x, 2) / Math.pow(radius, 2) + Math.pow(z, 2) / Math.pow(radius, 2);
 
                 if (equationResult <= 1.0) {
-                    rel.downUntilSolid(new Random(), mat);
+                    rel.downUntilSolid(GenUtils.RANDOMIZER, mat);
                 }
             }
         }

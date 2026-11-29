@@ -10,7 +10,8 @@ import org.terraform.data.SimpleBlock;
 import org.terraform.data.Wall;
 import org.terraform.structure.room.CubeRoom;
 
-import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Random;
@@ -34,12 +35,16 @@ public class EnchantmentAntechamber extends Antechamber {
 
         SimpleBlock core = new SimpleBlock(data, room.getX(), room.getY() + 1, room.getZ());
         // Place shelves and Lecterns
-        Map<Wall, Integer> tableWalls = Map.of(
-            new Wall(core.getRelative(2, 0, -2), BlockFace.SOUTH), 5,
-            new Wall(core.getRelative(-2, 0, 2), BlockFace.NORTH), 5,
-            new Wall(core.getRelative(2, 0, 2), BlockFace.WEST), 5,
-            new Wall(core.getRelative(-2, 0, -2), BlockFace.EAST), 5
-        );
+        // Ordered, so the random rolls land on the same walls every time
+        Map<Wall, Integer> tableWalls = new LinkedHashMap<>();
+        for (Wall wall : List.of(
+            new Wall(core.getRelative(2, 0, -2), BlockFace.SOUTH),
+            new Wall(core.getRelative(-2, 0, 2), BlockFace.NORTH),
+            new Wall(core.getRelative(2, 0, 2), BlockFace.WEST),
+            new Wall(core.getRelative(-2, 0, -2), BlockFace.EAST)
+        )) {
+            tableWalls.put(wall, 5);
+        }
 
         for (Entry<Wall, Integer> entry : tableWalls.entrySet()) {
             Wall w = entry.getKey();

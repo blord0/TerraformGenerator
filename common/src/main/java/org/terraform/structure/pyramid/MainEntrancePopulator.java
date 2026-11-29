@@ -125,7 +125,7 @@ public class MainEntrancePopulator extends RoomPopulatorAbstract {
                 }
             }
             else {
-                w.getFront().downUntilSolid(new Random(), Material.CUT_SANDSTONE);
+                w.getFront().downUntilSolid(GenUtils.RANDOMIZER, Material.CUT_SANDSTONE);
             }
 
         }

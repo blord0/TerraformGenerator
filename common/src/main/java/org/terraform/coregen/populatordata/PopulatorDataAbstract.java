@@ -10,9 +10,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.terraform.coregen.TerraLootTable;
 import org.terraform.data.TerraformWorld;
+import org.terraform.utils.GenUtils;
 
 import java.util.EnumSet;
-import java.util.Random;
 
 public abstract class PopulatorDataAbstract {
     /**
@@ -37,7 +37,7 @@ public abstract class PopulatorDataAbstract {
 
     public void setType(int x, int y, int z, Material @NotNull ... type)
     {
-        setType(x, y, z, type[new Random().nextInt(type.length)]);
+        setType(x, y, z, type[GenUtils.RANDOMIZER.nextInt(type.length)]);
     }
 
     /**

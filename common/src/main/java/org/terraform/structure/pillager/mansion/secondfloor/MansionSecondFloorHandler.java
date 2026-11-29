@@ -10,21 +10,23 @@ import org.terraform.structure.pillager.mansion.MansionJigsawBuilder;
 import org.terraform.structure.room.jigsaw.JigsawStructurePiece;
 import org.terraform.structure.room.jigsaw.JigsawType;
 import org.terraform.utils.BlockUtils;
+import org.terraform.utils.GenUtils;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Random;
 
 public class MansionSecondFloorHandler {
-    public final @NotNull HashMap<SimpleLocation, JigsawStructurePiece> secondFloorPieces = new HashMap<>();
+    public final @NotNull HashMap<SimpleLocation, JigsawStructurePiece> secondFloorPieces = new LinkedHashMap<>();
     public final @NotNull ArrayList<JigsawStructurePiece> secondFloorOverlapperPieces = new ArrayList<>();
     private final MansionJigsawBuilder builder;
     private Random random;
 
     public MansionSecondFloorHandler(MansionJigsawBuilder builder) {
         this.builder = builder;
-        this.random = new Random();
+        this.random = GenUtils.RANDOMIZER;
     }
 
     public void decorateAwkwardCorners()
@@ -80,7 +82,7 @@ public class MansionSecondFloorHandler {
                     MansionJigsawBuilder.groundFloorRoomWidth,
                     JigsawType.STANDARD,
                     BlockUtils.directBlockFaces
-            ).getInstance(new Random(), 0);
+            ).getInstance(GenUtils.RANDOMIZER, 0);
             newPiece.getRoom().setX(piece.getRoom().getX());
             newPiece.getRoom().setY(piece.getRoom().getY() + MansionJigsawBuilder.roomHeight + 1);
             newPiece.getRoom().setZ(piece.getRoom().getZ());
@@ -92,7 +94,7 @@ public class MansionSecondFloorHandler {
                         MansionJigsawBuilder.groundFloorRoomWidth,
                         JigsawType.STANDARD,
                         BlockUtils.directBlockFaces
-                ).getInstance(new Random(), 0);
+                ).getInstance(GenUtils.RANDOMIZER, 0);
 
                 newWall.getRoom()
                        .setX(piece.getRoom().getX() + face.getModX() * MansionJigsawBuilder.groundFloorRoomWidth);
@@ -132,7 +134,7 @@ public class MansionSecondFloorHandler {
 
         ArrayList<JigsawStructurePiece> toRemove = new ArrayList<>();
         // Overlapper pieces are stuff like walls and entrances.
-        Collections.shuffle(this.secondFloorOverlapperPieces);
+        Collections.shuffle(this.secondFloorOverlapperPieces, GenUtils.RANDOMIZER);
         for (JigsawStructurePiece piece : this.secondFloorOverlapperPieces) {
             // Don't place overlapper objects where rooms have been placed.
             SimpleLocation pieceLoc = new SimpleLocation(

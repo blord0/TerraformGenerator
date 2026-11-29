@@ -21,7 +21,9 @@ public class CompressedChunkBools {
         int idY = y-TerraformGeneratorPlugin.injector.getMinY();
         if (idY < 0 || idY >= matrix.length)
             return;
-        matrix[idY][x] = (short) (matrix[idY][x] & (255 ^ (0b1 << z)));
+        // Clears only bit z. The mask used to be 255 ^ bit, which is only 8
+        // bits wide: it never cleared z 8-15 and wiped bits 8-15 of the row.
+        matrix[idY][x] = (short) (matrix[idY][x] & ~(0b1 << z));
     }
 
     public boolean isSet(int x, int y, int z){

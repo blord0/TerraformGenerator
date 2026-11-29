@@ -83,10 +83,10 @@ public class TerraformGeneratorPlugin extends JavaPlugin implements Listener {
         super.onEnable();
         instance = this;
         taskScheduler = isPaperOrFolia() ? new FoliaScheduler() : new SpigotScheduler();
-        for (int i = 0; i < 3; i++) {
-        	getLogger().warning("### CUSTOM WORLDGEN LOADED | commit 9 ###");
-        }
-        
+        // for (int i = 0; i < 3; i++) {
+        // 	getLogger().warning("### CUSTOM WORLDGEN LOADED | commit 9 ###");
+        // }
+        getLogger().warning("### blord0's terraformer fork loaded ###");
         try {
             TConfig.init(new File(getDataFolder(), "config.yml"));
         }

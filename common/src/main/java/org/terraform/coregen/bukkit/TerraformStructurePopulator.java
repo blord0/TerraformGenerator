@@ -25,11 +25,13 @@ import org.terraform.structure.room.PathPopulatorData;
 import org.terraform.structure.room.RoomLayoutGenerator;
 import org.terraform.structure.room.path.PathState;
 import org.terraform.structure.stronghold.StrongholdPopulator;
+import org.terraform.utils.GenerationRandom;
 import org.terraform.utils.datastructs.ConcurrentLRUCache;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Random;
 
 public class TerraformStructurePopulator extends BlockPopulator {
@@ -40,15 +42,23 @@ public class TerraformStructurePopulator extends BlockPopulator {
     public TerraformStructurePopulator(TerraformWorld tw) {
         this.tw = tw;
         this.jigsawCache = new ConcurrentLRUCache<>("jigsawCache",20, (mc)->{
-            BiomeBank biome = mc.getCenterBiome(tw);
-            SingleMegaChunkStructurePopulator spop = getMegachunkStructure(mc, tw, biome);
-            if (spop == null) {
-                return null;
+            // Seeded per megachunk, so the plan is the same whichever chunk
+            // happens to ask for it first
+            Random previous = GenerationRandom.enter(tw, GenerationRandom.STRUCTURE_PLAN, mc.getX(), mc.getZ());
+            try {
+                BiomeBank biome = mc.getCenterBiome(tw);
+                SingleMegaChunkStructurePopulator spop = getMegachunkStructure(mc, tw, biome);
+                if (spop == null) {
+                    return null;
+                }
+                if (!(spop instanceof JigsawStructurePopulator jsp)) {
+                    return null;
+                }
+                return jsp.calculateRoomPopulators(tw, mc);
             }
-            if (!(spop instanceof JigsawStructurePopulator jsp)) {
-                return null;
+            finally {
+                GenerationRandom.exit(previous);
             }
-            return jsp.calculateRoomPopulators(tw, mc);
         });
     }
 
@@ -78,13 +88,14 @@ public class TerraformStructurePopulator extends BlockPopulator {
         for(int i = 0; i < state.roomPopulatorStates.size(); i++)
         {
             RoomLayoutGenerator roomLayoutGenerator = state.roomPopulatorStates.get(i);
-            HashSet<PathState.PathNode> nodes = new HashSet<>();
+            HashSet<PathState.PathNode> nodes = new LinkedHashSet<>();
             final PathState pathState = roomLayoutGenerator.getOrCalculatePathState(tw);
             pathState.nodes.stream()
                // Filter to only those inside this chunk
                .filter(node -> node.center.getX() >> 4 == chunkX && node.center.getZ() >> 4 == chunkZ)
                .forEach(node -> {
-                   pathState.writer.apply(data, tw, node);
+                   runSeeded(null, GenerationRandom.PATH_NODE, node.center.getX(), node.center.getY(), node.center.getZ(),
+                           () -> pathState.writer.apply(data, tw, node));
                    nodes.add(node);
                });
             seenNodes.add(nodes);
@@ -98,28 +109,65 @@ public class TerraformStructurePopulator extends BlockPopulator {
             .forEach(room -> {
                 seenRooms.add(room);
                 if(roomLayoutGenerator.roomCarver != null)
-                    roomLayoutGenerator.roomCarver.carveRoom(
-                            data,
-                            room,
-                            roomLayoutGenerator.wallMaterials
-                    );
+                    runSeeded(null, GenerationRandom.ROOM, room.getX(), room.getY(), room.getZ(),
+                            () -> roomLayoutGenerator.roomCarver.carveRoom(
+                                    data,
+                                    room,
+                                    roomLayoutGenerator.wallMaterials
+                            ));
             }));
 
-        // Populate the paths
-        seenNodes.forEach((nodes)->nodes.forEach((node) -> {
-            // If the path has a direction of up, it is a crossway.
-            if (node.populator != null) {
-                node.populator.populate(new PathPopulatorData(new Wall(
-                        new SimpleBlock(data, node.center),
-                        node.connected.size() == 1 ? node.connected.stream().findAny().get() : BlockFace.UP
-                ), node.pathRadius));
-            }
-        }));
+        // Populators are shared by every room and path piece in the
+        // structure (along with their Random and other fields), so pieces from
+        // different chunks take turns instead of running at the same time.
+        synchronized (state) {
+            // Populate the paths
+            seenNodes.forEach((nodes)->nodes.forEach((node) -> {
+                // If the path has a direction of up, it is a crossway.
+                if (node.populator != null) {
+                    runSeeded(node.populator.getRand(),
+                            GenerationRandom.PATH_NODE,
+                            node.center.getX(),
+                            node.center.getY(),
+                            node.center.getZ(),
+                            () -> node.populator.populate(new PathPopulatorData(new Wall(
+                                    new SimpleBlock(data, node.center),
+                                    node.connected.size() == 1 ? node.connected.stream().findAny().get() : BlockFace.UP
+                            ), node.pathRadius))
+                    );
+                }
+            }));
 
-        // Populate the rooms
-        seenRooms.stream()
-                .filter(room -> room.getPop() != null)
-                .forEach(room -> room.getPop().populate(data, room));
+            // Populate the rooms
+            seenRooms.stream()
+                    .filter(room -> room.getPop() != null)
+                    .forEach(room -> runSeeded(room.getPop().getRand(),
+                            GenerationRandom.ROOM,
+                            room.getX(),
+                            room.getY(),
+                            room.getZ(),
+                            () -> room.getPop().populate(data, room)
+                    ));
+        }
+    }
+
+    /**
+     * Runs one room or path piece with numbers seeded from its own position,
+     * so it comes out the same whichever order the chunks generate in. The
+     * populator's own Random is reseeded as well, since structures hand one
+     * Random to all of their populators.
+     */
+    private void runSeeded(@Nullable Random populatorRand, int salt, int x, int y, int z, @NotNull Runnable action) {
+        if (populatorRand != null) {
+            populatorRand.setSeed(GenerationRandom.explicitSeed(tw, salt, x, y, z));
+        }
+        Random previous = GenerationRandom.enter(tw, salt, x, y, z);
+        try {
+            action.run();
+        }
+        finally {
+            GenerationRandom.exit(previous);
+        }
     }
 
     // OLDER BLOCK POPULATOR API

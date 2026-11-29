@@ -25,6 +25,7 @@ import org.terraform.utils.noise.NoiseCacheHandler;
 import org.terraform.utils.noise.NoiseCacheHandler.NoiseCacheEntry;
 
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map.Entry;
 import java.util.Random;
 
@@ -212,7 +213,7 @@ public class RuinedPortalPopulator extends MultiMegaChunkStructurePopulator {
             return n;
         });
 
-        HashMap<SimpleBlock, Integer> lavaLocs = new HashMap<>();
+        HashMap<SimpleBlock, Integer> lavaLocs = new LinkedHashMap<>();
         int lowestY = 9999;
         for (int relx = -horRadius * 3; relx < horRadius * 3; relx++) {
             for (int relz = -horRadius * 3; relz < horRadius * 3; relz++) {

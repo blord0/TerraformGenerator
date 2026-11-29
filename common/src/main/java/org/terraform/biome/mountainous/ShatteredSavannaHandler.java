@@ -135,7 +135,7 @@ public class ShatteredSavannaHandler extends AbstractMountainHandler {
             return;
         }
 
-        Material[] crust = getSurfaceCrust(new Random());
+        Material[] crust = getSurfaceCrust(GenUtils.RANDOMIZER);
         for (int i = 0; i < crust.length; i++) {
             if (BlockUtils.isAir(chunk.getType(x, cache.getTransformedHeight(x, z) - i, z))) {
                 return;
@@ -176,7 +176,7 @@ public class ShatteredSavannaHandler extends AbstractMountainHandler {
         for (SimpleLocation sLoc : trees) {
             int treeY = GenUtils.getHighestGround(data, sLoc.getX(), sLoc.getZ());
             sLoc = sLoc.getAtY(treeY);
-            if (data.getBiome(sLoc.getX(), sLoc.getZ()) == getBiome() && BlockUtils.isDirtLike(data.getType(sLoc.getX(),
+            if (data.getBiome(sLoc.getX(), sLoc.getZ()) == getBiome() && BlockUtils.isTreeGround(data.getType(sLoc.getX(),
                     sLoc.getY(),
                     sLoc.getZ())))
             {
@@ -197,7 +197,7 @@ public class ShatteredSavannaHandler extends AbstractMountainHandler {
             sLoc = sLoc.getAtY(treeY);
             if (TConfig.arePlantsEnabled()
 				&& data.getBiome(sLoc.getX(), sLoc.getZ()) == getBiome()
-				&& BlockUtils.isDirtLike(data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ()))
+				&& BlockUtils.isTreeGround(data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ()))
 				&& !data.getType(sLoc.getX(), sLoc.getY() + 1, sLoc.getZ()).isSolid())
             {
                 SimpleBlock base = new SimpleBlock(data, sLoc.getX(), sLoc.getY() + 1, sLoc.getZ());

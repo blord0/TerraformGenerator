@@ -20,6 +20,7 @@ import org.terraform.main.config.TConfig;
 import org.terraform.utils.BlockUtils;
 import org.terraform.utils.CoralGenerator;
 import org.terraform.utils.GenUtils;
+import org.terraform.utils.GenerationRandom;
 import org.terraform.utils.noise.FastNoise;
 import org.terraform.utils.noise.FastNoise.NoiseType;
 import org.terraform.utils.noise.NoiseCacheHandler;
@@ -595,6 +596,22 @@ public class FractalTreeBuilder {
     }
 
     public boolean build(@NotNull TerraformWorld tw, @NotNull PopulatorDataAbstract data, int x, int y, int z) {
+        // Saplings and commands stay unseeded, like before
+        if (!GenerationRandom.isActive()) {
+            return buildScoped(tw, data, x, y, z);
+        }
+        // Each tree gets its own numbers, so a tree cut short by a neighbour
+        // doesn't change every tree generated after it
+        Random previous = GenerationRandom.enter(tw, GenerationRandom.OBJECT, x, y, z);
+        try {
+            return buildScoped(tw, data, x, y, z);
+        }
+        finally {
+            GenerationRandom.exit(previous);
+        }
+    }
+
+    private boolean buildScoped(@NotNull TerraformWorld tw, @NotNull PopulatorDataAbstract data, int x, int y, int z) {
         if (!TConfig.areTreesEnabled()) {
             return false;
         }
@@ -1044,7 +1061,7 @@ public class FractalTreeBuilder {
 
         // Ensures that corals don't die
         while (!changed.isEmpty()) {
-            SimpleBlock sb = changed.remove(new Random().nextInt(changed.size()));
+            SimpleBlock sb = changed.remove(GenUtils.RANDOMIZER.nextInt(changed.size()));
             if (!CoralGenerator.isSaturatedCoral(sb)) {
                 // No floating coral fans
                 for (BlockFace face : BlockUtils.directBlockFaces) {
@@ -1086,7 +1103,13 @@ public class FractalTreeBuilder {
             Leaves leaf = (Leaves) type;
             leaf.setDistance(1);
         }
-        for (int i = 1; i <= GenUtils.randInt(min, max); i++) {
+        // Worked out before looking at the blocks, the same way it used to be rolled
+        // each step, so the numbers used don't depend on what's already in the way
+        int length = 0;
+        while (length + 1 <= GenUtils.randInt(min, max)) {
+            length++;
+        }
+        for (int i = 1; i <= length; i++) {
             if (!block.getRelative(0, -i, 0).isSolid()) {
                 block.getRelative(0, -i, 0).rsetBlockData(BlockUtils.replacableByTrees, type);
             }
@@ -1285,7 +1308,7 @@ public class FractalTreeBuilder {
      * @return An angle between 0.8*30 to 1.2*30 degrees in radians
      */
     private double rta() {
-        return GenUtils.randDouble(new Random(), 0.8 * Math.PI / 6, 1.2 * Math.PI / 6);
+        return GenUtils.randDouble(GenUtils.RANDOMIZER, 0.8 * Math.PI / 6, 1.2 * Math.PI / 6);
     }
 
     /**
@@ -1294,7 +1317,7 @@ public class FractalTreeBuilder {
      * @return An angle between lowerBound*base to upperBound*base degrees in radians
      */
     private double ra(double base, double lowerBound, double upperBound) {
-        return GenUtils.randDouble(new Random(), lowerBound * base, upperBound * base);
+        return GenUtils.randDouble(GenUtils.RANDOMIZER, lowerBound * base, upperBound * base);
     }
 
     private @NotNull FractalTreeBuilder setCoralDecoration(boolean d) {
