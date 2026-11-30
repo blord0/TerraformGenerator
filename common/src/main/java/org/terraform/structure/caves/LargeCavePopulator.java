@@ -5,6 +5,7 @@ import org.bukkit.block.BlockFace;
 import org.jetbrains.annotations.NotNull;
 import org.terraform.biome.BiomeBank;
 import org.terraform.biome.BiomeType;
+import org.terraform.biome.cavepopulators.noisecluster.BlueshroomSelector;
 import org.terraform.data.*;
 import org.terraform.main.TerraformGeneratorPlugin;
 import org.terraform.main.config.TConfig;
@@ -65,13 +66,18 @@ public class LargeCavePopulator extends JigsawStructurePopulator {
 
         // Random will be unused
         // All the arguments in gen are going to be unused too, as it won't be generating rooms
-        GenericLargeCavePopulator cavePopulator = Objects.requireNonNull(GenUtils.choice(rand,
+        GenericLargeCavePopulator chosenPopulator = Objects.requireNonNull(GenUtils.choice(rand,
                 new GenericLargeCavePopulator[] {
                         new MushroomCavePopulator(tw.getHashedRand(x, 13729804, z), false, false),
                         new GenericLargeCavePopulator(tw.getHashedRand(x, 13729804, z), false, false),
                         new LargeLushCavePopulator(tw.getHashedRand(x, 13729804, z), false, false)
                 }
         ));
+        // Some large lush caves are blueshroom caves instead
+        if (chosenPopulator instanceof LargeLushCavePopulator && BlueshroomSelector.isPickedLargeCave(tw, x, z)) {
+            chosenPopulator = new LargeBlueshroomCavePopulator(tw.getHashedRand(x, 13729804, z), false, false);
+        }
+        GenericLargeCavePopulator cavePopulator = chosenPopulator;
 
         RoomLayoutGenerator gen = new RoomLayoutGenerator(GenUtils.RANDOMIZER, RoomLayout.RANDOM_BRUTEFORCE, 10, x, y, z, 150);
         gen.setGenPaths(false);

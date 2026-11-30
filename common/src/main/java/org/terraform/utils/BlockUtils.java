@@ -72,6 +72,8 @@ public class BlockUtils {
             Material.WARPED_ROOTS,
             Material.NETHER_SPROUTS,
             Material.CRIMSON_ROOTS,
+            Material.WARPED_FUNGUS,
+            Material.CRIMSON_FUNGUS,
             Material.SNOW,
             Material.BRAIN_CORAL_FAN,
             Material.BUBBLE_CORAL_FAN,

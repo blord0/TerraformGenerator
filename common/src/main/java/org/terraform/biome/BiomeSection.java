@@ -178,6 +178,32 @@ public class BiomeSection {
         return (h >>> 11) * 0x1.0p-53;
     }
 
+    /**
+     * A value in [0,1) for swapping a biome that selectBiome already picked
+     * for a rarer variant of it. Every section of the same biome region gets
+     * the same value (with the legacy layout each section rolls on its own),
+     * so neighbouring sections of one region always swap together. Different
+     * salts give independent rolls. Nothing here touches the section's own
+     * random, so other picks never move.
+     */
+    public double getReplacementRoll(long salt) {
+        long h;
+        if (useLegacyLayout()) {
+            h = mix64(x * 0x9E3779B97F4A7C15L + tw.getSeed());
+            h = mix64(h ^ z * 0xC2B2AE3D27D4EB4FL);
+        }
+        else {
+            int[] warped = getWarpedSampleBlockCoords();
+            float cell = getWarpNoise(tw).region.GetNoise(
+                    warped[0] / (float) sectionWidth,
+                    warped[1] / (float) sectionWidth
+            );
+            h = mix64(Float.floatToIntBits(cell) * 0x9E3779B97F4A7C15L + tw.getSeed());
+        }
+        h = mix64(h ^ salt);
+        return (h >>> 11) * 0x1.0p-53;
+    }
+
     /** MurmurHash3 64-bit finaliser: spreads every input bit over the output. */
     private static long mix64(long h) {
         h ^= h >>> 33;

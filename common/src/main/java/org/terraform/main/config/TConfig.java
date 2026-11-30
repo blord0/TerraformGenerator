@@ -148,6 +148,10 @@ public class TConfig extends YamlFileInterface {
     @YamlKey("biome.cave.lush-cluster.frequency")
     public float BIOME_CAVE_LUSH_FREQUENCY = 0.010f;
 
+    @YamlComment("Chance for each lush cave (and each large lush cave) to be a Blueshroom Cave instead: a taller cavern of blue grass, giant glowing warped mushrooms and no hostile mobs. Set to 0 to turn Blueshroom Caves off.")
+    @YamlKey("biome.cave.blueshroom-cluster.lush-replace-chance")
+    public double BIOME_CAVE_BLUESHROOM_LUSH_REPLACE_CHANCE = 0.04d;
+
     @YamlComment("Decrease the number to make sulfur caves smaller")
     @YamlKey("biome.cave.sulfur-cluster.threshold")
     public float BIOME_CAVE_SULFUR_THRESHOLD = 0.8f;
@@ -264,6 +268,9 @@ public class TConfig extends YamlFileInterface {
     public int BIOME_DEEP_LUKEWARM_OCEAN_WEIGHT = 7;
     @YamlKey("biome.mushroomisland.weight")
     public int BIOME_MUSHROOM_ISLAND_WEIGHT = 1;
+    @YamlKey("biome.blueshroomisland.chance")
+    @YamlComment("Chance (0.0 to 1.0) for a mushroom island to be a Blueshroom Island instead: blue grass and giant glowing warped mushrooms. Rolled once per biome region (once per section with biome.region-size 1), so it never moves any other biome. 0 turns them off.")
+    public double BIOME_BLUESHROOM_ISLAND_CHANCE = 0.2d;
     @YamlKey("biome.plains.weight")
     public int BIOME_PLAINS_WEIGHT = 7;
     @YamlKey("biome.plains.tree_interval")

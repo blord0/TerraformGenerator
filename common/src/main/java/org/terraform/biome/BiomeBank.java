@@ -394,7 +394,15 @@ public enum BiomeBank {
     CHERRY_GROVE_BEACH(new CherryGroveBeachHandler(), BiomeType.BEACH, BiomeClimate.COLD),
     SCARLET_FOREST_BEACH(new ScarletForestBeachHandler(), BiomeType.BEACH, BiomeClimate.COLD),
     DAPPLEDFOREST_BEACH(new DappledForestBeachHandler(), BiomeType.BEACH, BiomeClimate.COLD),
+
+    // Replacement-only variants: never contenders in selectBiome, they swap in
+    // for a biome that was already picked. New entries go at the end, since
+    // large item decoration is seeded by ordinal.
+    BLUESHROOM_ISLANDS(new BlueshroomIslandHandler(), BiomeType.DEEP_OCEANIC, BiomeClimate.TRANSITION),
+    BLUESHROOM_BEACH(new BlueshroomBeachHandler(), BiomeType.BEACH, BiomeClimate.TRANSITION),
     ;
+    // Salt for the Blueshroom Islands roll, see BiomeSection.getReplacementRoll
+    private static final long BLUESHROOM_ROLL_SALT = 0x5B1E5A7700F1E1D5L;
     private static final ConcurrentLRUCache<BiomeSection, BiomeSection> BIOMESECTION_CACHE = new ConcurrentLRUCache<>(
             "BIOMESECTION_CACHE",
             250,
@@ -676,6 +684,23 @@ public enum BiomeBank {
      */
     public static boolean isBiomeEnabled(@NotNull BiomeBank bank) {
 
+        // Replacement-only, so it has no weight: it is around wherever mushroom
+        // islands are (or everywhere, when it is the forced deep ocean biome)
+        if (bank == BLUESHROOM_ISLANDS) {
+            return singleDeepOcean == BLUESHROOM_ISLANDS
+                   || (getBlueshroomIslandChance() > 0 && isPickable(MUSHROOM_ISLANDS));
+        }
+
+        // At chance 1 every mushroom island pick becomes a Blueshroom Island,
+        // so plain ones never generate (and locatebiome would search forever)
+        if (bank == MUSHROOM_ISLANDS && getBlueshroomIslandChance() >= 1) {
+            return false;
+        }
+
+        return isPickable(bank);
+    }
+
+    private static boolean isPickable(@NotNull BiomeBank bank) {
         if (bank.getBiomeWeight() <= 0) {
             return false;
         }
@@ -695,8 +720,6 @@ public enum BiomeBank {
      * Used to get a biomebank from temperature and moisture values.
      */
     public static @NotNull BiomeBank selectBiome(@NotNull BiomeSection section, double temperature, double moisture) {
-        Random sectionRand = section.getSectionRandom();
-
         if(TConfig.c.BIOME_FORCE_RADIUS > 0){
             CoordPair lowerZoneBound = new CoordPair(
                     (-TConfig.c.BIOME_FORCE_RADIUS)>>BiomeSection.bitshifts,
@@ -712,6 +735,37 @@ public enum BiomeBank {
                 return BiomeBank.valueOf(TConfig.c.BIOME_FORCED_BIOME);
             }
         }
+
+        BiomeBank bank = selectWeightedBiome(section, temperature, moisture);
+
+        // Swapped after the pick, so the contenders (and with them every other
+        // section's pick) are exactly the same with or without the variant.
+        if (bank == MUSHROOM_ISLANDS) {
+            double chance = getBlueshroomIslandChance();
+            if (chance > 0 && section.getReplacementRoll(BLUESHROOM_ROLL_SALT) < chance) {
+                return BLUESHROOM_ISLANDS;
+            }
+        }
+        return bank;
+    }
+
+    /**
+     * @return biome.blueshroomisland.chance, clamped to [0,1]
+     */
+    public static double getBlueshroomIslandChance() {
+        double chance = TConfig.c.BIOME_BLUESHROOM_ISLAND_CHANCE;
+        if (Double.isNaN(chance) || chance <= 0) {
+            return 0;
+        }
+        return Math.min(1, chance);
+    }
+
+    private static @NotNull BiomeBank selectWeightedBiome(@NotNull BiomeSection section,
+                                                          double temperature,
+                                                          double moisture)
+    {
+        Random sectionRand = section.getSectionRandom();
+
         BiomeType targetType = BiomeType.FLAT;
         BiomeClimate climate = BiomeClimate.selectClimate(temperature, moisture);
 

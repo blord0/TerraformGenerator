@@ -161,7 +161,10 @@ public class MonumentPopulator extends SingleMegaChunkStructurePopulator {
             return false;
         }
 
-        if (biome.getType() != BiomeType.DEEP_OCEANIC || biome == BiomeBank.MUSHROOM_ISLANDS) {
+        if (biome.getType() != BiomeType.DEEP_OCEANIC
+            || biome == BiomeBank.MUSHROOM_ISLANDS
+            || biome == BiomeBank.BLUESHROOM_ISLANDS)
+        {
             return false;
         }
         return rollSpawnRatio(tw, chunkX, chunkZ);

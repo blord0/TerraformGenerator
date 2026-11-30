@@ -59,6 +59,7 @@ public class CustomBiomeHandler {
         //b is getOrThrow
         //a is value()
         Holder<Biome> forestbiome = registrywritable.createRegistrationLookup().getOrThrow(Biomes.FOREST); // forest
+        Holder<Biome> mushroombiome = registrywritable.createRegistrationLookup().getOrThrow(Biomes.MUSHROOM_FIELDS); // mushroom_fields
 
         for (CustomBiomeType type : CustomBiomeType.values()) {
             if (type == CustomBiomeType.NONE) {
@@ -67,7 +68,7 @@ public class CustomBiomeHandler {
 
             try {
                 assert forestbiome != null;
-                registerCustomBiome(type, dedicatedserver, registrywritable, forestbiome);
+                registerCustomBiome(type, dedicatedserver, registrywritable, type.isMushroomFieldsBase() ? mushroombiome : forestbiome);
                 TerraformGeneratorPlugin.logger.info("Registered custom biome: " + type.toString()
                                                                                        .toLowerCase(Locale.ENGLISH));
             }

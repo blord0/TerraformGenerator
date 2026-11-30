@@ -34,13 +34,26 @@ public class MushroomIslandHandler extends AbstractOceanHandler {
         // TODO Auto-generated constructor stub
     }
 
+    protected @NotNull BiomeBank getBiomeBank() {
+        return BiomeBank.MUSHROOM_ISLANDS;
+    }
+
+    /**
+     * Whether this column belongs to this island's biomes (the island ocean or
+     * its beach), for decorations.
+     */
+    protected boolean isOwnColumn(@NotNull TerraformWorld tw, @NotNull PopulatorDataAbstract data, int x, int z) {
+        return data.getBiome(x, z) == getBiome()
+               && !BlueshroomIslandHandler.isBlueshroomBiome(tw.getBiomeBank(x, z));
+    }
+
     @Override
     public double calculateHeight(@NotNull TerraformWorld tw, int x, int z) {
 
         double height = super.calculateHeight(tw, x, z);
         BiomeSection currentSection = BiomeBank.getBiomeSectionFromBlockCoords(tw, x, z);
 
-        if (currentSection.getBiomeBank() != BiomeBank.MUSHROOM_ISLANDS) {
+        if (currentSection.getBiomeBank() != getBiomeBank()) {
             currentSection = BiomeSection.getMostDominantSection(tw, x, z);
         }
 
@@ -155,7 +168,7 @@ public class MushroomIslandHandler extends AbstractOceanHandler {
         SimpleLocation[] rocks = GenUtils.randomObjectPositions(tw, data.getChunkX(), data.getChunkZ(), 25, 0.4f);
 
         for (SimpleLocation sLoc : rocks) {
-            if (data.getBiome(sLoc.getX(), sLoc.getZ()) == getBiome()) {
+            if (isOwnColumn(tw, data, sLoc.getX(), sLoc.getZ())) {
                 int rockY = GenUtils.getHighestGround(data, sLoc.getX(), sLoc.getZ());
                 sLoc = sLoc.getAtY(rockY);
                 if (data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ()) != Material.GRAVEL) {

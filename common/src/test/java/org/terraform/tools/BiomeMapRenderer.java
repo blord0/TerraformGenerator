@@ -403,6 +403,7 @@ public final class BiomeMapRenderer {
             put("DEEP_DRY_OCEAN", 0x2A4A88);
             put("DEEP_LUKEWARM_OCEAN", 0x1F5A90);
             put("MUSHROOM_ISLANDS", 0xB070B0);
+            put("BLUESHROOM_ISLANDS", 0x3A6EE8);
             // Flat
             put("PLAINS", 0x8DBF5A);
             put("MEADOW", 0xA8D870);

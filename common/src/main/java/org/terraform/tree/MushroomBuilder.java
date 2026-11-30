@@ -33,6 +33,12 @@ public class MushroomBuilder {
     Material stemType = Material.MUSHROOM_STEM;
     Material capType = Material.RED_MUSHROOM_BLOCK;
     Material spotType = Material.MUSHROOM_STEM;
+    // Fraction of cap blocks swapped for spotType. 0 leaves caps plain
+    float spotChance = 0;
+    Material gillType = Material.MUSHROOM_STEM;
+    boolean warped = false;
+    // When set, every cap block this builder places is added here
+    @Nullable List<SimpleBlock> capCollector = null;
     int baseHeight = 18;
     float baseThickness = 3.8f;
 
@@ -223,8 +229,9 @@ public class MushroomBuilder {
                     {
 
                         if (hardReplace || !rel.isSolid()) {
-                            rel.setType(GenUtils.randChoice(rand, type));
+                            rel.setType(pickCapBlock(rand, type));
                             BlockUtils.correctSurroundingMushroomData(rel);
+                            collectCap(rel);
                         }
                     }
                 }
@@ -253,7 +260,9 @@ public class MushroomBuilder {
             return;
         }
 
-        if (TConfig.c.DEVSTUFF_VANILLA_MUSHROOMS) {
+        // The vanilla schematics only come in red and brown, so warped
+        // mushrooms always use their own shapes
+        if (TConfig.c.DEVSTUFF_VANILLA_MUSHROOMS && !warped) {
             String schemName;
             if (this.type.toString().contains("RED")) {
                 schemName = VanillaMushroomBuilder.RED_MUSHROOM_CAP;
@@ -403,8 +412,9 @@ public class MushroomBuilder {
                                             + Math.pow(z / r, 2);
 
                     if (equationResult <= 1) {
-                        rel.setType(GenUtils.randChoice(rand, type));
+                        rel.setType(pickCapBlock(rand, type));
                         BlockUtils.correctSurroundingMushroomData(rel);
+                        collectCap(rel);
                     }
                 }
             }
@@ -430,7 +440,7 @@ points:
                 while (true) {
                     if (pointBase.isSolid()) {
                         if (BlockUtils.isAir(pointBase.getDown().getType())) {
-                            pointBase.getDown().setType(Material.MUSHROOM_STEM);
+                            pointBase.getDown().setType(gillType);
                         }
                         continue points;
                     }
@@ -446,6 +456,44 @@ points:
         }
     }
 
+    private void collectCap(@NotNull SimpleBlock block) {
+        if (capCollector != null) {
+            capCollector.add(block);
+        }
+    }
+
+    /**
+     * Adds every cap block the next build places to the given list
+     */
+    public @NotNull MushroomBuilder collectCaps(@Nullable List<SimpleBlock> collector) {
+        this.capCollector = collector;
+        return this;
+    }
+
+    private @NotNull Material pickCapBlock(@NotNull Random rand, Material @NotNull ... type) {
+        Material picked = GenUtils.randChoice(rand, type);
+        // Only draws when spots are on, so plain caps keep their exact numbers
+        if (spotChance > 0 && rand.nextFloat() < spotChance) {
+            return spotType;
+        }
+        return picked;
+    }
+
+    /**
+     * Builds the same shape out of huge fungus blocks instead: warped stem
+     * (hyphae for thick stems), warped wart caps dotted with shroomlight, and
+     * shroomlight gills under funnel caps.
+     */
+    public @NotNull MushroomBuilder warped() {
+        this.stemType = baseThickness == 0 ? Material.WARPED_STEM : Material.WARPED_HYPHAE;
+        this.capType = Material.WARPED_WART_BLOCK;
+        this.spotType = Material.SHROOMLIGHT;
+        this.spotChance = 0.07f;
+        this.gillType = Material.SHROOMLIGHT;
+        this.warped = true;
+        return this;
+    }
+
     private @NotNull MushroomBuilder setBaseThickness(float baseThickness) {
         this.baseThickness = baseThickness;
         return this;
@@ -456,7 +504,7 @@ points:
         return this;
     }
 
-    private @NotNull MushroomBuilder setStemType(Material stemType) {
+    public @NotNull MushroomBuilder setStemType(Material stemType) {
         this.stemType = stemType;
         return this;
     }

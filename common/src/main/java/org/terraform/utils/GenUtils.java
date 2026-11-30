@@ -55,6 +55,15 @@ public class GenUtils {
                 || mat == Material.BAMBOO_SAPLING
                 || mat == Material.IRON_BARS
                 || mat == Material.LANTERN
+                // Huge fungus blocks, used by warped giant mushrooms
+                || mat.toString().contains("HYPHAE")
+                || mat == Material.WARPED_STEM
+                || mat == Material.STRIPPED_WARPED_STEM
+                || mat == Material.CRIMSON_STEM
+                || mat == Material.STRIPPED_CRIMSON_STEM
+                || mat == Material.WARPED_WART_BLOCK
+                || mat == Material.NETHER_WART_BLOCK
+                || mat == Material.SHROOMLIGHT
                 // || mat == Material.SNOW_BLOCK
                 // || mat == Material.PACKED_ICE
                 // || mat == Material.BLUE_ICE

@@ -4,6 +4,7 @@ import org.bukkit.Material;
 import org.bukkit.block.Biome;
 import org.jetbrains.annotations.NotNull;
 import org.terraform.biome.BiomeHandler;
+import org.terraform.biome.ocean.BlueshroomIslandHandler;
 import org.terraform.coregen.HeightMap;
 import org.terraform.coregen.bukkit.TerraformGenerator;
 import org.terraform.coregen.populatordata.PopulatorDataAbstract;
@@ -68,6 +69,38 @@ public class MushroomBeachHandler extends BiomeHandler {
         }
     }
 
+    /**
+     * Whether this column belongs to this beach's biomes, for decorations.
+     */
+    protected boolean isOwnColumn(@NotNull TerraformWorld tw, @NotNull PopulatorDataAbstract data, int x, int z) {
+        return data.getBiome(x, z) == getBiome()
+               && !BlueshroomIslandHandler.isBlueshroomBiome(tw.getBiomeBank(x, z));
+    }
+
+    protected @NotNull MushroomBuilder giantMushroom(@NotNull Random random) {
+        int choice = random.nextInt(3);
+        FractalTypes.Mushroom type = switch (choice) {
+            case 0 -> FractalTypes.Mushroom.GIANT_RED_MUSHROOM;
+            case 1 -> FractalTypes.Mushroom.GIANT_BROWN_MUSHROOM;
+            default -> FractalTypes.Mushroom.GIANT_BROWN_FUNNEL_MUSHROOM;
+        };
+        return new MushroomBuilder(type);
+    }
+
+    protected @NotNull MushroomBuilder smallMushroom(@NotNull Random random) {
+        int choice = random.nextInt(4);
+        return new MushroomBuilder(switch (choice) {
+            case 0 -> FractalTypes.Mushroom.SMALL_POINTY_RED_MUSHROOM;
+            case 1 -> FractalTypes.Mushroom.SMALL_BROWN_MUSHROOM;
+            case 2 -> FractalTypes.Mushroom.SMALL_RED_MUSHROOM;
+            default -> FractalTypes.Mushroom.TINY_RED_MUSHROOM;
+        });
+    }
+
+    protected @NotNull Material bracketFungus(@NotNull Random random) {
+        return GenUtils.randChoice(random, Material.BROWN_MUSHROOM_BLOCK, Material.RED_MUSHROOM_BLOCK);
+    }
+
     @Override
     public void populateLargeItems(@NotNull TerraformWorld tw,
                                    @NotNull Random random,
@@ -86,21 +119,16 @@ public class MushroomBeachHandler extends BiomeHandler {
         for (SimpleLocation sLoc : bigTrees) {
             int treeY = GenUtils.getHighestGround(data, sLoc.getX(), sLoc.getZ());
             sLoc = sLoc.getAtY(treeY);
-            if (data.getBiome(sLoc.getX(), sLoc.getZ()) == getBiome() && BlockUtils.isTreeGround(data.getType(sLoc.getX(),
+            if (isOwnColumn(tw, data, sLoc.getX(), sLoc.getZ()) && BlockUtils.isTreeGround(data.getType(sLoc.getX(),
                     sLoc.getY(),
                     sLoc.getZ())))
             {
-                int choice = random.nextInt(3);
-                FractalTypes.Mushroom type = switch (choice) {
-                    case 0 -> FractalTypes.Mushroom.GIANT_RED_MUSHROOM;
-                    case 1 -> FractalTypes.Mushroom.GIANT_BROWN_MUSHROOM;
-                    default -> FractalTypes.Mushroom.GIANT_BROWN_FUNNEL_MUSHROOM;
-                };
+                MushroomBuilder mushroom = giantMushroom(random);
 
                 if (HeightMap.getTrueHeightGradient(data, sLoc.getX(), sLoc.getZ(), 3)
                     <= TConfig.c.MISC_TREES_GRADIENT_LIMIT)
                 {
-                    new MushroomBuilder(type).build(tw, data, sLoc.getX(), sLoc.getY(), sLoc.getZ());
+                    mushroom.build(tw, data, sLoc.getX(), sLoc.getY(), sLoc.getZ());
                 }
             }
         }
@@ -109,37 +137,11 @@ public class MushroomBeachHandler extends BiomeHandler {
         for (SimpleLocation sLoc : smallDecorations) {
             int treeY = GenUtils.getHighestGround(data, sLoc.getX(), sLoc.getZ());
             sLoc = sLoc.getAtY(treeY);
-            if (data.getBiome(sLoc.getX(), sLoc.getZ()) == getBiome() && BlockUtils.isTreeGround(data.getType(sLoc.getX(),
+            if (isOwnColumn(tw, data, sLoc.getX(), sLoc.getZ()) && BlockUtils.isTreeGround(data.getType(sLoc.getX(),
                     sLoc.getY(),
                     sLoc.getZ())))
             {
-                int choice = random.nextInt(4);
-                switch (choice) {
-                    case 0 -> new MushroomBuilder(FractalTypes.Mushroom.SMALL_POINTY_RED_MUSHROOM).build(tw,
-                            data,
-                            sLoc.getX(),
-                            sLoc.getY() + 1,
-                            sLoc.getZ()
-                    );
-                    case 1 -> new MushroomBuilder(FractalTypes.Mushroom.SMALL_BROWN_MUSHROOM).build(tw,
-                            data,
-                            sLoc.getX(),
-                            sLoc.getY() + 1,
-                            sLoc.getZ()
-                    );
-                    case 2 -> new MushroomBuilder(FractalTypes.Mushroom.SMALL_RED_MUSHROOM).build(tw,
-                            data,
-                            sLoc.getX(),
-                            sLoc.getY() + 1,
-                            sLoc.getZ()
-                    );
-                    default -> new MushroomBuilder(FractalTypes.Mushroom.TINY_RED_MUSHROOM).build(tw,
-                            data,
-                            sLoc.getX(),
-                            sLoc.getY() + 1,
-                            sLoc.getZ()
-                    );
-                }
+                smallMushroom(random).build(tw, data, sLoc.getX(), sLoc.getY() + 1, sLoc.getZ());
             }
         }
 
@@ -147,7 +149,7 @@ public class MushroomBeachHandler extends BiomeHandler {
         for (int x = data.getChunkX() * 16; x < data.getChunkX() * 16 + 16; x += 2) {
             for (int z = data.getChunkZ() * 16; z < data.getChunkZ() * 16 + 16; z += 2) {
                 int y = GenUtils.getHighestGround(data, x, z);
-                if (data.getBiome(x, z) != getBiome()) {
+                if (!isOwnColumn(tw, data, x, z)) {
                     continue;
                 }
                 if (y < TerraformGenerator.seaLevel + 4) {
@@ -157,7 +159,7 @@ public class MushroomBeachHandler extends BiomeHandler {
                     BlockUtils.replaceCircle(random.nextInt(919292),
                             3,
                             new SimpleBlock(data, x, y - 2, z),
-                            GenUtils.randChoice(random, Material.BROWN_MUSHROOM_BLOCK, Material.RED_MUSHROOM_BLOCK)
+                            bracketFungus(random)
                     );
                 }
             }

@@ -13,6 +13,8 @@ public enum CustomBiomeType {
     CHERRY_GROVE("", "69faff", "", "87fffb", "ffa1fc", "acff96"),
     SCARLET_FOREST("", "", "", "", "fc3103", "ff7700"),
     CRYSTALLINE_CLUSTER("e54fff", "c599ff", "e54fff", "", "", ""),
+    BLUESHROOM_FIELDS("", "2c64f0", "0d2a6e", "", "3a6ee8", "2f5fd8", true),
+    BLUESHROOM_CAVES("2a4fd8", "3d6dff", "1a3a9e", "", "3f74ff", "4d7dff", true),
     ;
 
     private final @NotNull String key;
@@ -32,6 +34,10 @@ public enum CustomBiomeType {
     private final Vector3fc foliageColorVec;
     private float rainFall = 0.8f;
     private boolean isCold = false;
+    // Registered on top of vanilla mushroom fields instead of forest, so
+    // mob spawns (no hostiles, mooshrooms) come from there. Biome tags are
+    // only copied on 1.21.3+, so older versions can still get patrols.
+    private final boolean mushroomFieldsBase;
 
     CustomBiomeType() {
         this.key = "terraformgenerator:" + this.toString().toLowerCase(Locale.ENGLISH);
@@ -41,6 +47,7 @@ public enum CustomBiomeType {
         this.skyColor = "";
         this.foliageColor = "";
         this.grassColor = "";
+        this.mushroomFieldsBase = false;
 
         this.fogColorVec = parseHexColor(fogColor);
         this.waterColorVec = parseHexColor(waterColor);
@@ -57,6 +64,17 @@ public enum CustomBiomeType {
                     String foliageColor,
                     String grassColor)
     {
+        this(fogColor, waterColor, waterFogColor, skyColor, foliageColor, grassColor, false);
+    }
+
+    CustomBiomeType(String fogColor,
+                    String waterColor,
+                    String waterFogColor,
+                    String skyColor,
+                    String foliageColor,
+                    String grassColor,
+                    boolean mushroomFieldsBase)
+    {
         this.key = "terraformgenerator:" + this.toString().toLowerCase(Locale.ENGLISH);
         this.fogColor = fogColor;
         this.waterColor = waterColor;
@@ -64,6 +82,7 @@ public enum CustomBiomeType {
         this.skyColor = skyColor;
         this.foliageColor = foliageColor;
         this.grassColor = grassColor;
+        this.mushroomFieldsBase = mushroomFieldsBase;
 
         //this.rainFall = 0.8f;
         this.isCold = false;
@@ -149,5 +168,13 @@ public enum CustomBiomeType {
 
     public boolean isCold() {
         return isCold;
+    }
+
+    /**
+     * @return true if this biome should take its mob spawns from mushroom
+     * fields, which have no hostile mobs
+     */
+    public boolean isMushroomFieldsBase() {
+        return mushroomFieldsBase;
     }
 }

@@ -7,7 +7,10 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.terraform.biome.cavepopulators.cluster.CaveClusterRegistry;
+import org.terraform.biome.custombiomes.CustomBiomeType;
 import org.terraform.biome.cavepopulators.noisecluster.AbstractNoiseClusterPopulator;
+import org.terraform.biome.cavepopulators.noisecluster.BlueshroomNoiseClusterPopulator;
+import org.terraform.biome.cavepopulators.noisecluster.BlueshroomSelector;
 import org.terraform.biome.cavepopulators.noisecluster.LushNoiseClusterPopulator;
 import org.terraform.biome.cavepopulators.noisecluster.SulfurNoiseClusterPopulator;
 import org.terraform.command.contants.InvalidArgumentException;
@@ -33,14 +36,15 @@ import java.util.Stack;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Predicate;
 
 /**
- * Sulfur/dripstone/lush/crystalline caves and the deep dark are all painted
+ * Sulfur/dripstone/lush/blueshroom/crystalline caves and the deep dark are all painted
  * on post-population (or, for deep dark, carved as part of the Ancient City),
  * so none of them are BiomeBank entries and none can be found with
- * /terra locatebiome. This covers all five with the search strategy that
+ * /terra locatebiome. This covers all six with the search strategy that
  * actually matches how each one decides where to spawn:
- *  - SULFUR/LUSH: a noise-threshold pre-filter (AbstractNoiseClusterPopulator#canSpawnCluster)
+ *  - SULFUR/LUSH/BLUESHROOM: a noise-threshold pre-filter (AbstractNoiseClusterPopulator#canSpawnCluster)
  *    narrows candidates for free, then each candidate chunk is actually
  *    generated and its real biome data is read back to confirm a genuine
  *    cave of that biome is there before reporting it - see verifyChunkForBiome.
@@ -53,7 +57,7 @@ import java.util.concurrent.TimeUnit;
  * DRIPSTONE/CRYSTALLINE/DEEP_DARK results are approximate: a "found"
  * location is one where the generator's own placement math says a cluster
  * is a candidate, not a guarantee that an explorable cave already exists
- * there - players still need to dig. SULFUR/LUSH are the exception: their reported
+ * there - players still need to dig. SULFUR/LUSH/BLUESHROOM are the exception: their reported
  * locations are verified against real generated world data.
  */
 public class LocateCaveBiomeCommand extends TerraCommand {
@@ -77,6 +81,7 @@ public class LocateCaveBiomeCommand extends TerraCommand {
 
     private final SulfurNoiseClusterPopulator sulfurPopulator = new SulfurNoiseClusterPopulator();
     private final LushNoiseClusterPopulator lushPopulator = new LushNoiseClusterPopulator();
+    private final BlueshroomNoiseClusterPopulator blueshroomPopulator = new BlueshroomNoiseClusterPopulator();
 
     public LocateCaveBiomeCommand(TerraformGeneratorPlugin plugin, String... aliases) {
         super(plugin, aliases);
@@ -85,7 +90,7 @@ public class LocateCaveBiomeCommand extends TerraCommand {
 
     @Override
     public @NotNull String getDefaultDescription() {
-        return "Tries to locate a cave-interior biome (sulfur/dripstone/lush/crystalline/deep dark)";
+        return "Tries to locate a cave-interior biome (sulfur/dripstone/lush/blueshroom/crystalline/deep dark)";
     }
 
     @Override
@@ -111,9 +116,10 @@ public class LocateCaveBiomeCommand extends TerraCommand {
         TerraformWorld tw = TerraformWorld.get(p.getWorld());
 
         switch (type) {
-            case SULFUR -> locateNoiseCluster(sender, tw, p, sulfurPopulator, V_26_2.SULFUR_CAVES, "Sulfur Caves", true);
+            case SULFUR -> locateNoiseCluster(sender, tw, p, sulfurPopulator, b -> b == V_26_2.SULFUR_CAVES, "Sulfur Caves", true);
             case DRIPSTONE -> locateGridCluster(sender, tw, p, CaveClusterRegistry.DRIPSTONE, "Dripstone Caves");
-            case LUSH -> locateNoiseCluster(sender, tw, p, lushPopulator, Biome.LUSH_CAVES, "Lush Caves", false);
+            case LUSH -> locateNoiseCluster(sender, tw, p, lushPopulator, b -> b == Biome.LUSH_CAVES, "Lush Caves", false);
+            case BLUESHROOM -> locateBlueshroom(sender, tw, p);
             case CRYSTALLINE -> locateGridCluster(sender, tw, p, CaveClusterRegistry.CRYSTALLINE, "Crystalline Cluster");
             case DEEP_DARK -> locateDeepDark(sender, tw, p);
         }
@@ -132,14 +138,41 @@ public class LocateCaveBiomeCommand extends TerraCommand {
     }
 
     // =========================
-    // SULFUR / LUSH - noise clusters
+    // SULFUR / LUSH / BLUESHROOM - noise clusters
     // =========================
+
+    private void locateBlueshroom(@NotNull CommandSender sender, @NotNull TerraformWorld tw, @NotNull Player p) {
+        if (!BlueshroomSelector.isEnabled()) {
+            sender.sendMessage(LangOpt.COMMAND_LOCATECAVEBIOME_DISABLED.parse("%biome%", "Blueshroom Caves"));
+            return;
+        }
+        String key = CustomBiomeType.BLUESHROOM_CAVES.getKey();
+        locateNoiseCluster(sender,
+                tw,
+                p,
+                blueshroomPopulator,
+                b -> isBlueshroomBiome(key, b),
+                "Blueshroom Caves",
+                false
+        );
+    }
+
+    /**
+     * The world reports Blueshroom Caves by their own key on 1.21.3+, but as
+     * minecraft:custom on older versions (Bukkit has no enum entry for custom
+     * biomes), and as mushroom fields when custom biomes failed to register.
+     * The candidate already came from the Blueshroom noise, so those count too.
+     */
+    private static boolean isBlueshroomBiome(@NotNull String key, @NotNull Biome b) {
+        String found = b.getKey().toString();
+        return key.equals(found) || found.equals("minecraft:custom") || found.equals("minecraft:mushroom_fields");
+    }
 
     private void locateNoiseCluster(@NotNull CommandSender sender,
                                     @NotNull TerraformWorld tw,
                                     @NotNull Player p,
                                     @NotNull AbstractNoiseClusterPopulator populator,
-                                    @NotNull Biome targetBiome,
+                                    @NotNull Predicate<Biome> targetBiome,
                                     @NotNull String biomeName,
                                     boolean requires26_2)
     {
@@ -186,7 +219,7 @@ public class LocateCaveBiomeCommand extends TerraCommand {
     private int[] searchAndVerifyNoiseCluster(@NotNull TerraformWorld tw,
                                               @NotNull World world,
                                               @NotNull AbstractNoiseClusterPopulator populator,
-                                              @NotNull Biome targetBiome,
+                                              @NotNull Predicate<Biome> targetBiome,
                                               @NotNull String biomeName,
                                               int centerX,
                                               int centerZ)
@@ -227,7 +260,7 @@ public class LocateCaveBiomeCommand extends TerraCommand {
      */
     private int[] verifyChunkForBiome(@NotNull World world,
                                       @NotNull TerraformWorld tw,
-                                      @NotNull Biome targetBiome,
+                                      @NotNull Predicate<Biome> targetBiome,
                                       @NotNull String biomeName,
                                       int x,
                                       int z)
@@ -268,7 +301,7 @@ public class LocateCaveBiomeCommand extends TerraCommand {
      */
     private int[] scanChunkForBiome(@NotNull World world,
                                     @NotNull TerraformWorld tw,
-                                    @NotNull Biome targetBiome,
+                                    @NotNull Predicate<Biome> targetBiome,
                                     int chunkX,
                                     int chunkZ)
     {
@@ -283,7 +316,7 @@ public class LocateCaveBiomeCommand extends TerraCommand {
         for (int y = tw.minY; y < tw.maxY; y += 4) {
             for (int dx = 0; dx < 16; dx += 4) {
                 for (int dz = 0; dz < 16; dz += 4) {
-                    if (world.getBiome(baseX + dx, y, baseZ + dz) == targetBiome) {
+                    if (targetBiome.test(world.getBiome(baseX + dx, y, baseZ + dz))) {
                         return new int[]{baseX + dx, y, baseZ + dz};
                     }
                 }
@@ -493,6 +526,7 @@ public class LocateCaveBiomeCommand extends TerraCommand {
         SULFUR,
         DRIPSTONE,
         LUSH,
+        BLUESHROOM,
         CRYSTALLINE,
         DEEP_DARK
     }

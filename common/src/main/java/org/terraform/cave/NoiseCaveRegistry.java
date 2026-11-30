@@ -19,7 +19,9 @@ public class NoiseCaveRegistry {
 
         this.noiseCaveCarvers = new NoiseCaveAbstract[] {
                 new CheeseCave(),
-                new SpaghettiCave()
+                new SpaghettiCave(),
+                // Last, as it only carves in blueshroom caves
+                new BlueshroomCave()
         };
 
         this.generateCaveCarvers = new NoiseCaveAbstract[] {

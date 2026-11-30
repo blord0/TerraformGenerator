@@ -29,6 +29,8 @@ public class TerraformAnimalPopulator extends BlockPopulator {
                     BiomeBank.BLACK_OCEAN,
                     BiomeBank.MUSHROOM_ISLANDS,
                     BiomeBank.MUSHROOM_BEACH,
+                    BiomeBank.BLUESHROOM_ISLANDS,
+                    BiomeBank.BLUESHROOM_BEACH,
                     BiomeBank.RIVER,
                     BiomeBank.FROZEN_RIVER,
                     BiomeBank.OCEAN,
@@ -57,6 +59,8 @@ public class TerraformAnimalPopulator extends BlockPopulator {
                     BiomeBank.BLACK_OCEAN,
                     BiomeBank.MUSHROOM_ISLANDS,
                     BiomeBank.MUSHROOM_BEACH,
+                    BiomeBank.BLUESHROOM_ISLANDS,
+                    BiomeBank.BLUESHROOM_BEACH,
                     BiomeBank.RIVER,
                     BiomeBank.FROZEN_RIVER,
                     BiomeBank.OCEAN,
@@ -85,6 +89,8 @@ public class TerraformAnimalPopulator extends BlockPopulator {
                     BiomeBank.BLACK_OCEAN,
                     BiomeBank.MUSHROOM_ISLANDS,
                     BiomeBank.MUSHROOM_BEACH,
+                    BiomeBank.BLUESHROOM_ISLANDS,
+                    BiomeBank.BLUESHROOM_BEACH,
                     BiomeBank.RIVER,
                     BiomeBank.FROZEN_RIVER,
                     BiomeBank.OCEAN,
@@ -113,6 +119,8 @@ public class TerraformAnimalPopulator extends BlockPopulator {
                     BiomeBank.BLACK_OCEAN,
                     BiomeBank.MUSHROOM_ISLANDS,
                     BiomeBank.MUSHROOM_BEACH,
+                    BiomeBank.BLUESHROOM_ISLANDS,
+                    BiomeBank.BLUESHROOM_BEACH,
                     BiomeBank.RIVER,
                     BiomeBank.FROZEN_RIVER,
                     BiomeBank.OCEAN,
@@ -330,7 +338,9 @@ public class TerraformAnimalPopulator extends BlockPopulator {
                     TConfig.c.ANIMALS_MOOSHROOM_CHANCE,
                     true,
                     BiomeBank.MUSHROOM_BEACH,
-                    BiomeBank.MUSHROOM_ISLANDS
+                    BiomeBank.MUSHROOM_ISLANDS,
+                    BiomeBank.BLUESHROOM_BEACH,
+                    BiomeBank.BLUESHROOM_ISLANDS
             ),
             };
     private final TerraformWorld tw;

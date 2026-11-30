@@ -61,6 +61,7 @@ public class CustomBiomeHandler {
         //b is getOrThrow
         //a is value()
         Holder<Biome> forestbiome = registrywritable.createRegistrationLookup().getOrThrow(Biomes.FOREST); // forest
+        Holder<Biome> mushroombiome = registrywritable.createRegistrationLookup().getOrThrow(Biomes.MUSHROOM_FIELDS); // mushroom_fields
 
         for (CustomBiomeType type : CustomBiomeType.values()) {
             if (type == CustomBiomeType.NONE) {
@@ -69,7 +70,7 @@ public class CustomBiomeHandler {
 
             try {
                 assert forestbiome != null;
-                registerCustomBiome(type, dedicatedserver, registrywritable, forestbiome);
+                registerCustomBiome(type, dedicatedserver, registrywritable, type.isMushroomFieldsBase() ? mushroombiome : forestbiome);
                 TerraformGeneratorPlugin.logger.info("Registered custom biome: " + type.toString()
                                                                                        .toLowerCase(Locale.ENGLISH));
             }
@@ -164,6 +165,11 @@ public class CustomBiomeHandler {
 
         //biomeBuilder.specialEffects(BiomeSpecialEffects$Builder.build())
         newBiomeBuilder.specialEffects(newFog.build());
+        // Mushroom fields based biomes keep the rest of the base's attributes too
+        // (no pillager patrols and so on). The colours below still win.
+        if (biomeType.isMushroomFieldsBase()) {
+            newBiomeBuilder.putAttributes(forestbiome.getAttributes());
+        }
         var eamb = EnvironmentAttributeMap.builder();
         if(!biomeType.getFogColor().isEmpty())
             eamb.set(EnvironmentAttributes.FOG_COLOR, Integer.parseInt(biomeType.getFogColor(), 16));
