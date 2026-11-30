@@ -41,6 +41,12 @@ Neither sulfur, dripstone, lush, blueshroom nor crystalline caves show up with `
 
 Custom stalactites/stalagmites built out of regular blocks (cobbled deepslate wall, cobblestone wall, sandstone wall, ice, etc) can now be turned on/off with `feature_toggle.stalactites`, without touching `cavedecorators`/`decorations` or losing walls/loot/furniture with them. Real pointed dripstone and sulfur spikes are unaffected by this
 
+| New Biome | Contested Biome | Chance to replace % |
+| ------- | ------- | -------- |
+| Blueshroom Islands | Mushroom Islands | 20% |
+| Blueshroom Caves | Lush Caves (and large lush caves) | 4% |
+
+
 <!-- TABLE OF CONTENTS -->
 # Table of Contents
 
