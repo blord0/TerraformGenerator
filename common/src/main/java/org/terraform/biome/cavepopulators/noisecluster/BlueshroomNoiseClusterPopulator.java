@@ -206,13 +206,13 @@ public class BlueshroomNoiseClusterPopulator extends AbstractNoiseClusterPopulat
             return;
         }
 
-        if (GenUtils.chance(random, 1, 4)) {
-            // Glow berries, mostly lit
-            int h = Math.max(1, Math.min(8, caveHeight / 3));
+        if (GenUtils.chance(random, 1, 16)) {
+            // Glow berries, kept sparse so the vines don't turn the cave green
+            int h = Math.max(1, Math.min(5, caveHeight / 3));
             placeGlowBerries(random, ceil, GenUtils.randInt(random, 1, h));
         }
-        else if (GenUtils.chance(random, 1, 25) && caveHeight > 10) {
-            // Glowing wart drips
+        else if (GenUtils.chance(random, 1, 12) && caveHeight > 10) {
+            // Glowing wart drips, which also make up for the light the berries gave
             int h = GenUtils.randInt(random, 1, 3);
             for (int i = 0; i < h; i++) {
                 if (!ceil.getDown(i).isAir()) {
@@ -373,8 +373,8 @@ public class BlueshroomNoiseClusterPopulator extends AbstractNoiseClusterPopulat
             }
             int roll = positionRoll(seed, b.getX(), b.getY(), b.getZ());
             boolean airBelow = b.getDown().isAir();
-            if ((airBelow && roll % 4 == 0)
-                || (!airBelow && b.getUp().isAir() && roll % 9 == 0))
+            if ((airBelow && roll % 12 == 0)
+                || (!airBelow && b.getUp().isAir() && roll % 18 == 0))
             {
                 b.setType(Material.SHROOMLIGHT);
             }

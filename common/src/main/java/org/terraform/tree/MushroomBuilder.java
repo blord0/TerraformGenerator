@@ -440,7 +440,12 @@ points:
                 while (true) {
                     if (pointBase.isSolid()) {
                         if (BlockUtils.isAir(pointBase.getDown().getType())) {
-                            pointBase.getDown().setType(gillType);
+                            // Warped gills are mostly wart with some shroomlight, so
+                            // the underside glows in spots instead of all over.
+                            // Plain mushrooms draw nothing extra here
+                            pointBase.getDown().setType(warped && rand.nextInt(5) != 0
+                                                        ? Material.WARPED_WART_BLOCK
+                                                        : gillType);
                         }
                         continue points;
                     }
@@ -482,13 +487,13 @@ points:
     /**
      * Builds the same shape out of huge fungus blocks instead: warped stem
      * (hyphae for thick stems), warped wart caps dotted with shroomlight, and
-     * shroomlight gills under funnel caps.
+     * gills under funnel caps that are mostly wart with some shroomlight.
      */
     public @NotNull MushroomBuilder warped() {
         this.stemType = baseThickness == 0 ? Material.WARPED_STEM : Material.WARPED_HYPHAE;
         this.capType = Material.WARPED_WART_BLOCK;
         this.spotType = Material.SHROOMLIGHT;
-        this.spotChance = 0.07f;
+        this.spotChance = 0.03f;
         this.gillType = Material.SHROOMLIGHT;
         this.warped = true;
         return this;
