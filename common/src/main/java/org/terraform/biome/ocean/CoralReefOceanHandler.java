@@ -3,6 +3,8 @@ package org.terraform.biome.ocean;
 import org.bukkit.Material;
 import org.bukkit.block.Biome;
 import org.jetbrains.annotations.NotNull;
+import org.terraform.biome.BiomeBank;
+import org.terraform.biome.BiomeBlender;
 import org.terraform.biome.BiomeType;
 import org.terraform.coregen.bukkit.TerraformGenerator;
 import org.terraform.coregen.populatordata.PopulatorDataAbstract;
@@ -14,9 +16,31 @@ import org.terraform.utils.BlockUtils;
 import org.terraform.utils.CoralGenerator;
 import org.terraform.utils.GenUtils;
 
+import java.util.EnumSet;
+import java.util.Map;
 import java.util.Random;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class CoralReefOceanHandler extends AbstractOceanHandler {
+
+    private static final Map<TerraformWorld, BiomeBlender> BLENDERS = new ConcurrentHashMap<>();
+
+    /**
+     * Coral thins out towards the edge of the reef instead of stopping
+     * abruptly: returns false more often the closer x, z is to the edge.
+     * Always draws from random, so the draws after it don't shift
+     */
+    protected static boolean keepCoralNearEdge(@NotNull TerraformWorld tw, @NotNull Random random, int x, int z) {
+        double roll = random.nextDouble();
+        BiomeBlender blender = BLENDERS.computeIfAbsent(tw,
+                w -> new BiomeBlender(w, true, false).setBlendBeaches(false));
+        // The reef and its Glow Reef variant count as one, so there's no edge
+        // between them. Built here, as BiomeBank creates this handler before
+        // its own constants exist
+        Set<BiomeBank> reefs = EnumSet.of(BiomeBank.CORAL_REEF_OCEAN, BiomeBank.GLOW_REEF);
+        return roll < blender.getEdgeFactor(reefs, x, z);
+    }
 
     public CoralReefOceanHandler(BiomeType oceanType) {
         super(oceanType);
@@ -87,7 +111,9 @@ public class CoralReefOceanHandler extends AbstractOceanHandler {
                 continue;
             }
             sLoc = sLoc.getAtY(coralY);
-            if (data.getBiome(sLoc.getX(), sLoc.getZ()) == getBiome()) {
+            if (data.getBiome(sLoc.getX(), sLoc.getZ()) == getBiome()
+                && keepCoralNearEdge(tw, random, sLoc.getX(), sLoc.getZ()))
+            {
                 TreeDB.spawnRandomGiantCoral(tw, data, sLoc.getX(), sLoc.getY(), sLoc.getZ());
                 if (data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ()) == Material.GRAVEL) {
                     BlockUtils.replaceCircularPatch(random.nextInt(9999),
@@ -109,7 +135,7 @@ public class CoralReefOceanHandler extends AbstractOceanHandler {
             sLoc = sLoc.getAtY(coralY);
             if (data.getBiome(sLoc.getX(), sLoc.getZ()) == getBiome() && !data.getType(sLoc.getX(),
                     sLoc.getY() + 1,
-                    sLoc.getZ()).isSolid())
+                    sLoc.getZ()).isSolid() && keepCoralNearEdge(tw, random, sLoc.getX(), sLoc.getZ()))
             {
                 CoralGenerator.generateCoral(data, sLoc.getX(), sLoc.getY(), sLoc.getZ());
                 if (data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ()) == Material.GRAVEL) {

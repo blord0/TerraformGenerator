@@ -103,7 +103,7 @@ public class CherryGroveHandler extends BiomeHandler {
             int treeY = GenUtils.getHighestGround(data, sLoc.getX(), sLoc.getZ());
             sLoc = sLoc.getAtY(treeY);
 
-            if (tw.getBiomeBank(sLoc.getX(), sLoc.getZ()) == BiomeBank.CHERRY_GROVE
+            if (tw.getBiomeBank(sLoc.getX(), sLoc.getZ()) == getOwnBank()
                 && BlockUtils.isTreeGround(data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ())))
             {
                 switch (random.nextInt(20)) // 0 to 19 inclusive
@@ -120,20 +120,10 @@ public class CherryGroveHandler extends BiomeHandler {
                     default -> { // Tree (15/20)
                         if (random.nextBoolean())  // small trees
                         {
-                            new FractalTreeBuilder(FractalTypes.Tree.CHERRY_SMALL).build(tw,
-                                    data,
-                                    sLoc.getX(),
-                                    sLoc.getY(),
-                                    sLoc.getZ()
-                            );
+                            buildTree(tw, data, FractalTypes.Tree.CHERRY_SMALL, sLoc.getX(), sLoc.getY(), sLoc.getZ());
                         }
                         else {
-                            new FractalTreeBuilder(FractalTypes.Tree.CHERRY_THICK).build(tw,
-                                    data,
-                                    sLoc.getX(),
-                                    sLoc.getY(),
-                                    sLoc.getZ()
-                            );
+                            buildTree(tw, data, FractalTypes.Tree.CHERRY_THICK, sLoc.getX(), sLoc.getY(), sLoc.getZ());
                         }
                         // No spore blossoms on 1.20 as the new cherry trees already drop petals
                         if (!Version.VERSION.isAtLeast(Version.v1_20)) {
@@ -152,6 +142,23 @@ public class CherryGroveHandler extends BiomeHandler {
                 }
             }
         }
+    }
+
+    /**
+     * @return the biome whose columns this handler decorates
+     */
+    protected @NotNull BiomeBank getOwnBank() {
+        return BiomeBank.CHERRY_GROVE;
+    }
+
+    protected void buildTree(@NotNull TerraformWorld tw,
+                             @NotNull PopulatorDataAbstract data,
+                             @NotNull FractalTypes.Tree type,
+                             int x,
+                             int y,
+                             int z)
+    {
+        new FractalTreeBuilder(type).build(tw, data, x, y, z);
     }
 
     public @NotNull BiomeBank getBeachType() {

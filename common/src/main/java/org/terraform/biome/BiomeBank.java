@@ -400,6 +400,11 @@ public enum BiomeBank {
     // large item decoration is seeded by ordinal.
     BLUESHROOM_ISLANDS(new BlueshroomIslandHandler(), BiomeType.DEEP_OCEANIC, BiomeClimate.TRANSITION),
     BLUESHROOM_BEACH(new BlueshroomBeachHandler(), BiomeType.BEACH, BiomeClimate.TRANSITION),
+    BLUESHROOM_ARCHED_CLIFFS(new BlueshroomArchedCliffsHandler(), BiomeType.FLAT, BiomeClimate.TRANSITION),
+    DRIPSTONE_ARCHED_CLIFFS(new DripstoneArchedCliffsHandler(), BiomeType.FLAT, BiomeClimate.TRANSITION),
+    FROZEN_ARCHED_CLIFFS(new FrozenArchedCliffsHandler(), BiomeType.FLAT, BiomeClimate.SNOWY),
+    SNOWY_CHERRY_GROVE(new SnowyCherryGroveHandler(), BiomeType.FLAT, BiomeClimate.COLD),
+    GLOW_REEF(new GlowReefOceanHandler(BiomeType.OCEANIC), BiomeType.OCEANIC, BiomeClimate.HUMID_VEGETATION),
     ;
     // Salt for the Blueshroom Islands roll, see BiomeSection.getReplacementRoll
     private static final long BLUESHROOM_ROLL_SALT = 0x5B1E5A7700F1E1D5L;
@@ -697,6 +702,22 @@ public enum BiomeBank {
             return false;
         }
 
+        // The other replacement variants work the same way
+        for (Variant v : Variants.ALL) {
+            if (v.variant() == bank) {
+                return v.chance() > 0 && isPickable(v.parent());
+            }
+        }
+        double replaced = 0;
+        for (Variant v : Variants.ALL) {
+            if (v.parent() == bank) {
+                replaced += v.chance();
+            }
+        }
+        if (replaced >= 1) {
+            return false;
+        }
+
         return isPickable(bank);
     }
 
@@ -746,7 +767,47 @@ public enum BiomeBank {
                 return BLUESHROOM_ISLANDS;
             }
         }
+        // Each variant rolls with its own salt, in list order, so turning one
+        // off never changes which regions the others land on
+        for (Variant v : Variants.ALL) {
+            if (v.parent() == bank) {
+                double chance = v.chance();
+                if (chance > 0 && section.getReplacementRoll(v.salt()) < chance) {
+                    return v.variant();
+                }
+            }
+        }
         return bank;
+    }
+
+    /**
+     * A rare biome that swaps in for a region of its parent after the normal
+     * pick, like Blueshroom Islands
+     */
+    private record Variant(BiomeBank parent, BiomeBank variant, long salt, java.util.function.DoubleSupplier rawChance) {
+        double chance() {
+            double c = rawChance.getAsDouble();
+            if (Double.isNaN(c) || c <= 0) {
+                return 0;
+            }
+            return Math.min(1, c);
+        }
+    }
+
+    // In a holder, as the constants aren't all set up while the enum loads
+    private static final class Variants {
+        static final List<Variant> ALL = List.of(
+                new Variant(ARCHED_CLIFFS, BLUESHROOM_ARCHED_CLIFFS, 0x3C1A5E7B9D2F4861L,
+                        () -> TConfig.c.BIOME_BLUESHROOM_ARCHED_CLIFFS_CHANCE),
+                new Variant(ARCHED_CLIFFS, DRIPSTONE_ARCHED_CLIFFS, 0x71D4E2A98B36C50FL,
+                        () -> TConfig.c.BIOME_DRIPSTONE_ARCHED_CLIFFS_CHANCE),
+                new Variant(SNOWY_ARCHED_CLIFFS, FROZEN_ARCHED_CLIFFS, 0x5E8F01C3A7B2D946L,
+                        () -> TConfig.c.BIOME_FROZEN_ARCHED_CLIFFS_CHANCE),
+                new Variant(CHERRY_GROVE, SNOWY_CHERRY_GROVE, 0x2B97F4D60E1C83A5L,
+                        () -> TConfig.c.BIOME_SNOWY_CHERRY_GROVE_CHANCE),
+                new Variant(CORAL_REEF_OCEAN, GLOW_REEF, 0x6A03C8E5F19B472DL,
+                        () -> TConfig.c.BIOME_GLOW_REEF_CHANCE)
+        );
     }
 
     /**

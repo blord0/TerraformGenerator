@@ -404,6 +404,11 @@ public final class BiomeMapRenderer {
             put("DEEP_LUKEWARM_OCEAN", 0x1F5A90);
             put("MUSHROOM_ISLANDS", 0xB070B0);
             put("BLUESHROOM_ISLANDS", 0x3A6EE8);
+            put("BLUESHROOM_ARCHED_CLIFFS", 0x00E5FF);
+            put("DRIPSTONE_ARCHED_CLIFFS", 0x8B6B4A);
+            put("FROZEN_ARCHED_CLIFFS", 0x9FD8F5);
+            put("SNOWY_CHERRY_GROVE", 0xFBD3E9);
+            put("GLOW_REEF", 0xFFE873);
             // Flat
             put("PLAINS", 0x8DBF5A);
             put("MEADOW", 0xA8D870);

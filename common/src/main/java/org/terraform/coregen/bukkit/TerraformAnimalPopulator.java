@@ -38,6 +38,7 @@ public class TerraformAnimalPopulator extends BlockPopulator {
                     BiomeBank.FROZEN_OCEAN,
                     BiomeBank.DEEP_LUKEWARM_OCEAN,
                     BiomeBank.CORAL_REEF_OCEAN,
+                    BiomeBank.GLOW_REEF,
                     BiomeBank.WARM_OCEAN,
                     BiomeBank.DEEP_OCEAN,
                     BiomeBank.DEEP_COLD_OCEAN,
@@ -68,6 +69,7 @@ public class TerraformAnimalPopulator extends BlockPopulator {
                     BiomeBank.FROZEN_OCEAN,
                     BiomeBank.DEEP_LUKEWARM_OCEAN,
                     BiomeBank.CORAL_REEF_OCEAN,
+                    BiomeBank.GLOW_REEF,
                     BiomeBank.WARM_OCEAN,
                     BiomeBank.DEEP_OCEAN,
                     BiomeBank.DEEP_COLD_OCEAN,
@@ -98,6 +100,7 @@ public class TerraformAnimalPopulator extends BlockPopulator {
                     BiomeBank.FROZEN_OCEAN,
                     BiomeBank.DEEP_LUKEWARM_OCEAN,
                     BiomeBank.CORAL_REEF_OCEAN,
+                    BiomeBank.GLOW_REEF,
                     BiomeBank.WARM_OCEAN,
                     BiomeBank.DEEP_OCEAN,
                     BiomeBank.DEEP_COLD_OCEAN,
@@ -128,6 +131,7 @@ public class TerraformAnimalPopulator extends BlockPopulator {
                     BiomeBank.FROZEN_OCEAN,
                     BiomeBank.DEEP_LUKEWARM_OCEAN,
                     BiomeBank.CORAL_REEF_OCEAN,
+                    BiomeBank.GLOW_REEF,
                     BiomeBank.WARM_OCEAN,
                     BiomeBank.DEEP_OCEAN,
                     BiomeBank.DEEP_COLD_OCEAN,
@@ -254,6 +258,7 @@ public class TerraformAnimalPopulator extends BlockPopulator {
                     BiomeBank.DEEP_OCEAN,
                     BiomeBank.DEEP_LUKEWARM_OCEAN,
                     BiomeBank.CORAL_REEF_OCEAN,
+                    BiomeBank.GLOW_REEF,
                     BiomeBank.DEEP_LUKEWARM_OCEAN,
                     BiomeBank.WARM_OCEAN,
                     BiomeBank.DEEP_WARM_OCEAN
@@ -268,6 +273,7 @@ public class TerraformAnimalPopulator extends BlockPopulator {
                     BiomeBank.DEEP_OCEAN,
                     BiomeBank.DEEP_LUKEWARM_OCEAN,
                     BiomeBank.CORAL_REEF_OCEAN,
+                    BiomeBank.GLOW_REEF,
                     BiomeBank.DEEP_LUKEWARM_OCEAN,
                     BiomeBank.COLD_OCEAN,
                     BiomeBank.DEEP_COLD_OCEAN
@@ -288,6 +294,7 @@ public class TerraformAnimalPopulator extends BlockPopulator {
                     BiomeBank.DEEP_OCEAN,
                     BiomeBank.DEEP_LUKEWARM_OCEAN,
                     BiomeBank.CORAL_REEF_OCEAN,
+                    BiomeBank.GLOW_REEF,
                     BiomeBank.DEEP_LUKEWARM_OCEAN,
                     BiomeBank.WARM_OCEAN,
                     BiomeBank.DEEP_WARM_OCEAN,
@@ -316,6 +323,7 @@ public class TerraformAnimalPopulator extends BlockPopulator {
                     true,
                     BiomeBank.DEEP_LUKEWARM_OCEAN,
                     BiomeBank.CORAL_REEF_OCEAN,
+                    BiomeBank.GLOW_REEF,
                     BiomeBank.DEEP_LUKEWARM_OCEAN,
                     BiomeBank.WARM_OCEAN,
                     BiomeBank.DEEP_WARM_OCEAN
@@ -328,6 +336,7 @@ public class TerraformAnimalPopulator extends BlockPopulator {
                     true,
                     BiomeBank.DEEP_LUKEWARM_OCEAN,
                     BiomeBank.CORAL_REEF_OCEAN,
+                    BiomeBank.GLOW_REEF,
                     BiomeBank.DEEP_LUKEWARM_OCEAN,
                     BiomeBank.WARM_OCEAN
             ).setAquatic(true),
@@ -342,6 +351,16 @@ public class TerraformAnimalPopulator extends BlockPopulator {
                     BiomeBank.BLUESHROOM_BEACH,
                     BiomeBank.BLUESHROOM_ISLANDS
             ),
+
+            // Glow Reefs are full of glow squid. Kept last, as each populator
+            // is seeded by its place in this list
+            new AnimalPopulator(EntityType.GLOW_SQUID,
+                    TConfig.c.ANIMALS_GLOWSQUID_MINHERDSIZE,
+                    TConfig.c.ANIMALS_GLOWSQUID_MAXHERDSIZE,
+                    TConfig.c.ANIMALS_GLOWSQUID_CHANCE,
+                    true,
+                    BiomeBank.GLOW_REEF
+            ).setAquatic(true),
             };
     private final TerraformWorld tw;
 

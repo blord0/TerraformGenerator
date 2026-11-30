@@ -152,6 +152,14 @@ public class TConfig extends YamlFileInterface {
     @YamlKey("biome.cave.blueshroom-cluster.lush-replace-chance")
     public double BIOME_CAVE_BLUESHROOM_LUSH_REPLACE_CHANCE = 0.04d;
 
+    @YamlComment("Chance for each crystalline cave cluster to be an Amethyst Cave instead: a geode with calcite and smooth basalt walls, budding amethyst, every size of amethyst bud and tinted glass crystals. Set to 0 to turn Amethyst Caves off.")
+    @YamlKey("biome.cave.amethyst-cluster.crystalline-replace-chance")
+    public double BIOME_CAVE_AMETHYST_REPLACE_CHANCE = 0.06d;
+
+    @YamlComment("Chance for each dripstone cave cluster to be a Sculk-infested Dripstone cave instead: dripstone with sculk spreading over it, sculk veins, sensors and the odd catalyst (no shriekers, so no wardens). Set to 0 to turn them off.")
+    @YamlKey("biome.cave.sculk-dripstone-cluster.dripstone-replace-chance")
+    public double BIOME_CAVE_SCULK_DRIPSTONE_REPLACE_CHANCE = 0.05d;
+
     @YamlComment("Decrease the number to make sulfur caves smaller")
     @YamlKey("biome.cave.sulfur-cluster.threshold")
     public float BIOME_CAVE_SULFUR_THRESHOLD = 0.8f;
@@ -271,6 +279,21 @@ public class TConfig extends YamlFileInterface {
     @YamlKey("biome.blueshroomisland.chance")
     @YamlComment("Chance (0.0 to 1.0) for a mushroom island to be a Blueshroom Island instead: blue grass and giant glowing warped mushrooms. Rolled once per biome region (once per section with biome.region-size 1), so it never moves any other biome. 0 turns them off.")
     public double BIOME_BLUESHROOM_ISLAND_CHANCE = 0.2d;
+    @YamlKey("biome.blueshroomarchedcliffs.chance")
+    @YamlComment("Chance (0.0 to 1.0) for an Arched Cliffs region to be Blueshroom Arched Cliffs instead: blue grass arches with glowing warped mushrooms and shroomlight under the overhangs. Rare on purpose. 0 turns them off.")
+    public double BIOME_BLUESHROOM_ARCHED_CLIFFS_CHANCE = 0.06d;
+    @YamlKey("biome.dripstonearchedcliffs.chance")
+    @YamlComment("Chance (0.0 to 1.0) for an Arched Cliffs region to be Dripstone Arched Cliffs instead: dripstone and calcite arches with pointed dripstone hanging underneath. Rare on purpose. 0 turns them off.")
+    public double BIOME_DRIPSTONE_ARCHED_CLIFFS_CHANCE = 0.06d;
+    @YamlKey("biome.frozenarchedcliffs.chance")
+    @YamlComment("Chance (0.0 to 1.0) for a Snowy Arched Cliffs region to be Frozen Arched Cliffs instead: packed and blue ice arches over frozen water. Rare on purpose. 0 turns them off.")
+    public double BIOME_FROZEN_ARCHED_CLIFFS_CHANCE = 0.15d;
+    @YamlKey("biome.snowycherrygrove.chance")
+    @YamlComment("Chance (0.0 to 1.0) for a Cherry Grove region to be a Snowy Cherry Grove instead: snow-covered cherry trees and pink petals in the snow. Rare on purpose. 0 turns them off.")
+    public double BIOME_SNOWY_CHERRY_GROVE_CHANCE = 0.08d;
+    @YamlKey("biome.glowreef.chance")
+    @YamlComment("Chance (0.0 to 1.0) for a Coral Reef Ocean region to be a Glow Reef instead: coral lit by sea lanterns, glow lichen and sea pickles. Rare on purpose. 0 turns them off.")
+    public double BIOME_GLOW_REEF_CHANCE = 0.1d;
     @YamlKey("biome.plains.weight")
     public int BIOME_PLAINS_WEIGHT = 7;
     @YamlKey("biome.plains.tree_interval")
@@ -793,6 +816,13 @@ public class TConfig extends YamlFileInterface {
     public int ANIMALS_SQUID_MAXHERDSIZE = 4;
     @YamlKey("animals.squid.chance")
     public int ANIMALS_SQUID_CHANCE = 2;
+    // GLOW SQUID (Glow Reef only)
+    @YamlKey("animals.glowsquid.min-herd-size")
+    public int ANIMALS_GLOWSQUID_MINHERDSIZE = 2;
+    @YamlKey("animals.glowsquid.max-herd-size")
+    public int ANIMALS_GLOWSQUID_MAXHERDSIZE = 5;
+    @YamlKey("animals.glowsquid.chance")
+    public int ANIMALS_GLOWSQUID_CHANCE = 40;
     // SALMON
     @YamlKey("animals.salmon.min-herd-size")
     public int ANIMALS_SALMON_MINHERDSIZE = 4;

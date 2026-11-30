@@ -34,14 +34,24 @@ public enum CaveClusterRegistry {
 
     public @NotNull AbstractCaveClusterPopulator getPopulator(@NotNull Random random) {
         return switch (this) {
-            case DRIPSTONE -> new DripstoneClusterCavePopulator(GenUtils.randInt(random,
-                    TConfig.c.BIOME_CAVE_DRIPSTONECLUSTER_MINSIZE,
-                    TConfig.c.BIOME_CAVE_DRIPSTONECLUSTER_MAXSIZE
-            ));
-            case CRYSTALLINE -> new CrystallineClusterCavePopulator(GenUtils.randInt(random,
-                    TConfig.c.BIOME_CAVE_CRYSTALLINECLUSTER_MINSIZE,
-                    TConfig.c.BIOME_CAVE_CRYSTALLINECLUSTER_MAXSIZE
-            ));
+            case DRIPSTONE -> {
+                int size = GenUtils.randInt(random,
+                        TConfig.c.BIOME_CAVE_DRIPSTONECLUSTER_MINSIZE,
+                        TConfig.c.BIOME_CAVE_DRIPSTONECLUSTER_MAXSIZE
+                );
+                yield rollVariant(random, TConfig.c.BIOME_CAVE_SCULK_DRIPSTONE_REPLACE_CHANCE)
+                      ? new SculkDripstoneCavePopulator(size)
+                      : new DripstoneClusterCavePopulator(size);
+            }
+            case CRYSTALLINE -> {
+                int size = GenUtils.randInt(random,
+                        TConfig.c.BIOME_CAVE_CRYSTALLINECLUSTER_MINSIZE,
+                        TConfig.c.BIOME_CAVE_CRYSTALLINECLUSTER_MAXSIZE
+                );
+                yield rollVariant(random, TConfig.c.BIOME_CAVE_AMETHYST_REPLACE_CHANCE)
+                      ? new AmethystGeodeCavePopulator(size)
+                      : new CrystallineClusterCavePopulator(size);
+            }
             case FLUID -> new CaveFluidClusterPopulator(GenUtils.randInt(random,
                     TConfig.c.BIOME_CAVE_FLUIDCLUSTER_MINSIZE,
                     TConfig.c.BIOME_CAVE_FLUIDCLUSTER_MAXSIZE
@@ -50,7 +60,16 @@ public enum CaveClusterRegistry {
 
     }
 
-    public int getHashSeed() {
+    /**
+     * Rolls for a rare variant of a cluster. The random is this cluster's own
+     * and nothing reads it after the size, so this draw can't move anything
+     * else. With the chance at 0 nothing is drawn at all.
+     */
+    private static boolean rollVariant(@NotNull Random random, double chance) {
+        return chance > 0 && random.nextDouble() < chance;
+    }
+
+        public int getHashSeed() {
         return hashSeed;
     }
 
