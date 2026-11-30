@@ -11,21 +11,28 @@ import org.terraform.coregen.TerraLootTable;
 import org.terraform.data.SimpleLocation;
 import org.terraform.data.TerraformWorld;
 
-import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 public class PopulatorDataDeferredWrite extends PopulatorDataAbstract{
     private final PopulatorDataAbstract delegate;
-    public final HashMap<SimpleLocation, BlockData> written;
+    /**
+     * Ordered by when each block was last written
+     */
+    public final LinkedHashMap<SimpleLocation, BlockData> written;
+    private final List<DeferredEntity> entities = new ArrayList<>();
     public PopulatorDataDeferredWrite(PopulatorDataAbstract delegate) {
         this.delegate = delegate;
-        this.written = new HashMap<>();
+        this.written = new LinkedHashMap<>();
     }
 
     public void Commit(){
         for(Map.Entry<SimpleLocation, BlockData> entry : this.written.entrySet()) {
             delegate.setBlockData(entry.getKey().x(),entry.getKey().y(),entry.getKey().z(), entry.getValue());
         }
+        spawnEntities();
     }
 
     @Override
@@ -38,18 +45,26 @@ public class PopulatorDataDeferredWrite extends PopulatorDataAbstract{
     @Override
     public @NotNull BlockData getBlockData(int x, int y, int z) {
         SimpleLocation loc = new SimpleLocation(x,y,z);
-        if(written.containsKey(loc)) return written.get(loc);
+        if(written.containsKey(loc)) return written.get(loc).clone();
         return delegate.getBlockData(x, y, z);
     }
 
     @Override
     public void setType(int x, int y, int z, Material type) {
-        written.put(new SimpleLocation(x,y,z), Bukkit.createBlockData(type));
+        write(x, y, z, Bukkit.createBlockData(type));
     }
 
     @Override
     public void setBlockData(int x, int y, int z, @NotNull BlockData data) {
-        written.put(new SimpleLocation(x,y,z), data);
+        // Callers may reuse and change their data after this
+        write(x, y, z, data.clone());
+    }
+
+    private void write(int x, int y, int z, @NotNull BlockData data) {
+        SimpleLocation loc = new SimpleLocation(x, y, z);
+        // A plain put would keep the position of the first write
+        written.remove(loc);
+        written.put(loc, data);
     }
 
     @Override
@@ -59,7 +74,27 @@ public class PopulatorDataDeferredWrite extends PopulatorDataAbstract{
 
     @Override
     public void addEntity(float rawX, float rawY, float rawZ, EntityType type) {
-        delegate.addEntity(rawX, rawY, rawZ, type);
+        entities.add(new DeferredEntity(rawX, rawY, rawZ, type));
+    }
+
+    /**
+     * Spawns the entities that were held back. Call this after the blocks are
+     * placed. Bees are skipped if their nest isn't there.
+     */
+    public void spawnEntities() {
+        for (DeferredEntity e : entities) {
+            if (e.type == EntityType.BEE
+                && delegate.getType((int) Math.floor(e.x), (int) Math.floor(e.y), (int) Math.floor(e.z))
+                   != Material.BEE_NEST)
+            {
+                continue;
+            }
+            delegate.addEntity(e.x, e.y, e.z, e.type);
+        }
+        entities.clear();
+    }
+
+    private record DeferredEntity(float x, float y, float z, EntityType type) {
     }
 
     @Override

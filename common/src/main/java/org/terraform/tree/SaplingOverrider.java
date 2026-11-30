@@ -26,6 +26,7 @@ import org.terraform.utils.version.V_26_3;
 import org.terraform.utils.version.Version;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Set;
@@ -182,9 +183,26 @@ public class SaplingOverrider implements Listener {
                     states);
             Bukkit.getServer().getPluginManager().callEvent(newEv);
             if(!newEv.isCancelled()){
-                states.forEach(bs->bs.update(true));
+                // Logs and leaves first, so that attached blocks have their
+                // support when physics checks them
+                states.stream().filter(SaplingOverrider::isTreeBody).forEach(bs->bs.update(true));
+                states.stream()
+                      .filter(bs->!isTreeBody(bs) && bs.getType() != Material.VINE)
+                      .forEach(bs->bs.update(true));
+                // Vines hang from each other, so from the top down. Placing one
+                // doesn't check its support, so leave out those without any
+                states.stream()
+                      .filter(bs->bs.getType() == Material.VINE)
+                      .sorted(Comparator.comparingInt(BlockState::getY).reversed())
+                      .filter(bs->bs.getBlock().canPlace(bs.getBlockData()))
+                      .forEach(bs->bs.update(true));
+                data.spawnEntities();
             }
         }
+    }
+
+    private static boolean isTreeBody(@NotNull BlockState state) {
+        return state.getType().isOccluding() || Tag.LEAVES.isTagged(state.getType());
     }
 
     public static class TerraformStructureGrowEvent extends StructureGrowEvent{
