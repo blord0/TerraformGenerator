@@ -1,6 +1,9 @@
 package org.terraform.main.config;
 
 import org.avarion.yaml.*;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.io.IOException;
@@ -11,9 +14,52 @@ public class TConfig extends YamlFileInterface {
     public static TConfig c;
     public static void init(final File f) throws IOException {
         if (c == null) {
+            YamlConfiguration old = YamlConfiguration.loadConfiguration(f);
             c = new TConfig().load(f);
+            c.migrate(old);
             c.save(f); // updates the configuration file to the newest format
         }
+    }
+
+    /**
+     * Carries over options that were replaced.
+     */
+    private void migrate(@NotNull ConfigurationSection old) {
+        // Veins used to come out much smaller than their size, so there were more of them.
+        // Scaling an old count keeps the amount of ore it gave.
+        ORE_COAL_MAXVEINNUMBER = scaleVeins(old, "coal", 115, ORE_COAL_MAXVEINNUMBER);
+        ORE_IRON_MAXVEINNUMBER = scaleVeins(old, "iron", 73, ORE_IRON_MAXVEINNUMBER);
+        ORE_GOLD_MAXVEINNUMBER = scaleVeins(old, "gold", 15, ORE_GOLD_MAXVEINNUMBER);
+        ORE_BADLANDSGOLD_MAXVEINNUMBER = scaleVeins(old, "badlandsgold", 15, ORE_BADLANDSGOLD_MAXVEINNUMBER);
+        ORE_DIAMOND_MAXVEINNUMBER = scaleVeins(old, "diamond", 16, ORE_DIAMOND_MAXVEINNUMBER);
+        ORE_EMERALD_MAXVEINNUMBER = scaleVeins(old, "emerald", 3, ORE_EMERALD_MAXVEINNUMBER);
+        ORE_LAPIS_MAXVEINNUMBER = scaleVeins(old, "lapis", 40, ORE_LAPIS_MAXVEINNUMBER);
+        ORE_REDSTONE_MAXVEINNUMBER = scaleVeins(old, "redstone", 15, ORE_REDSTONE_MAXVEINNUMBER);
+        ORE_COPPER_MAXVEINNUMBER = scaleVeins(old, "copper", 45, ORE_COPPER_MAXVEINNUMBER);
+        ORE_GRAVEL_MAXVEINNUMBER = scaleVeins(old, "gravel", 100, ORE_GRAVEL_MAXVEINNUMBER);
+        ORE_ANDESITE_MAXVEINNUMBER = scaleVeins(old, "andesite", 110, ORE_ANDESITE_MAXVEINNUMBER);
+        ORE_DIORITE_MAXVEINNUMBER = scaleVeins(old, "diorite", 110, ORE_DIORITE_MAXVEINNUMBER);
+        ORE_GRANITE_MAXVEINNUMBER = scaleVeins(old, "granite", 110, ORE_GRANITE_MAXVEINNUMBER);
+        ORE_TUFF_MAXVEINNUMBER = scaleVeins(old, "tuff", 50, ORE_TUFF_MAXVEINNUMBER);
+        ORE_DEEPSLATE_MAXVEINNUMBER = scaleVeins(old, "deepslate", 50, ORE_DEEPSLATE_MAXVEINNUMBER);
+
+        // Badlands mines used to follow the mineshaft option
+        if (!old.contains("structures.badlands-mine.spawnratio")) {
+            STRUCTURES_BADLANDS_MINE_SPAWNRATIO = old.getDouble("structures.mineshaft.spawnratio",
+                    STRUCTURES_BADLANDS_MINE_SPAWNRATIO);
+        }
+    }
+
+    /**
+     * @param current the loaded count, which is the default one if there's only an old one
+     */
+    private static int scaleVeins(@NotNull ConfigurationSection old, String ore, int oldDefault, int current) {
+        String oldKey = "ore." + ore + ".max-vein-count";
+        if (old.contains("ore." + ore + ".max-veins") || !(old.get(oldKey) instanceof Number)) {
+            return current;
+        }
+        double count = old.getDouble(oldKey);
+        return count <= 0 ? 0 : Math.max(1, (int) Math.round(count * current / oldDefault));
     }
 
     // -=[HEIGHTMAP]=-
@@ -651,6 +697,8 @@ public class TConfig extends YamlFileInterface {
     public boolean STRUCTURES_BADLANDS_MINE_ENABLED = true;
     @YamlKey("structures.badlands-mine.distance-between-mines")
     public int STRUCTURES_BADLANDS_MINE_DISTANCE = 8;
+    @YamlKey("structures.badlands-mine.spawnratio")
+    public double STRUCTURES_BADLANDS_MINE_SPAWNRATIO = 0.8d;
     @YamlKey("structures.badlands-mine.depth")
     public int STRUCTURES_BADLANDS_MINE_DEPTH = 25;
     @YamlKey("structures.outpost.enabled")
@@ -861,8 +909,8 @@ public class TConfig extends YamlFileInterface {
     public int ORE_COAL_CHANCE = 50;
     @YamlKey("ore.coal.max-vein-size")
     public int ORE_COAL_VEINSIZE = 25;
-    @YamlKey("ore.coal.max-vein-count")
-    public int ORE_COAL_MAXVEINNUMBER = 115;
+    @YamlKey("ore.coal.max-veins")
+    public int ORE_COAL_MAXVEINNUMBER = 38;
     @YamlKey("ore.coal.common-spawn-height")
     public int ORE_COAL_COMMONSPAWNHEIGHT = 96;
     @YamlKey("ore.coal.max-spawn-height")
@@ -875,8 +923,8 @@ public class TConfig extends YamlFileInterface {
     public int ORE_IRON_CHANCE = 50;
     @YamlKey("ore.iron.max-vein-size")
     public int ORE_IRON_VEINSIZE = 10;
-    @YamlKey("ore.iron.max-vein-count")
-    public int ORE_IRON_MAXVEINNUMBER = 73;
+    @YamlKey("ore.iron.max-veins")
+    public int ORE_IRON_MAXVEINNUMBER = 35;
     @YamlKey("ore.iron.common-spawn-height")
     public int ORE_IRON_COMMONSPAWNHEIGHT = 16;
     @YamlKey("ore.iron.max-spawn-height")
@@ -889,8 +937,8 @@ public class TConfig extends YamlFileInterface {
     public int ORE_GOLD_CHANCE = 40;
     @YamlKey("ore.gold.max-vein-size")
     public int ORE_GOLD_VEINSIZE = 10;
-    @YamlKey("ore.gold.max-vein-count")
-    public int ORE_GOLD_MAXVEINNUMBER = 15;
+    @YamlKey("ore.gold.max-veins")
+    public int ORE_GOLD_MAXVEINNUMBER = 7;
     @YamlKey("ore.gold.common-spawn-height")
     public int ORE_GOLD_COMMONSPAWNHEIGHT = -16;
     @YamlKey("ore.gold.max-spawn-height")
@@ -903,8 +951,8 @@ public class TConfig extends YamlFileInterface {
     public int ORE_BADLANDSGOLD_CHANCE = 40;
     @YamlKey("ore.badlandsgold.max-vein-size")
     public int ORE_BADLANDSGOLD_VEINSIZE = 10;
-    @YamlKey("ore.badlandsgold.max-vein-count")
-    public int ORE_BADLANDSGOLD_MAXVEINNUMBER = 15;
+    @YamlKey("ore.badlandsgold.max-veins")
+    public int ORE_BADLANDSGOLD_MAXVEINNUMBER = 7;
     @YamlKey("ore.badlandsgold.common-spawn-height")
     public int ORE_BADLANDSGOLD_COMMONSPAWNHEIGHT = 32;
     @YamlKey("ore.badlandsgold.max-spawn-height")
@@ -917,8 +965,8 @@ public class TConfig extends YamlFileInterface {
     public int ORE_DIAMOND_CHANCE = 30;
     @YamlKey("ore.diamond.max-vein-size")
     public int ORE_DIAMOND_VEINSIZE = 7;
-    @YamlKey("ore.diamond.max-vein-count")
-    public int ORE_DIAMOND_MAXVEINNUMBER = 16;
+    @YamlKey("ore.diamond.max-veins")
+    public int ORE_DIAMOND_MAXVEINNUMBER = 9;
     @YamlKey("ore.diamond.common-spawn-height")
     public int ORE_DIAMOND_COMMONSPAWNHEIGHT = -64;
     @YamlKey("ore.diamond.max-spawn-height")
@@ -931,8 +979,8 @@ public class TConfig extends YamlFileInterface {
     public int ORE_EMERALD_CHANCE = 30;
     @YamlKey("ore.emerald.max-vein-size")
     public int ORE_EMERALD_VEINSIZE = 7;
-    @YamlKey("ore.emerald.max-vein-count")
-    public int ORE_EMERALD_MAXVEINNUMBER = 3;
+    @YamlKey("ore.emerald.max-veins")
+    public int ORE_EMERALD_MAXVEINNUMBER = 2;
     @YamlKey("ore.emerald.common-spawn-height")
     public int ORE_EMERALD_COMMONSPAWNHEIGHT = 12;
     @YamlKey("ore.emerald.max-spawn-height")
@@ -945,8 +993,8 @@ public class TConfig extends YamlFileInterface {
     public int ORE_LAPIS_CHANCE = 30;
     @YamlKey("ore.lapis.max-vein-size")
     public int ORE_LAPIS_VEINSIZE = 6;
-    @YamlKey("ore.lapis.max-vein-count")
-    public int ORE_LAPIS_MAXVEINNUMBER = 40;
+    @YamlKey("ore.lapis.max-veins")
+    public int ORE_LAPIS_MAXVEINNUMBER = 23;
     @YamlKey("ore.lapis.common-spawn-height")
     public int ORE_LAPIS_COMMONSPAWNHEIGHT = 0;
     @YamlKey("ore.lapis.max-spawn-height")
@@ -959,8 +1007,8 @@ public class TConfig extends YamlFileInterface {
     public int ORE_REDSTONE_CHANCE = 40;
     @YamlKey("ore.redstone.max-vein-size")
     public int ORE_REDSTONE_VEINSIZE = 10;
-    @YamlKey("ore.redstone.max-vein-count")
-    public int ORE_REDSTONE_MAXVEINNUMBER = 15;
+    @YamlKey("ore.redstone.max-veins")
+    public int ORE_REDSTONE_MAXVEINNUMBER = 7;
     @YamlKey("ore.redstone.common-spawn-height")
     public int ORE_REDSTONE_COMMONSPAWNHEIGHT = -32;
     @YamlKey("ore.redstone.max-spawn-height")
@@ -973,8 +1021,8 @@ public class TConfig extends YamlFileInterface {
     public int ORE_COPPER_CHANCE = 40;
     @YamlKey("ore.copper.max-vein-size")
     public int ORE_COPPER_VEINSIZE = 10;
-    @YamlKey("ore.copper.max-vein-count")
-    public int ORE_COPPER_MAXVEINNUMBER = 45;
+    @YamlKey("ore.copper.max-veins")
+    public int ORE_COPPER_MAXVEINNUMBER = 21;
     @YamlKey("ore.copper.common-spawn-height")
     public int ORE_COPPER_COMMONSPAWNHEIGHT = 48;
     @YamlKey("ore.copper.max-spawn-height")
@@ -987,8 +1035,8 @@ public class TConfig extends YamlFileInterface {
     public int ORE_GRAVEL_CHANCE = 75;
     @YamlKey("ore.gravel.max-vein-size")
     public int ORE_GRAVEL_VEINSIZE = 45;
-    @YamlKey("ore.gravel.max-vein-count")
-    public int ORE_GRAVEL_MAXVEINNUMBER = 100;
+    @YamlKey("ore.gravel.max-veins")
+    public int ORE_GRAVEL_MAXVEINNUMBER = 29;
     @YamlKey("ore.gravel.common-spawn-height")
     public int ORE_GRAVEL_COMMONSPAWNHEIGHT = 255;
     @YamlKey("ore.gravel.max-spawn-height")
@@ -1001,8 +1049,8 @@ public class TConfig extends YamlFileInterface {
     public int ORE_ANDESITE_CHANCE = 80;
     @YamlKey("ore.andesite.max-vein-size")
     public int ORE_ANDESITE_VEINSIZE = 45;
-    @YamlKey("ore.andesite.max-vein-count")
-    public int ORE_ANDESITE_MAXVEINNUMBER = 110;
+    @YamlKey("ore.andesite.max-veins")
+    public int ORE_ANDESITE_MAXVEINNUMBER = 31;
     @YamlKey("ore.andesite.common-spawn-height")
     public int ORE_ANDESITE_COMMONSPAWNHEIGHT = 255;
     @YamlKey("ore.andesite.max-spawn-height")
@@ -1015,8 +1063,8 @@ public class TConfig extends YamlFileInterface {
     public int ORE_DIORITE_CHANCE = 80;
     @YamlKey("ore.diorite.max-vein-size")
     public int ORE_DIORITE_VEINSIZE = 45;
-    @YamlKey("ore.diorite.max-vein-count")
-    public int ORE_DIORITE_MAXVEINNUMBER = 110;
+    @YamlKey("ore.diorite.max-veins")
+    public int ORE_DIORITE_MAXVEINNUMBER = 30;
     @YamlKey("ore.diorite.common-spawn-height")
     public int ORE_DIORITE_COMMONSPAWNHEIGHT = 255;
     @YamlKey("ore.diorite.max-spawn-height")
@@ -1029,8 +1077,8 @@ public class TConfig extends YamlFileInterface {
     public int ORE_GRANITE_CHANCE = 80;
     @YamlKey("ore.granite.max-vein-size")
     public int ORE_GRANITE_VEINSIZE = 45;
-    @YamlKey("ore.granite.max-vein-count")
-    public int ORE_GRANITE_MAXVEINNUMBER = 110;
+    @YamlKey("ore.granite.max-veins")
+    public int ORE_GRANITE_MAXVEINNUMBER = 30;
     @YamlKey("ore.granite.common-spawn-height")
     public int ORE_GRANITE_COMMONSPAWNHEIGHT = 255;
     @YamlKey("ore.granite.max-spawn-height")
@@ -1043,8 +1091,8 @@ public class TConfig extends YamlFileInterface {
     public int ORE_TUFF_CHANCE = 40;
     @YamlKey("ore.tuff.max-vein-size")
     public int ORE_TUFF_VEINSIZE = 30;
-    @YamlKey("ore.tuff.max-vein-count")
-    public int ORE_TUFF_MAXVEINNUMBER = 50;
+    @YamlKey("ore.tuff.max-veins")
+    public int ORE_TUFF_MAXVEINNUMBER = 16;
     @YamlKey("ore.tuff.common-spawn-height")
     public int ORE_TUFF_COMMONSPAWNHEIGHT = -64;
     @YamlKey("ore.tuff.max-spawn-height")
@@ -1057,8 +1105,8 @@ public class TConfig extends YamlFileInterface {
     public int ORE_DEEPSLATE_CHANCE = 80;
     @YamlKey("ore.deepslate.max-vein-size")
     public int ORE_DEEPSLATE_VEINSIZE = 45;
-    @YamlKey("ore.deepslate.max-vein-count")
-    public int ORE_DEEPSLATE_MAXVEINNUMBER = 50;
+    @YamlKey("ore.deepslate.max-veins")
+    public int ORE_DEEPSLATE_MAXVEINNUMBER = 15;
     @YamlKey("ore.deepslate.common-spawn-height")
     public int ORE_DEEPSLATE_COMMONSPAWNHEIGHT = 5;
     @YamlKey("ore.deepslate.max-spawn-height")

@@ -30,7 +30,7 @@ public class OrePopulator {
     private final Set<BiomeBank> requiredBiomes;
     private final int maxDistance;
     private final boolean ignorePeakSpawnChance;
-    private int minRange; // min spawn height
+    private final int minRange; // min spawn height
 
     public OrePopulator(Material type,
                         int baseChance,
@@ -109,14 +109,12 @@ public class OrePopulator {
                 // if(range > groundHeight) range = groundHeight;
 
                 // Spawn failed.
-                if (minRange > range) {
+                int lowest = Math.max(minRange, world.minY);
+                if (lowest > range) {
                     continue;
                 }
-                if (minRange < world.minY) {
-                    minRange = world.minY;
-                }
 
-                int y = GenUtils.randInt(random, minRange + 64, range + 64)
+                int y = GenUtils.randInt(random, lowest + 64, range + 64)
                         - 64; // The 64 is to make sure no negative numbers are fed in.
 
                 if (!ignorePeakSpawnChance) {
@@ -147,7 +145,10 @@ public class OrePopulator {
      * were employed to try and make this method faster
      */
     public void placeOre(int seed, @NotNull PopulatorDataAbstract data, int coreX, int coreY, int coreZ) {
-        double size = GenUtils.randDouble(new Random(seed), minOreSize, maxOreSize);
+        // Includes the ore, so that different ores at the same spot don't roll the same.
+        Random veinRandom = new Random(
+                Objects.hash(seed, coreX, coreY, coreZ, type.getMaterial().name()) * 25214903917L);
+        double size = GenUtils.randDouble(veinRandom, minOreSize, maxOreSize);
         // Size is the volume of the sphere, so radius is:
         double radius = Math.pow(((3.0 / 4.0) * size * (1.0 / Math.PI)), 1.0 / 3.0);
 
@@ -156,7 +157,7 @@ public class OrePopulator {
         }
         if (radius <= 0.5) {
             // block.setReplaceType(ReplaceType.ALL);
-            data.setBlockData(coreX, coreY, coreZ, GenUtils.randChoice(new Random(seed), type));
+            data.setBlockData(coreX, coreY, coreZ, type);
             return;
         }
 
@@ -176,9 +177,9 @@ public class OrePopulator {
 
         //BFS to fill this ore
         ArrayDeque<Long> bfsQueue = new ArrayDeque<>();
-        HashSet<Integer> visited = new HashSet<>();
+        HashSet<Long> visited = new HashSet<>();
 
-        visited.add(Objects.hash(0,0,0));
+        visited.add(0L);
         bfsQueue.add(0L); //Encoded as x || y || z
 
         while(bfsQueue.size() > 0){
@@ -190,9 +191,10 @@ public class OrePopulator {
                 long nX = rX + face.getModX();
                 long nY = rY + face.getModY();
                 long nZ = rZ + face.getModZ();
-                int hash = Objects.hash(nX,nY,nZ);
+                // Mask each part, or a negative one overwrites the parts above it
+                long encoded = (nZ & 0xffff) | ((nY & 0xffff) << 16) | ((nX & 0xffff) << 32);
                 //If you fail to add to the set, it was already in it
-                if(!visited.add(hash)) continue;
+                if(!visited.add(encoded)) continue;
 
                 // do not touch bedrock layer
                 if (coreY+nY <= TerraformGeneratorPlugin.injector.getMinY()
@@ -202,7 +204,7 @@ public class OrePopulator {
                                         + Math.pow(nY, 2) / Math.pow(radius, 2)
                                         + Math.pow(nZ, 2) / Math.pow(radius, 2);
                 if (equationResult <= 1 + 0.7 * noise.GetNoise(nX+coreX,nY+coreY,nZ+coreZ))
-                    bfsQueue.add(nZ | (nY << 16) | nX << 32); //encode
+                    bfsQueue.add(encoded);
 
             }
 
