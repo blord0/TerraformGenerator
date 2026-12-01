@@ -122,6 +122,7 @@ public class NMSChunkGenerator extends ChunkGenerator {
                                                  + " invoked.");
 
             if (structuregenerator == StructureGenerator.k) { // stronghold
+                if (!new StrongholdPopulator().isEnabled()) continue;
                 int[] coords = new StrongholdPopulator().getNearestFeature(tw, pX, pZ);
                 return new Pair<>(new BlockPosition(coords[0], 20, coords[1]), holder);
             }
@@ -135,6 +136,7 @@ public class NMSChunkGenerator extends ChunkGenerator {
                             new MonumentPopulator(),
                             TConfig.c.DEVSTUFF_VANILLA_LOCATE_TIMEOUTMILLIS
                     );
+                    if (coords == null) continue;
 
                     return new Pair<>(new BlockPosition(coords[0], 50, coords[1]), holder);
                 }
@@ -147,6 +149,7 @@ public class NMSChunkGenerator extends ChunkGenerator {
                             new MansionPopulator(),
                             TConfig.c.DEVSTUFF_VANILLA_LOCATE_TIMEOUTMILLIS
                     );
+                    if (coords == null) continue;
 
                     return new Pair<>(new BlockPosition(coords[0], 50, coords[1]), holder);
                 }
@@ -162,7 +165,7 @@ public class NMSChunkGenerator extends ChunkGenerator {
                             TConfig.c.DEVSTUFF_VANILLA_LOCATE_TIMEOUTMILLIS
                     );
                     if (coords == null) {
-                        return null;
+                        continue;
                     }
                     return new Pair<>(new BlockPosition(coords[0], 50, coords[1]), holder);
                 }
@@ -251,7 +254,7 @@ public class NMSChunkGenerator extends ChunkGenerator {
 
     @Override // withSeed
     public @NotNull ChunkGenerator a(long seed) {
-        return new NMSChunkGenerator(this.tw.getName(), (int) seed, this.delegate);
+        return new NMSChunkGenerator(this.tw.getName(), seed, this.delegate);
     }
 
     // spawnOriginalMobs

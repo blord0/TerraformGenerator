@@ -56,7 +56,7 @@ public class MapRenderWorldProviderBiome extends WorldChunkManager {
         // This will return river or plains depending on whether or not
         // the area is submerged.
 
-        return HeightMap.getBlockHeight(tw, x, z) <= TConfig.c.HEIGHT_MAP_SEA_LEVEL ? river : plains;
+        return HeightMap.getBlockHeight(tw, x << 2, z << 2) < TConfig.c.HEIGHT_MAP_SEA_LEVEL ? river : plains;
     }
 
 }

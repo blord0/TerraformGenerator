@@ -157,6 +157,7 @@ public class NMSChunkGenerator extends ChunkGenerator {
             TerraformGeneratorPlugin.logger.info("Vanilla locate for " + feature.getClass().getName() + " invoked.");
 
             if (holder.value().getClass() == StrongholdStructure.class) { // stronghold
+                if (!new StrongholdPopulator().isEnabled()) continue;
                 int[] coords = new StrongholdPopulator().getNearestFeature(tw, pX, pZ);
                 return new Pair<>(new BlockPos(coords[0], 20, coords[1]), holder);
             }
@@ -165,55 +166,62 @@ public class NMSChunkGenerator extends ChunkGenerator {
                 if (holder.value().getClass() == OceanMonumentStructure.class) {
 
                     int[] coords = StructureLocator.locateSingleMegaChunkStructure(tw, pX, pZ, new MonumentPopulator(), TConfig.c.DEVSTUFF_VANILLA_LOCATE_TIMEOUTMILLIS);
+                    if (coords == null) continue;
 
                     return new Pair<>
                             (new BlockPos(coords[0], 50, coords[1]), holder);
                 } else if (holder.value().getClass() == WoodlandMansionStructure.class) {
 
                     int[] coords = StructureLocator.locateSingleMegaChunkStructure(tw, pX, pZ, new MansionPopulator(), TConfig.c.DEVSTUFF_VANILLA_LOCATE_TIMEOUTMILLIS);
+                    if (coords == null) continue;
 
                     return new Pair<>
                             (new BlockPos(coords[0], 50, coords[1]), holder);
                 } else if (holder.value().getClass() == DesertPyramidStructure.class) {
 
                     int[] coords = StructureLocator.locateSingleMegaChunkStructure(tw, pX, pZ, new PyramidPopulator(), TConfig.c.DEVSTUFF_VANILLA_LOCATE_TIMEOUTMILLIS);
+                    if (coords == null) continue;
 
                     return new Pair<>
                             (new BlockPos(coords[0], 50, coords[1]), holder);
                 }else if (holder.value().getClass() == MineshaftStructure.class) {
 
                     int[] coords = StructureLocator.locateSingleMegaChunkStructure(tw, pX, pZ, new MineshaftPopulator(), TConfig.c.DEVSTUFF_VANILLA_LOCATE_TIMEOUTMILLIS);
+                    if (coords == null) continue;
 
                     return new Pair<>
                             (new BlockPos(coords[0], 50, coords[1]), holder);
                 }else if (holder.value().getClass() == OceanRuinStructure.class) {
 
                     int[] coords = StructureLocator.locateSingleMegaChunkStructure(tw, pX, pZ, new WarmOceanRuinsPopulator(), TConfig.c.DEVSTUFF_VANILLA_LOCATE_TIMEOUTMILLIS);
+                    if (coords == null) continue;
 
                     return new Pair<>
                             (new BlockPos(coords[0], 50, coords[1]), holder);
                 }  else if (holder.value().getClass() == BuriedTreasureStructure.class) {
                     // Buried Treasure
                     int[] coords = StructureLocator.locateMultiMegaChunkStructure(tw, new MegaChunk(pX, 0, pZ), new BuriedTreasurePopulator(), TConfig.c.DEVSTUFF_VANILLA_LOCATE_TIMEOUTMILLIS);
-                    if(coords == null) return null;
+                    if(coords == null) continue;
                     return new Pair<>
                             (new BlockPos(coords[0], 50, coords[1]), holder);
                 } else if (holder.value() instanceof JigsawStructure){
                     Class<? extends StructurePopulator> populator = JigsawStructureMap.JIGSAW_STRUCTURES.get().get(holder.value());
                     if(populator == AncientCityPopulator.class){
                         int[] coords = StructureLocator.locateSingleMegaChunkStructure(tw, pX, pZ, new AncientCityPopulator(), TConfig.c.DEVSTUFF_VANILLA_LOCATE_TIMEOUTMILLIS);
+                        if (coords == null) continue;
 
                         return new Pair<>
                                 (new BlockPos(coords[0], 50, coords[1]), holder);
                     }else if(populator == TrialChamberPopulator.class){
                         int[] coords = StructureLocator.locateSingleMegaChunkStructure(tw, pX, pZ, new TrialChamberPopulator(), TConfig.c.DEVSTUFF_VANILLA_LOCATE_TIMEOUTMILLIS);
+                        if (coords == null) continue;
 
                         return new Pair<>
                                 (new BlockPos(coords[0], 50, coords[1]), holder);
                     }else if(populator == AbandonedCampPopulator.class){
                         //Skip 1 for this to avoid locating itself.
                         int[] coords = StructureLocator.locateMultiMegaChunkStructure(tw, new MegaChunk(pX, 0, pZ), new AbandonedCampPopulator(), TConfig.c.DEVSTUFF_VANILLA_LOCATE_TIMEOUTMILLIS, 1);
-                        if(coords == null) return null;
+                        if(coords == null) continue;
                         return new Pair<>
                                 (new BlockPos(coords[0], 50, coords[1]), holder);
                     }
@@ -477,14 +485,14 @@ public class NMSChunkGenerator extends ChunkGenerator {
     @Override // getFirstFreeHeight
     public int getFirstFreeHeight(int i, int j, Heightmap.Types heightmap_type,
                  LevelHeightAccessor levelheightaccessor, RandomState randomstate) {
-        return this.getFirstFreeHeight(i, j, heightmap_type, levelheightaccessor, randomstate);
+        return this.getBaseHeight(i, j, heightmap_type, levelheightaccessor, randomstate);
     }
 
 
     @Override // getFirstOccupiedHeight
     public int getFirstOccupiedHeight(int i, int j, Heightmap.Types heightmap_type,
                  LevelHeightAccessor levelheightaccessor, RandomState randomstate) {
-        return this.getFirstOccupiedHeight(i, j, heightmap_type, levelheightaccessor, randomstate) - 1;
+        return this.getBaseHeight(i, j, heightmap_type, levelheightaccessor, randomstate) - 1;
     }
 
     @Override

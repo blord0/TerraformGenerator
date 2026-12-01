@@ -71,7 +71,7 @@ public class NMSInjector extends NMSInjectorAbstract {
             // WorldChunkManager worldchunkmanager1,
             // StructureSettings structuresettings,
             // long i
-            NMSChunkGenerator bpg = new NMSChunkGenerator(world.getName(), (int) world.getSeed(), delegate);
+            NMSChunkGenerator bpg = new NMSChunkGenerator(world.getName(), world.getSeed(), delegate);
 
             // Inject TerraformGenerator NMS chunk generator into playerchunkmap AND worldgencontext
             PlayerChunkMap pcm = ws.m().a; // getChunkProvider().PlayerChunkMap

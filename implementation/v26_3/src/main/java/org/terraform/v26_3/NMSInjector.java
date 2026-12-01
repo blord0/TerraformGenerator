@@ -71,7 +71,7 @@ public class NMSInjector extends NMSInjectorAbstract {
             // WorldChunkManager worldchunkmanager1,
             // StructureSettings structuresettings,
             // long i
-            NMSChunkGenerator bpg = new NMSChunkGenerator(world.getName(), (int) world.getSeed(), delegate);
+            NMSChunkGenerator bpg = new NMSChunkGenerator(world.getName(), world.getSeed(), delegate);
 
             // Inject TerraformGenerator NMS chunk generator into ChunkMap AND worldgencontext
             ChunkMap pcm = ws.getChunkSource().chunkMap; // getChunkProvider().ChunkMap
@@ -89,6 +89,17 @@ public class NMSInjector extends NMSInjectorAbstract {
                             worldGenContext.unsavedListener()
                     )
             );
+            // The level asks this for the biomes of chunks that aren't generated yet,
+            // explorer maps included, and made it from the generator that was there before
+            try {
+                new TerraformFieldHandler(ServerLevel.class, "uncachedBiomeResolver")
+                        .field.set(ws, bpg.getBiomeSource().createUncachedResolver(ws.getChunkSource().randomState()));
+            }
+            catch (Throwable e) {
+                TerraformGeneratorPlugin.logger.error("Could not replace the biome resolver, "
+                                                      + "explorer maps will look wrong.");
+                TerraformGeneratorPlugin.logger.stackTrace(e);
+            }
             TerraformGeneratorPlugin.logger.info("Post injection: getChunkSource().getChunkGenerator() is of type "
                                                  + ws.getChunkSource().getGenerator().getClass().getSimpleName());
         }

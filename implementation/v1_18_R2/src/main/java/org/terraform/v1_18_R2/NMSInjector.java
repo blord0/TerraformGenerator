@@ -64,7 +64,7 @@ public class NMSInjector extends NMSInjectorAbstract {
         // StructureSettings structuresettings,
         // long i
         NMSChunkGenerator bpg = new NMSChunkGenerator(world.getName(),
-                (int) world.getSeed(),
+                world.getSeed(),
                 ws.k().g()
         );// , // k is getChunkProvider, g is getChunkGenerator()
         // old,
