@@ -13,7 +13,6 @@ import org.terraform.data.SimpleBlock;
 import org.terraform.data.TerraformWorld;
 import org.terraform.data.Wall;
 import org.terraform.main.config.TConfig;
-import org.terraform.small_items.PlantBuilder;
 import org.terraform.structure.room.CubeRoom;
 import org.terraform.structure.room.PathPopulatorAbstract;
 import org.terraform.structure.room.PathPopulatorData;
@@ -126,7 +125,7 @@ public class PlainsVillagePathPopulator extends PathPopulatorAbstract {
             if ((BlockUtils.getAxisFromBlockFace(ppd.dir) == Axis.X && ppd.base.getX() % 2 == 0)
                 || (BlockUtils.getAxisFromBlockFace(ppd.dir) == Axis.Z && ppd.base.getZ() % 2 == 0))
             {
-                BiomeBank biome = tw.getBiomeBank(ppd.base.getX(), ppd.base.getZ());
+                BiomeBank biome = PlainsVillagePopulator.getPaletteBiome(tw, ppd.base.getX(), ppd.base.getZ());
                 pathCore.getDown().downLPillar(random, 50, WoodUtils.getWoodForBiome(biome, WoodType.LOG));
                 pathCore.setType(StoneUtils.getStoneForBiome(biome, StoneType.CHISELED_BRICK));
             }
@@ -143,7 +142,7 @@ public class PlainsVillagePathPopulator extends PathPopulatorAbstract {
                         target.getType()) && target.getType() != Material.DIRT_PATH)
                 {
                     if (GenUtils.chance(2, 5)) { // Leaves
-                        PlantBuilder.OAK_LEAVES.build(target.getUp());
+                        PlainsVillagePopulator.placeDecorativeLeaves(target.getUp());
                     }
                     else if (GenUtils.chance(1, 5)) { // Flowers
                         BlockUtils.pickTallFlower().build(target);

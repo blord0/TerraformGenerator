@@ -378,7 +378,8 @@ public class PlainsPathRecursiveSpawner {
                     w = w.getGroundOrDry().getDown();
                 }
 
-                new SlabBuilder(Material.OAK_SLAB).setWaterlogged(true)
+                new SlabBuilder(PlainsVillagePopulator.getPathSlab(
+                        core.getPopData().getTerraformWorld(), w.getX(), w.getZ())).setWaterlogged(true)
                                                   .setType(Type.TOP)
                                                   .apply(w)
                                                   .lapply(w.getRelative(0, 0, 1))

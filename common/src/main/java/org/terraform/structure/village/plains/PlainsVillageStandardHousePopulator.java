@@ -49,6 +49,9 @@ public class PlainsVillageStandardHousePopulator extends PlainsVillageAbstractRo
         builder.generate(this.rand);
         builder.build(this.rand);
 
+        if (builder.getEntranceBlock() == null) {
+            return;
+        }
         Wall entrance = builder.getEntranceBlock().getRear().getGround();
         int maxDepth = 6;
 

@@ -9,6 +9,7 @@ import org.terraform.coregen.populatordata.PopulatorDataAbstract;
 import org.terraform.data.*;
 import org.terraform.main.TerraformGeneratorPlugin;
 import org.terraform.main.config.TConfig;
+import org.terraform.small_items.PlantBuilder;
 import org.terraform.structure.village.VillagePopulator;
 import org.terraform.utils.BlockUtils;
 import org.terraform.utils.GenUtils;
@@ -136,7 +137,7 @@ public class PlainsVillagePopulator extends VillagePopulator {
         ensureFarmHouseEntrance(random, townHall, data);
         pathStart = townHall.getDirection();
 
-        setPaletteForBiome(tw.getBiomeBank(townHall.getX(), townHall.getZ()));
+        setPaletteForBiome(getPaletteBiome(tw, townHall.getX(), townHall.getZ()));
 
         // Re-get x and z because they change after ensureFarmHouseEntrance.
         // 13 because that's the width of the townhall.
@@ -162,10 +163,54 @@ public class PlainsVillagePopulator extends VillagePopulator {
         // Re-theme the palette to match each room's own biome right before it is built,
         // so a village spanning multiple biomes gets buildings that match the ground
         // they're actually standing on instead of being locked to the town hall's biome.
-        spawner.setPreRoomPopulateHook(room -> setPaletteForBiome(tw.getBiomeBank(room.getX(), room.getZ())));
+        spawner.setPreRoomPopulateHook(room -> setPaletteForBiome(getPaletteBiome(tw, room.getX(), room.getZ())));
 
         spawner.generate(random);
         spawner.build(random);
+    }
+
+    /**
+     * The biome that village materials at this location are picked for. Dappled
+     * forests have no river biome of their own, so their rivers count as dappled
+     * forest here to keep the wood consistent.
+     */
+    public static @NotNull BiomeBank getPaletteBiome(@NotNull TerraformWorld tw, int x, int z) {
+        BiomeBank biome = tw.getBiomeBank(x, z);
+        if (biome == BiomeBank.RIVER
+            && BiomeBank.calculateHeightIndependentBiome(tw, x, z) == BiomeBank.DAPPLED_FOREST)
+        {
+            return BiomeBank.DAPPLED_FOREST;
+        }
+        return biome;
+    }
+
+    private static boolean isDappledForest(@NotNull BiomeBank biome) {
+        return biome == BiomeBank.DAPPLED_FOREST || biome == BiomeBank.DAPPLEDFOREST_BEACH;
+    }
+
+    /**
+     * Slab for paths over water. Oak everywhere except in dappled forests.
+     */
+    static @NotNull Material getPathSlab(@NotNull TerraformWorld tw, int x, int z) {
+        BiomeBank biome = getPaletteBiome(tw, x, z);
+        return isDappledForest(biome) ? WoodUtils.getWoodForBiome(biome, WoodType.SLAB) : Material.OAK_SLAB;
+    }
+
+    /**
+     * Leaves beside paths and ponds. Oak everywhere except in dappled forests.
+     */
+    static void placeDecorativeLeaves(@NotNull SimpleBlock target) {
+        BiomeBank biome = getPaletteBiome(target.getPopData().getTerraformWorld(), target.getX(), target.getZ());
+        boolean replaceable = !target.isSolid();
+        // Always place the oak leaves first, so that every biome uses up the same
+        // amount of randomness. The rest of the village depends on it.
+        PlantBuilder.OAK_LEAVES.build(target);
+        if (replaceable && TConfig.arePlantsEnabled()) {
+            // Persistent, so these don't decay.
+            target.setType(isDappledForest(biome)
+                           ? WoodUtils.getWoodForBiome(biome, WoodType.LEAVES)
+                           : Material.OAK_LEAVES);
+        }
     }
 
     public void setPaletteForBiome(@NotNull BiomeBank biome) {

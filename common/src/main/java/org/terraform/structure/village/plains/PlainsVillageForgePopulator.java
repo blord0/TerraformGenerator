@@ -48,6 +48,9 @@ public class PlainsVillageForgePopulator extends PlainsVillageAbstractRoomPopula
         builder.generate(this.rand);
         builder.build(this.rand);
 
+        if (builder.getEntranceBlock() == null) {
+            return;
+        }
         Wall entrance = builder.getEntranceBlock().getGround();
         int maxDepth = 12;
 

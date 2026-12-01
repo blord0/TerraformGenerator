@@ -119,7 +119,7 @@ public class PlainsVillagePondPopulator extends RoomPopulatorAbstract {
                         PlantBuilder.SUGAR_CANE.build(target, rand, 2, 5);
                     }
                     else if (GenUtils.chance(1, 4)) { // Leaves
-                        PlantBuilder.OAK_LEAVES.build(target);
+                        PlainsVillagePopulator.placeDecorativeLeaves(target);
                     }
                     else if (GenUtils.chance(1, 4)) { // Double Plants
                         PlantBuilder.build(
