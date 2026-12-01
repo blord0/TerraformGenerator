@@ -15,6 +15,7 @@ public enum CustomBiomeType {
     CRYSTALLINE_CLUSTER("e54fff", "c599ff", "e54fff", "", "", ""),
     BLUESHROOM_FIELDS("", "2c64f0", "0d2a6e", "", "3a6ee8", "2f5fd8", true),
     BLUESHROOM_CAVES("2a4fd8", "3d6dff", "1a3a9e", "", "3f74ff", "4d7dff", true),
+    ICY_FOREST("", "", "", "", "a8e6ff", "80b497"),
     ;
 
     private final @NotNull String key;

@@ -334,6 +334,9 @@ public class TConfig extends YamlFileInterface {
     @YamlKey("biome.frozenarchedcliffs.chance")
     @YamlComment("Chance (0.0 to 1.0) for a Snowy Arched Cliffs region to be Frozen Arched Cliffs instead: packed and blue ice arches over frozen water. Rare on purpose. 0 turns them off.")
     public double BIOME_FROZEN_ARCHED_CLIFFS_CHANCE = 0.15d;
+    @YamlKey("biome.frozenscarletarchedcliffs.chance")
+    @YamlComment("Chance (0.0 to 1.0) for a Scarlet Arched Cliffs region to be Frozen Scarlet Arched Cliffs instead: snowy islands with big icy blue trees on spruce trunks, over a frozen ocean with ice spikes. Rare on purpose. 0 turns them off.")
+    public double BIOME_FROZEN_SCARLET_ARCHED_CLIFFS_CHANCE = 0.15d;
     @YamlKey("biome.snowycherrygrove.chance")
     @YamlComment("Chance (0.0 to 1.0) for a Cherry Grove region to be a Snowy Cherry Grove instead: snow-covered cherry trees and pink petals in the snow. Rare on purpose. 0 turns them off.")
     public double BIOME_SNOWY_CHERRY_GROVE_CHANCE = 0.08d;

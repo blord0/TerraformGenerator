@@ -90,6 +90,7 @@ Config
 | Blueshroom Arched Cliffs | Arched Cliffs | 6% | `biome.blueshroomarchedcliffs.chance` |
 | Dripstone Arched Cliffs | Arched Cliffs | 5.6% | `biome.dripstonearchedcliffs.chance` |
 | Frozen Arched Cliffs | Snowy Arched Cliffs | 15% | `biome.frozenarchedcliffs.chance` |
+| Frozen Scarlet Arched Cliffs | Scarlet Arched Cliffs | 15% | `biome.frozenscarletarchedcliffs.chance` |
 | Snowy Cherry Grove | Cherry Grove | 8% | `biome.snowycherrygrove.chance` |
 | Glow Reef | Coral Reef Ocean | 10% | `biome.glowreef.chance` |
 | Amethyst Caves | Crystalline Caves | 6% | `biome.cave.amethyst-cluster.crystalline-replace-chance` |

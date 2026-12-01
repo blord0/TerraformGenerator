@@ -376,7 +376,9 @@ public class RuinedPortalPopulator extends MultiMegaChunkStructurePopulator {
         MegaChunk mc = new MegaChunk(chunkX, chunkZ);
         for (int[] coords : getCoordsFromMegaChunk(tw, mc)) {
             if (coords[0] >> 4 == chunkX && coords[1] >> 4 == chunkZ) {
-                return rollSpawnRatio(tw, chunkX, chunkZ);
+                // The ice there is meant to be bare
+                return rollSpawnRatio(tw, chunkX, chunkZ)
+                       && !GenUtils.getBiomesInChunk(tw, chunkX, chunkZ).contains(BiomeBank.FROZEN_SCARLET_ARCHED_CLIFFS);
             }
         }
         return false;

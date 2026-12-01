@@ -44,6 +44,13 @@ public class ArchedCliffsHandler extends BiomeHandler {
                 w -> new BiomeBlender(w, true, true).setGridBlendingFactor(4).setSmoothBlendTowardsRivers(4));
     }
 
+    /**
+     * @return how thick the platforms can be here, from 0 at an edge to 1
+     */
+    protected double getEdgeFactor(@NotNull TerraformWorld tw, int x, int z) {
+        return getBiomeBlender(tw).getEdgeFactor(ArchedCliffsGroup.ALL, x, z);
+    }
+
     @Override
     public boolean isOcean() {
         return false;
@@ -74,7 +81,8 @@ public class ArchedCliffsHandler extends BiomeHandler {
                 BiomeBank.SCARLET_ARCHED_CLIFFS,
                 BiomeBank.BLUESHROOM_ARCHED_CLIFFS,
                 BiomeBank.DRIPSTONE_ARCHED_CLIFFS,
-                BiomeBank.FROZEN_ARCHED_CLIFFS
+                BiomeBank.FROZEN_ARCHED_CLIFFS,
+                BiomeBank.FROZEN_SCARLET_ARCHED_CLIFFS
         );
     }
 
@@ -99,6 +107,14 @@ public class ArchedCliffsHandler extends BiomeHandler {
                 GenUtils.randChoice(rand, Material.DIRT, Material.STONE),
                 GenUtils.randChoice(rand, Material.DIRT, Material.STONE)
         };
+    }
+
+    /**
+     * @return the crust on top of the platforms, the same as the ground's
+     * by default
+     */
+    protected Material @NotNull [] getPlatformCrust(@NotNull Random rand, Material @NotNull [] groundCrust) {
+        return groundCrust;
     }
 
     @Override
@@ -321,11 +337,7 @@ public class ArchedCliffsHandler extends BiomeHandler {
         // Round to force a 0 if the value is too low. Makes blending better.
         double platformNoiseVal = Math.round(Math.max(platformNoise.GetNoise(rawX, rawZ)
                                                       * 70
-                                                      * getBiomeBlender(tw).getEdgeFactor(
-                ArchedCliffsGroup.ALL,
-                rawX,
-                rawZ
-        ), 0));
+                                                      * getEdgeFactor(tw, rawX, rawZ), 0));
 
         if (platformNoiseVal >= 1) {
             int platformHeight = (int) (HeightMap.CORE.getHeight(tw, rawX, rawZ) - HeightMap.ATTRITION.getHeight(
@@ -338,9 +350,10 @@ public class ArchedCliffsHandler extends BiomeHandler {
             cache.writeTransformedHeight(x, z, (short) platformHeight);
             chunk.setBlock(x, platformHeight, z, Material.GRASS_BLOCK);
             Material[] crust = getSurfaceCrust(random);
+            Material[] platformCrust = getPlatformCrust(random, crust);
             for (int i = 0; i < platformNoiseVal; i++) {
-                if (i < crust.length) {
-                    chunk.setBlock(x, platformHeight - i, z, crust[i]);
+                if (i < platformCrust.length) {
+                    chunk.setBlock(x, platformHeight - i, z, platformCrust[i]);
                 }
                 else {
                     chunk.setBlock(x, platformHeight - i, z, getArchMaterial(platformHeight - i));

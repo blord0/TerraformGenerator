@@ -5,6 +5,7 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.type.Slab.Type;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.terraform.biome.BiomeBank;
 import org.terraform.coregen.bukkit.TerraformGenerator;
 import org.terraform.data.SimpleBlock;
 import org.terraform.data.SimpleLocation;
@@ -241,7 +242,7 @@ public class PlainsPathRecursiveSpawner {
         if (loc.distanceSqr(core.getX(), core.getY(), core.getZ()) > Math.pow(range, 2)) {
             return false;
         }
-        if (path.containsKey(loc)) {
+        if (path.containsKey(loc) || isOffLimits(loc.getX(), loc.getZ())) {
             return false;
         }
         // A room can only contain the point if its centre is within its half
@@ -267,6 +268,14 @@ public class PlainsPathRecursiveSpawner {
         return true;
     }
 
+    /**
+     * Villages stay off the ice of Frozen Scarlet Arched Cliffs
+     */
+    private boolean isOffLimits(int x, int z) {
+        return BiomeBank.calculateHeightIndependentBiome(core.getPopData().getTerraformWorld(), x, z)
+               == BiomeBank.FROZEN_SCARLET_ARCHED_CLIFFS;
+    }
+
     public boolean registerRoom(@NotNull DirectionalCubeRoom room) {
         // Cannot be below sea level. This stays the first check: getHighestGround
         // caches each column's height, and later lookups can reuse that, so
@@ -277,6 +286,16 @@ public class PlainsPathRecursiveSpawner {
                         room.getZ()) == Material.WATER)
         {
             return false;
+        }
+
+        int halfX = room.getWidthX() / 2 + 1;
+        int halfZ = room.getWidthZ() / 2 + 1;
+        for (int nx = -1; nx <= 1; nx++) {
+            for (int nz = -1; nz <= 1; nz++) {
+                if (isOffLimits(room.getX() + nx * halfX, room.getZ() + nz * halfZ)) {
+                    return false;
+                }
+            }
         }
 
         // Cannot overlap another room. Overlap needs the centres to be closer

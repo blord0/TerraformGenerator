@@ -405,6 +405,7 @@ public enum BiomeBank {
     FROZEN_ARCHED_CLIFFS(new FrozenArchedCliffsHandler(), BiomeType.FLAT, BiomeClimate.SNOWY),
     SNOWY_CHERRY_GROVE(new SnowyCherryGroveHandler(), BiomeType.FLAT, BiomeClimate.COLD),
     GLOW_REEF(new GlowReefOceanHandler(BiomeType.OCEANIC), BiomeType.OCEANIC, BiomeClimate.HUMID_VEGETATION),
+    FROZEN_SCARLET_ARCHED_CLIFFS(new FrozenScarletArchedCliffsHandler(), BiomeType.FLAT, BiomeClimate.COLD),
     ;
     // Salt for the Blueshroom Islands roll, see BiomeSection.getReplacementRoll
     private static final long BLUESHROOM_ROLL_SALT = 0x5B1E5A7700F1E1D5L;
@@ -816,7 +817,9 @@ public enum BiomeBank {
                 new Variant(CHERRY_GROVE, SNOWY_CHERRY_GROVE, 0x2B97F4D60E1C83A5L,
                         () -> TConfig.c.BIOME_SNOWY_CHERRY_GROVE_CHANCE),
                 new Variant(CORAL_REEF_OCEAN, GLOW_REEF, 0x6A03C8E5F19B472DL,
-                        () -> TConfig.c.BIOME_GLOW_REEF_CHANCE)
+                        () -> TConfig.c.BIOME_GLOW_REEF_CHANCE),
+                new Variant(SCARLET_ARCHED_CLIFFS, FROZEN_SCARLET_ARCHED_CLIFFS, 0x4D82B6F17C0E935AL,
+                        () -> TConfig.c.BIOME_FROZEN_SCARLET_ARCHED_CLIFFS_CHANCE)
         );
     }
 

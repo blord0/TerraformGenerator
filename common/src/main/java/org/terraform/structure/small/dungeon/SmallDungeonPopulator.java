@@ -1,6 +1,7 @@
 package org.terraform.structure.small.dungeon;
 
 import org.jetbrains.annotations.NotNull;
+import org.terraform.biome.BiomeBank;
 import org.terraform.coregen.HeightMap;
 import org.terraform.coregen.populatordata.PopulatorDataAbstract;
 import org.terraform.data.MegaChunk;
@@ -63,7 +64,9 @@ public class SmallDungeonPopulator extends MultiMegaChunkStructurePopulator {
         int[][] allCoords = getCoordsFromMegaChunk(tw, mc);
         for (int[] coords : allCoords) {
             if (coords[0] >> 4 == chunkX && coords[1] >> 4 == chunkZ) {
-                return rollSpawnRatio(tw, chunkX, chunkZ);
+                // The ice there is meant to be bare
+                return rollSpawnRatio(tw, chunkX, chunkZ)
+                       && !GenUtils.getBiomesInChunk(tw, chunkX, chunkZ).contains(BiomeBank.FROZEN_SCARLET_ARCHED_CLIFFS);
             }
         }
         return false;

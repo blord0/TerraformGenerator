@@ -407,6 +407,7 @@ public final class BiomeMapRenderer {
             put("BLUESHROOM_ARCHED_CLIFFS", 0x00E5FF);
             put("DRIPSTONE_ARCHED_CLIFFS", 0x8B6B4A);
             put("FROZEN_ARCHED_CLIFFS", 0x9FD8F5);
+            put("FROZEN_SCARLET_ARCHED_CLIFFS", 0xE08A92);
             put("SNOWY_CHERRY_GROVE", 0xFBD3E9);
             put("GLOW_REEF", 0xFFE873);
             // Flat

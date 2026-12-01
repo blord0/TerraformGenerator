@@ -1170,6 +1170,10 @@ public class FractalTreeBuilder {
         return this;
     }
 
+    public FractalLeaves getFractalLeaves() {
+        return fractalLeaves;
+    }
+
     public @NotNull FractalTreeBuilder setFractalLeaves(FractalLeaves fractalLeaves) {
         this.fractalLeaves = fractalLeaves;
         return this;
