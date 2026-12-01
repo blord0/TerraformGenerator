@@ -6,7 +6,10 @@ import org.bukkit.Material;
 import org.bukkit.block.data.type.SeaPickle;
 import org.jetbrains.annotations.NotNull;
 import org.terraform.coregen.populatordata.PopulatorDataAbstract;
+import org.terraform.coregen.populatordata.PopulatorDataICABiomeWriterAbstract;
 import org.terraform.data.SimpleBlock;
+import org.terraform.data.SimpleLocation;
+import org.terraform.main.TerraformGeneratorPlugin;
 import org.terraform.structure.room.CubeRoom;
 import org.terraform.structure.room.RoomPopulatorAbstract;
 import org.terraform.utils.BlockUtils;
@@ -46,6 +49,37 @@ public class GenericLargeCavePopulator extends RoomPopulatorAbstract {
             SeaPickle sp = (SeaPickle) Bukkit.createBlockData(Material.SEA_PICKLE);
             sp.setPickles(GenUtils.randInt(1, 2));
             floor.getUp().setBlockData(sp);
+        }
+    }
+
+    /**
+     * Sets the biome of one block of the cave, if this cave has its own
+     */
+    protected void setBiome(@NotNull PopulatorDataICABiomeWriterAbstract data, int x, int y, int z) {
+    }
+
+    /**
+     * Sets the biome of the part of the cave that is in this chunk. The room covers
+     * more than one chunk, and each chunk can only write its own biomes.
+     */
+    public void applyBiome(@NotNull PopulatorDataAbstract data, @NotNull LargeCaveRoomPiece room) {
+        // Not carved
+        if (room.startingLoc == null
+            || GenUtils.getTripleChunk(data.getChunkX()) != room.getX() >> 4
+            || GenUtils.getTripleChunk(data.getChunkZ()) != room.getZ() >> 4
+            || !(TerraformGeneratorPlugin.injector.getICAData(data)
+                         instanceof PopulatorDataICABiomeWriterAbstract biomeWriter))
+        {
+            return;
+        }
+        for (int x = data.getChunkX() * 16; x < data.getChunkX() * 16 + 16; x++) {
+            for (int z = data.getChunkZ() * 16; z < data.getChunkZ() * 16 + 16; z++) {
+                for (int y = room.minY; y <= room.maxY; y++) {
+                    if (room.toCarve.isSet(new SimpleLocation(x, y, z))) {
+                        setBiome(biomeWriter, x, y, z);
+                    }
+                }
+            }
         }
     }
 

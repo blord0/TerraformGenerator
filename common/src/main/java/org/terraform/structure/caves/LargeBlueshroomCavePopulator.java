@@ -1,8 +1,11 @@
 package org.terraform.structure.caves;
 
 import org.bukkit.Material;
+import org.bukkit.block.Biome;
 import org.jetbrains.annotations.NotNull;
 import org.terraform.biome.cavepopulators.noisecluster.BlueshroomNoiseClusterPopulator;
+import org.terraform.biome.custombiomes.CustomBiomeType;
+import org.terraform.coregen.populatordata.PopulatorDataICABiomeWriterAbstract;
 import org.terraform.data.SimpleBlock;
 import org.terraform.data.TerraformWorld;
 import org.terraform.utils.noise.FastNoise;
@@ -74,5 +77,10 @@ public class LargeBlueshroomCavePopulator extends GenericLargeCavePopulator {
         }
 
         BlueshroomNoiseClusterPopulator.oneUnit(tw, rand, ceil, floor, true);
+    }
+
+    @Override
+    protected void setBiome(@NotNull PopulatorDataICABiomeWriterAbstract data, int x, int y, int z) {
+        data.setBiome(x, y, z, CustomBiomeType.BLUESHROOM_CAVES, Biome.MUSHROOM_FIELDS);
     }
 }

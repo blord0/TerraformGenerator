@@ -11,7 +11,6 @@ import org.terraform.biome.custombiomes.CustomBiomeType;
 import org.terraform.coregen.populatordata.PopulatorDataICABiomeWriterAbstract;
 import org.terraform.data.SimpleBlock;
 import org.terraform.data.TerraformWorld;
-import org.terraform.main.TerraformGeneratorPlugin;
 import org.terraform.main.config.TConfig;
 import org.terraform.small_items.PlantBuilder;
 import org.terraform.tree.FractalTypes;
@@ -82,7 +81,7 @@ public class BlueshroomNoiseClusterPopulator extends AbstractNoiseClusterPopulat
      *                       caves pass the solid ceiling block instead.
      * @param floor          the solid block under the cave
      * @param isForLargeCave large caves have their own floors, water and walls,
-     *                       so this only does the ceiling and the biome, and
+     *                       so this only does the ceiling, and
      *                       {@link #decorateLargeCaveFloor} does the floors
      */
     public static void oneUnit(@NotNull TerraformWorld tw,
@@ -116,7 +115,6 @@ public class BlueshroomNoiseClusterPopulator extends AbstractNoiseClusterPopulat
         }
 
         if (isForLargeCave) {
-            applyBiome(ceil, floor);
             return;
         }
 
@@ -175,7 +173,6 @@ public class BlueshroomNoiseClusterPopulator extends AbstractNoiseClusterPopulat
         }
         floor.setType(Material.GRASS_BLOCK);
         decorateFloor(tw, random, floor, caveHeight);
-        applyBiome(top, floor);
     }
 
     private static void decorateCeiling(@NotNull Random random,
@@ -473,17 +470,6 @@ public class BlueshroomNoiseClusterPopulator extends AbstractNoiseClusterPopulat
         }
         for (int y = floorY; y <= ceilY; y++) {
             data.setBiome(x, y, z, CustomBiomeType.BLUESHROOM_CAVES, Biome.MUSHROOM_FIELDS);
-        }
-    }
-
-    /**
-     * Sets the blueshroom biome from the floor to the ceiling of this column
-     */
-    public static void applyBiome(@NotNull SimpleBlock ceil, @NotNull SimpleBlock floor) {
-        if (TerraformGeneratorPlugin.injector.getICAData(ceil.getPopData()) instanceof PopulatorDataICABiomeWriterAbstract data) {
-            for (int y = floor.getY(); y <= ceil.getY(); y++) {
-                data.setBiome(floor.getX(), y, floor.getZ(), CustomBiomeType.BLUESHROOM_CAVES, Biome.MUSHROOM_FIELDS);
-            }
         }
     }
 

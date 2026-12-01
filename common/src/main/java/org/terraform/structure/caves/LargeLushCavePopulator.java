@@ -9,7 +9,6 @@ import org.terraform.biome.cavepopulators.noisecluster.LushNoiseClusterPopulator
 import org.terraform.coregen.populatordata.PopulatorDataICABiomeWriterAbstract;
 import org.terraform.data.SimpleBlock;
 import org.terraform.data.TerraformWorld;
-import org.terraform.main.TerraformGeneratorPlugin;
 import org.terraform.main.config.TConfig;
 import org.terraform.small_items.PlantBuilder;
 import org.terraform.utils.BlockUtils;
@@ -113,14 +112,11 @@ public class LargeLushCavePopulator extends GenericLargeCavePopulator {
             new StalactiteBuilder(BlockUtils.stoneOrSlateWall(ceil.getY())).setSolidBlockType(BlockUtils.stoneOrSlate(
                     ceil.getY())).makeSpike(ceil, r, h, false);
         }
+    }
 
-        // set biome
-        PopulatorDataICABiomeWriterAbstract biomeWriter = (PopulatorDataICABiomeWriterAbstract) TerraformGeneratorPlugin.injector.getICAData(
-                ceil.getPopData());
-        assert biomeWriter != null;
-        for (int ny = floor.getY(); ny <= ceil.getY(); ny++) {
-            biomeWriter.setBiome(floor.getX(), ny, floor.getZ(), Biome.LUSH_CAVES);
-        }
+    @Override
+    protected void setBiome(@NotNull PopulatorDataICABiomeWriterAbstract data, int x, int y, int z) {
+        data.setBiome(x, y, z, Biome.LUSH_CAVES);
     }
 
 }

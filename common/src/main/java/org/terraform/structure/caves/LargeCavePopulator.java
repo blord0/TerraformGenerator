@@ -151,6 +151,8 @@ public class LargeCavePopulator extends JigsawStructurePopulator {
 
             // Continue v processing. This is done here to detect boundaries.
             caveRoom.toCarve.set(v);
+            caveRoom.minY = Math.min(caveRoom.minY, v.getY());
+            caveRoom.maxY = Math.max(caveRoom.maxY, v.getY());
             caveRoom.boundaries.set(v, nextToBoundary);
             if(!nextToBoundary && caveRoom.startingLoc == null)
                 caveRoom.startingLoc = v;

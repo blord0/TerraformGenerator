@@ -20,6 +20,8 @@ import org.terraform.structure.JigsawState;
 import org.terraform.structure.JigsawStructurePopulator;
 import org.terraform.structure.SingleMegaChunkStructurePopulator;
 import org.terraform.structure.StructureRegistry;
+import org.terraform.structure.caves.GenericLargeCavePopulator;
+import org.terraform.structure.caves.LargeCaveRoomPiece;
 import org.terraform.structure.room.CubeRoom;
 import org.terraform.structure.room.PathPopulatorData;
 import org.terraform.structure.room.RoomLayoutGenerator;
@@ -120,6 +122,17 @@ public class TerraformStructurePopulator extends BlockPopulator {
                                     roomLayoutGenerator.wallMaterials
                             ));
             }));
+
+        // Large caves are decorated from their rooms' center chunks only, but every
+        // chunk has to set its own biomes
+        for (RoomLayoutGenerator gen : state.roomPopulatorStates) {
+            for (CubeRoom room : gen.getRooms()) {
+                if (room instanceof LargeCaveRoomPiece caveRoom
+                    && room.getPop() instanceof GenericLargeCavePopulator cavePopulator) {
+                    cavePopulator.applyBiome(data, caveRoom);
+                }
+            }
+        }
 
         // Populators are shared by every room and path piece in the
         // structure (along with their Random and other fields), so pieces from
