@@ -72,7 +72,10 @@ public class AncientCityBFSCarver extends RoomCarver {
         while(!bfsQueue.isEmpty())
         {
             SimpleBlock target = bfsQueue.remove();
-            ica.setBiome(target.getX(), target.getY(), target.getZ(), V_1_19.DEEP_DARK);
+            // The padding is in other chunks, which this can't write biomes to
+            if (target.getX() >> 4 == data.getChunkX() && target.getZ() >> 4 == data.getChunkZ()) {
+                ica.setBiome(target.getX(), target.getY(), target.getZ(), V_1_19.DEEP_DARK);
+            }
             boolean hasCorner = false;
             for(BlockFace face: BlockUtils.sixBlockFaces) {
                 SimpleBlock rel = target.getRelative(face);

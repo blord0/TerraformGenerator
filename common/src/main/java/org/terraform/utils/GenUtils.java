@@ -6,6 +6,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.terraform.biome.BiomeBank;
 import org.terraform.biome.BiomeSection;
+import org.terraform.biome.BiomeType;
 import org.terraform.coregen.ChunkCache;
 import org.terraform.coregen.bukkit.TerraformGenerator;
 import org.terraform.coregen.populatordata.PopulatorDataAbstract;
@@ -28,6 +29,7 @@ public class GenUtils {
      * {@link GenerationRandom}. Unseeded outside of generation.
      */
     public static final Random RANDOMIZER = GenerationRandom.INSTANCE;
+    private static final int LOCATE_BIOME_MAX_DISTANCE = 50000;
     private static final EnumSet<Material> BLACKLIST_HIGHEST_GROUND = EnumSet.noneOf(Material.class);
     public static ConcurrentLRUCache<ChunkCache, EnumSet<BiomeBank>> biomeQueryCache;
 
@@ -168,7 +170,11 @@ public class GenUtils {
                                                                 int radius,
                                                                 int blockSkip)
     {
-        if (!BiomeBank.isBiomeEnabled(biome)) {
+        // Rivers and beaches have no weight of their own, so they can't be checked this way
+        if (biome.getType() != BiomeType.BEACH
+            && biome.getType() != BiomeType.RIVER
+            && !BiomeBank.isBiomeEnabled(biome))
+        {
             return null;
         }
         if (tw.getBiomeBank(Math.round(center.x), Math.round(center.y)) == biome) {
@@ -187,10 +193,9 @@ public class GenUtils {
                     case 2 -> x -= blockSkip;
                     case 3 -> z += blockSkip;
                 }
-            }
-
-            if (tw.getBiomeBank(x, z) == biome) {
-                return new Vector2f(x, z);
+                if (tw.getBiomeBank(x, z) == biome) {
+                    return new Vector2f(x, z);
+                }
             }
             iter++;
         }
@@ -201,7 +206,7 @@ public class GenUtils {
     /**
      * Locates the nearest occurrence of a biome with BiomeSection.
      * WILL NOT FIND RIVERS AND BEACHES.
-     * Does not stop until biome is found, much like structure locate, because it should work.
+     * Gives up after LOCATE_BIOME_MAX_DISTANCE blocks, as the config can make a biome unreachable.
      */
     public static @Nullable Vector2f locateHeightIndependentBiome(TerraformWorld tw,
                                                                   @NotNull BiomeBank biome,
@@ -225,6 +230,9 @@ public class GenUtils {
         SimpleLocation best = null;
         long bestDistSq = Long.MAX_VALUE;
         for (int radius = 0; ; radius++) {
+            if (best == null && (long) radius * width > LOCATE_BIOME_MAX_DISTANCE) {
+                return null;
+            }
             // The origin is within half a section of the centre section's
             // centre, so nothing owned by a section in this ring (or any ring
             // further out) can be closer than this.
@@ -410,7 +418,7 @@ public class GenUtils {
     public static int randOddInt(@NotNull Random rand, int min, int max) {
         int randomNum = rand.nextInt((max - min) + 1) + min;
         if (randomNum % 2 == 0) {
-            if (randomNum++ > max) {
+            if (++randomNum > max) {
                 randomNum -= 2;
             }
         }
@@ -503,12 +511,10 @@ public class GenUtils {
     public static int getTransformedHeight(@NotNull TerraformWorld tw, int rawX, int rawZ)
     {
         ChunkCache cache = TerraformGenerator.getCache(tw, rawX>>4, rawZ>>4);
-        int cachedY = cache.getTransformedHeight(rawX & 0xF, rawZ & 0xF);
-        if (cachedY == TerraformGeneratorPlugin.injector.getMinY() - 1) {
+        if (!cache.areTransformedHeightsFilled()) {
             TerraformGenerator.buildFilledCache(tw, rawX >> 4, rawZ >> 4, cache);
-            cachedY = cache.getTransformedHeight(rawX & 0xF, rawZ & 0xF);
         }
-        return cachedY;
+        return cache.getTransformedHeight(rawX & 0xF, rawZ & 0xF);
     }
 
     /**
@@ -623,15 +629,18 @@ public class GenUtils {
         // Fixme come up with better algorithm for calculating next grid item inside chunk
         int i;
         int startX = (chunkX << 4) - 5;
-        i = (distanceBetween - (startX % distanceBetween));
+        i = (distanceBetween - Math.floorMod(startX, distanceBetween));
         startX += i != distanceBetween ? i : 0;
         int startZ = (chunkZ << 4) - 5;
-        i = (distanceBetween - (startZ % distanceBetween));
+        i = (distanceBetween - Math.floorMod(startZ, distanceBetween));
         startZ += i != distanceBetween ? i : 0;
 
         // Also checks if points from chunks close by are perturbed to this chunk
-        for (int x = startX - distanceBetween; x < startX + 16 + distanceBetween; x += distanceBetween) {
-            for (int z = startZ - distanceBetween; z < startZ + 16 + distanceBetween; z += distanceBetween) {
+        int reach = Math.max(distanceBetween, (int) Math.ceil(Math.abs(maxPerturbation)) + 1) + 5;
+        // Has to stay on the grid
+        int back = (reach + distanceBetween - 1) / distanceBetween * distanceBetween;
+        for (int x = startX - back; x < startX + 16 + reach; x += distanceBetween) {
+            for (int z = startZ - back; z < startZ + 16 + reach; z += distanceBetween) {
                 Vector2f v = new Vector2f(x, z);
                 noise.GradientPerturb(v);
                 v.x = Math.round(v.x);

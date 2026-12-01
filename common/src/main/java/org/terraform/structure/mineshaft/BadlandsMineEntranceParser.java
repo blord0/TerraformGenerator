@@ -8,26 +8,25 @@ import org.bukkit.block.data.MultipleFacing;
 import org.bukkit.block.data.type.Lantern;
 import org.bukkit.block.data.type.Slab;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import org.terraform.data.SimpleBlock;
 import org.terraform.schematic.SchematicParser;
 import org.terraform.utils.BlockUtils;
 import org.terraform.utils.noise.FastNoise;
 
 public class BadlandsMineEntranceParser extends SchematicParser {
-    static @Nullable FastNoise noise = null;
+    private static final FastNoise NOISE = new FastNoise();
+
+    static {
+        NOISE.SetNoiseType(FastNoise.NoiseType.SimplexFractal);
+        NOISE.SetFractalOctaves(2);
+        NOISE.SetFrequency(0.08f);
+    }
+
     private boolean didPlaceLantern = false;
 
     // Don't cache, as it does not change based on terraformworld.
     static double getNoise(int x, int y, int z) {
-        if (noise == null) {
-            noise = new FastNoise();
-            noise.SetNoiseType(FastNoise.NoiseType.SimplexFractal);
-            noise.SetFractalOctaves(2);
-            noise.SetFrequency(0.08f);
-        }
-
-        return noise.GetNoise(x, y, z);
+        return NOISE.GetNoise(x, y, z);
     }
 
     @Override

@@ -2,7 +2,6 @@ package org.terraform.command;
 
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
-import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.command.CommandSender;
 import org.bukkit.event.Listener;
@@ -62,7 +61,7 @@ public class SeekCommand extends TerraCommand implements Listener {
 
         StructurePopulator spop = (StructurePopulator) params.get(0); // TODO: Get populator by name
 
-        if (!spop.isEnabled() && !(spop instanceof StrongholdPopulator)) {
+        if (!spop.isEnabled()) {
             sender.sendMessage(LangOpt.COMMAND_LOCATE_STRUCTURE_NOT_ENABLED.parse());
             return;
         }
@@ -112,10 +111,11 @@ public class SeekCommand extends TerraCommand implements Listener {
                             "%z%",
                             loc[1] + ""
                     ));
-                    w.getChunkAt(new Location(w, loc[0], 0, loc[1]));
+                    TerraformGeneratorPlugin.taskScheduler.execAsyncRegion(w, loc[0] >> 4, loc[1] >> 4,
+                            () -> w.getChunkAt(loc[0] >> 4, loc[1] >> 4));
                 }
                 else {
-                    syncSendMessage(ChatColor.RED + "Failed to find structure. Somehow.");
+                    syncSendMessage(ChatColor.RED + "Could not find this structure.");
                 }
             }
         };
@@ -149,10 +149,11 @@ public class SeekCommand extends TerraCommand implements Listener {
                             "%z%",
                             loc[1] + ""
                     ));
-                    w.getChunkAt(new Location(w, loc[0], 0, loc[1]));
+                    TerraformGeneratorPlugin.taskScheduler.execAsyncRegion(w, loc[0] >> 4, loc[1] >> 4,
+                            () -> w.getChunkAt(loc[0] >> 4, loc[1] >> 4));
                 }
                 else {
-                    syncSendMessage(ChatColor.RED + "Failed to find structure. Somehow.");
+                    syncSendMessage(ChatColor.RED + "Could not find this structure.");
                 }
             }
         };

@@ -25,7 +25,9 @@ import org.terraform.utils.noise.NoiseCacheHandler.NoiseCacheEntry;
 
 import java.util.EnumSet;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Random;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class PetrifiedCliffsHandler extends BiomeHandler {
     public static final EnumSet<Material> endWithStones = EnumSet.of(
@@ -33,13 +35,11 @@ public class PetrifiedCliffsHandler extends BiomeHandler {
         Material.MOSSY_COBBLESTONE,
         Material.COBBLESTONE
     );
-    static BiomeBlender biomeBlender;
+    private static final Map<TerraformWorld, BiomeBlender> BLENDERS = new ConcurrentHashMap<>();
 
     private static @NotNull BiomeBlender getBiomeBlender(TerraformWorld tw) {
-        if (biomeBlender == null) {
-            biomeBlender = new BiomeBlender(tw, true, true).setRiverThreshold(4).setBlendBeaches(false);
-        }
-        return biomeBlender;
+        return BLENDERS.computeIfAbsent(tw,
+                w -> new BiomeBlender(w, true, true).setRiverThreshold(4).setBlendBeaches(false));
     }
 
     @Override

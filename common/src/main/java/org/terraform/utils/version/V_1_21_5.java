@@ -40,7 +40,7 @@ public class V_1_21_5 {
                     Bukkit.createBlockData("leaf_litter[segment_amount=3]"),
                     Bukkit.createBlockData("leaf_litter[segment_amount=4]")
             };
-        Directional d = (Directional) leafLitters[random.nextInt(leafLitters.length)];
+        Directional d = (Directional) leafLitters[random.nextInt(leafLitters.length)].clone();
         d.setFacing(BlockUtils.getDirectBlockFace(random));
         data.setBlockData(x,y,z,d);
     }
@@ -56,7 +56,7 @@ public class V_1_21_5 {
                     Bukkit.createBlockData("wildflowers[flower_amount=3]"),
                     Bukkit.createBlockData("wildflowers[flower_amount=4]")
             };
-        Directional d = (Directional) wildflowerSet[random.nextInt(wildflowerSet.length)];
+        Directional d = (Directional) wildflowerSet[random.nextInt(wildflowerSet.length)].clone();
         d.setFacing(BlockUtils.getDirectBlockFace(random));
         data.setBlockData(x,y,z,d);
     }

@@ -362,8 +362,8 @@ public class FractalTypes {
             return build(tw, base, null);
         }
 
-        // Use of treeMutator is currently not optimal as it makes a copy before every use
-        // No idea how bad that is.
+        // A copy is made before every use, as the builders are shared by all threads
+        // and change while a tree is built
         public boolean build(@NotNull TerraformWorld tw,
                              @NotNull SimpleBlock base,
                              @Nullable Consumer<NewFractalTreeBuilder> treeMutator)
@@ -373,16 +373,16 @@ public class FractalTypes {
                         base.getY(),
                         base.getZ()
                 ), builders));
-                if (treeMutator != null) {
-                    try {
-                        b = (NewFractalTreeBuilder) b.clone();
+                try {
+                    b = (NewFractalTreeBuilder) b.clone();
+                    if (treeMutator != null) {
                         treeMutator.accept(b);
                     }
-                    catch (CloneNotSupportedException e) {
-                        // good luck m8
-                        TerraformGeneratorPlugin.logger.stackTrace(e);
-                        return b.build(tw, base);
-                    }
+                }
+                catch (CloneNotSupportedException e) {
+                    // good luck m8
+                    TerraformGeneratorPlugin.logger.stackTrace(e);
+                    return b.build(tw, base);
                 }
                 return b.build(tw, base);
             }

@@ -159,8 +159,8 @@ public class MineshaftPopulator extends JigsawStructurePopulator {
 
                 if (room.getPop() instanceof ShaftRoomPopulator) {
                     CubeRoom topShaft = new CubeRoom(room.getWidthX(),
-                            room.getHeight(),
                             room.getWidthZ(),
+                            room.getHeight(),
                             room.getX(),
                             room.getY() + 15,
                             room.getZ()

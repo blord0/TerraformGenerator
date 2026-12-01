@@ -27,7 +27,9 @@ import org.terraform.utils.version.V_1_21_5;
 import org.terraform.utils.version.Version;
 
 import java.util.ArrayList;
+import java.util.Map;
 import java.util.Random;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class BadlandsHandler extends BiomeHandler {
     static final int sandRadius = TConfig.c.BIOME_BADLANDS_PLATEAU_SAND_RADIUS;
@@ -35,22 +37,17 @@ public class BadlandsHandler extends BiomeHandler {
     static final float plateauFrequency = TConfig.c.BIOME_BADLANDS_PLATEAU_FREQUENCY;
     static final double plateauThreshold = TConfig.c.BIOME_BADLANDS_PLATEAU_THRESHOLD;
     static final double plateauCommonness = TConfig.c.BIOME_BADLANDS_PLATEAU_COMMONNESS;
-    static private BiomeBlender riversBlender;
-    static private BiomeBlender plateauBlender;
+    private static final Map<TerraformWorld, BiomeBlender> RIVERS_BLENDERS = new ConcurrentHashMap<>();
+    private static final Map<TerraformWorld, BiomeBlender> PLATEAU_BLENDERS = new ConcurrentHashMap<>();
 
     private static @NotNull BiomeBlender getRiversBlender(TerraformWorld tw) {
-        // Only one blender needed!
-        if (riversBlender == null) {
-            riversBlender = new BiomeBlender(tw, true, false).setGridBlendingFactor(0.45);
-        }
-        return riversBlender;
+        return RIVERS_BLENDERS.computeIfAbsent(tw,
+                w -> new BiomeBlender(w, true, false).setGridBlendingFactor(0.45));
     }
 
     private static @NotNull BiomeBlender getPlateauBlender(TerraformWorld tw) {
-        if (plateauBlender == null) {
-            plateauBlender = new BiomeBlender(tw, true, true).setRiverThreshold(10);
-        }
-        return plateauBlender;
+        return PLATEAU_BLENDERS.computeIfAbsent(tw,
+                w -> new BiomeBlender(w, true, true).setRiverThreshold(10));
     }
 
     public static @NotNull FastNoise getPlateauNoise(TerraformWorld tw) {
@@ -182,7 +179,7 @@ public class BadlandsHandler extends BiomeHandler {
         BiomeBlender blender = getRiversBlender(tw);
 
         FastNoise wallNoise = NoiseCacheHandler.getNoise(tw, NoiseCacheEntry.BIOME_BADLANDS_WALLNOISE, world -> {
-            FastNoise n = new FastNoise((int) (tw.getWorld().getSeed() * 2));
+            FastNoise n = new FastNoise((int) (tw.getSeed() * 2));
             n.SetNoiseType(FastNoise.NoiseType.SimplexFractal);
             n.SetFrequency(0.07f);
             n.SetFractalOctaves(2);
@@ -255,7 +252,7 @@ public class BadlandsHandler extends BiomeHandler {
                           int rawZ,
                           @NotNull PopulatorDataAbstract data)
     {
-        FastNoise detailsNoise = NoiseCacheHandler.getNoise(tw, NoiseCacheEntry.BIOME_BADLANDS_WALLNOISE, world -> {
+        FastNoise detailsNoise = NoiseCacheHandler.getNoise(tw, NoiseCacheEntry.BIOME_BADLANDS_PLATEAUDETAILS, world -> {
             FastNoise n = new FastNoise((int) (tw.getSeed() * 7509));
             n.SetNoiseType(FastNoise.NoiseType.SimplexFractal);
             n.SetFrequency(0.08f);

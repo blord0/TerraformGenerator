@@ -85,7 +85,7 @@ public class AncientCityPopulator extends JigsawStructurePopulator {
         gen.setRoomMaxX(26);
         gen.setRoomMaxZ(26);
         gen.setRoomMinHeight(14);
-        gen.setRoomMinHeight(20);
+        gen.setRoomMaxHeight(20);
         gen.setRoomMinX(16);
         gen.setRoomMinZ(16);
 

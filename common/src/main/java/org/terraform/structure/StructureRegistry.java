@@ -51,12 +51,14 @@ public class StructureRegistry {
         TerraformWorld tw = key.tw;
         MegaChunk mc = key.mc;
         Random structRand = tw.getHashedRand(9, mc.getX(), mc.getZ());
-        int maxStructures = 3; // GenUtils.randInt(structRand, 1, TConfigOption.STRUCTURES_MEGACHUNK_MAXSTRUCTURES);
+        // There can't be more than a mega dungeon and one of each other type
+        int maxStructures = Math.max(0, Math.min(4, TConfig.c.STRUCTURES_MEGACHUNK_MAXSTRUCTURES));
         SingleMegaChunkStructurePopulator[] pops = new SingleMegaChunkStructurePopulator[maxStructures];
         int size = 0;
 
         // Check if there are any mega dungeons enabled
-        if (largeStructureRegistry.containsKey(StructureType.MEGA_DUNGEON)
+        if (maxStructures > 0
+            && largeStructureRegistry.containsKey(StructureType.MEGA_DUNGEON)
             && largeStructureRegistry.get(StructureType.MEGA_DUNGEON).length > 0)
         {
             // First check if the megadungeons can spawn. Shuffle the array first.
@@ -89,6 +91,11 @@ public class StructureRegistry {
         StructureType[] types = {StructureType.LARGE_CAVE, StructureType.VILLAGE, StructureType.LARGE_MISC};
         types = (StructureType[]) shuffleArray(structRand, types);
         for (StructureType type : types) {
+            // Stop trying if max structures is hit
+            if (size >= maxStructures) {
+                break;
+            }
+
             if (largeStructureRegistry.containsKey(type)) {
                 for (SingleMegaChunkStructurePopulator pop : largeStructureRegistry.get(type)) {
                     CoordPair coords = mc.getCenterBiomeSectionBlockCoords();
@@ -103,11 +110,6 @@ public class StructureRegistry {
                         break; // ONLY ONE OF EACH TYPE. Do not try to spawn multiple.
                     }
                 }
-            }
-
-            // Stop trying if max structures is hit
-            if (size >= maxStructures) {
-                break;
             }
         }
         // }

@@ -54,7 +54,11 @@ public class TerraformStructurePopulator extends BlockPopulator {
                 if (!(spop instanceof JigsawStructurePopulator jsp)) {
                     return null;
                 }
-                return jsp.calculateRoomPopulators(tw, mc);
+                JigsawState state = jsp.calculateRoomPopulators(tw, mc);
+                if (state != null) {
+                    state.calculateRange();
+                }
+                return state;
             }
             finally {
                 GenerationRandom.exit(previous);

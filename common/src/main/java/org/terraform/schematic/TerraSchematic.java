@@ -20,19 +20,22 @@ import org.terraform.utils.version.Version;
 
 import java.io.*;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Scanner;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 public class TerraSchematic {
     public static final String SCHEMATIC_FOLDER = File.separator + "schematic";
-    public static final @NotNull HashMap<String, HashMap<Vector, BlockData>> cache = new HashMap<>();
+    public static final @NotNull Map<String, LinkedHashMap<Vector, BlockData>> cache = new ConcurrentHashMap<>();
     final SimpleBlock refPoint;
     private final @NotNull File schematicFolder;
     public @NotNull SchematicParser parser = new SchematicParser();
-    HashMap<Vector, BlockData> data = new HashMap<>();
+    // Linked, so that blocks are placed in the same order every time
+    LinkedHashMap<Vector, BlockData> data = new LinkedHashMap<>();
     BlockFace face = BlockFace.NORTH;
     private double VERSION_VALUE;
 
@@ -53,8 +56,9 @@ public class TerraSchematic {
         // this object is NOT the one that gets returned. Instead, a clone is
         // returned, with a new hashmap copy and a (broken) version number.
         TerraSchematic schem = new TerraSchematic(refPoint);
-        if (cache.containsKey(internalPath)) {
-            schem.data = cache.get(internalPath);
+        LinkedHashMap<Vector, BlockData> cached = cache.get(internalPath);
+        if (cached != null) {
+            schem.data = cached;
             return schem.clone(refPoint);
         }
 
@@ -79,7 +83,7 @@ public class TerraSchematic {
         Scanner sc = new Scanner(is, UTF_8);    // file to be scanned
 
         String line = sc.nextLine(); // First line is the schematic's version.
-        schem.VERSION_VALUE = Double.parseDouble(line);
+        schem.VERSION_VALUE = parseVersion(line);
 
         while (sc.hasNextLine()) {
             line = sc.nextLine();
@@ -111,14 +115,14 @@ public class TerraSchematic {
 
         // Cache all small schematics that are not in the data folder
         if (schem.data.size() < 100 && !wasInDataFolder) {
-            cache.put(internalPath, schem.data);
+            cache.put(internalPath, new LinkedHashMap<>(schem.data));
         }
         return schem;
     }
 
     public @NotNull TerraSchematic clone(SimpleBlock refPoint) {
         TerraSchematic clone = new TerraSchematic(refPoint);
-        clone.data = new HashMap<>();
+        clone.data = new LinkedHashMap<>();
         clone.data.putAll(data);
         clone.VERSION_VALUE = VERSION_VALUE;
         return clone;
@@ -304,4 +308,11 @@ public class TerraSchematic {
         return VERSION_VALUE;
     }
 
+    /**
+     * @param header like 21.4, 26.1.1 or v26.3 (which older versions of the plugin saved)
+     */
+    private static double parseVersion(@NotNull String header) {
+        String[] parts = header.trim().replace("v", "").split("[.]");
+        return Double.parseDouble(parts.length > 1 ? parts[0] + "." + parts[1] : parts[0]);
+    }
 }

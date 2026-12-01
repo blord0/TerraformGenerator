@@ -49,7 +49,8 @@ public class CatacombsPopulator extends JigsawStructurePopulator {
             || biome == (BiomeBank.SAVANNA)
             || biome == (BiomeBank.TAIGA)
             || biome == (BiomeBank.SCARLET_FOREST)
-            || biome == (BiomeBank.CHERRY_GROVE))
+            || biome == (BiomeBank.CHERRY_GROVE)
+            || biome == (BiomeBank.DAPPLED_FOREST))
         {
             return false;
         }
@@ -87,7 +88,8 @@ public class CatacombsPopulator extends JigsawStructurePopulator {
 
         // Level One
         Random hashedRand = tw.getHashedRand(x, y, z);
-        boolean canGoDeeper = canGoDeeper(tw, y, hashedRand);
+        // No stairways in the last level
+        boolean canGoDeeper = canGoDeeper(tw, y, hashedRand) && TConfig.c.STRUCTURES_CATACOMBS_MAX_LEVELS > 1;
         RoomLayoutGenerator gen = new RoomLayoutGenerator(
                 hashedRand,
                 RoomLayout.RANDOM_BRUTEFORCE,
@@ -131,7 +133,8 @@ public class CatacombsPopulator extends JigsawStructurePopulator {
             y -= 15;
             // Level Two
             hashedRand = tw.getHashedRand(x, y, z);
-            canGoDeeper = canGoDeeper(tw, y, hashedRand);
+            canGoDeeper = canGoDeeper(tw, y, hashedRand)
+                          && catacombLevels + 1 < TConfig.c.STRUCTURES_CATACOMBS_MAX_LEVELS;
             previousGen = gen;
             gen = new RoomLayoutGenerator(hashedRand, RoomLayout.RANDOM_BRUTEFORCE, numRooms, x, y, z, range);
             gen.setPathPopulator(new CatacombsPathPopulator(tw.getHashedRand(x, y, z, 2)));
@@ -141,8 +144,8 @@ public class CatacombsPopulator extends JigsawStructurePopulator {
 
                 if (room.getPop() instanceof CatacombsStairwayPopulator) {
                     CubeRoom stairwayBase = new CubeRoom(room.getWidthX(),
-                            room.getHeight(),
                             room.getWidthZ(),
+                            room.getHeight(),
                             room.getX(),
                             room.getY() - 15,
                             room.getZ()
@@ -153,8 +156,8 @@ public class CatacombsPopulator extends JigsawStructurePopulator {
                 }
                 else if (room.getPop() instanceof CatacombsDripstoneCavern) {
                     CubeRoom stairwayBase = new CubeRoom(room.getWidthX(),
-                            room.getHeight(),
                             room.getWidthZ(),
+                            room.getHeight(),
                             room.getX(),
                             room.getY() - 15,
                             room.getZ()
@@ -190,6 +193,7 @@ public class CatacombsPopulator extends JigsawStructurePopulator {
             ps.writer = new CavePathWriter(0f, 0f, 0f, 0, 2, 0);
             gen.calculateRoomPopulators(tw);
             state.roomPopulatorStates.add(gen);
+            catacombLevels++;
             //gen.fill(data, tw, Material.CAVE_AIR);
         }
         return state;

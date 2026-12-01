@@ -4,13 +4,14 @@ package org.terraform.command.contants;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
-import org.bukkit.World;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.terraform.coregen.bukkit.TerraformGenerator;
 import org.terraform.data.TerraformWorld;
 import org.terraform.main.TerraformGeneratorPlugin;
+import org.terraform.utils.GenUtils;
 
 import java.util.*;
 
@@ -124,13 +125,8 @@ public abstract class TerraCommand {
     }
 
     protected int getHighestY(@NotNull TerraformWorld tw, int x, int z) {
-        final World world = tw.getWorld();
-        for (int y = tw.maxY; y > tw.minY; y--) {
-            if (!world.getBlockAt(x, y, z).getType().isAir()) {
-                return y + 1;
-            }
-        }
-
-        return tw.minY;
+        // Not from the actual blocks, as that generates the chunk and isn't allowed
+        // on every thread
+        return Math.max(TerraformGenerator.seaLevel, GenUtils.getTransformedHeight(tw, x, z)) + 1;
     }
 }

@@ -568,7 +568,8 @@ public class BiomeSection {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof BiomeSection other) {
-            return this.tw.getName().equals(other.tw.getName())
+            // Not by name, as a world can be deleted and made again with another seed
+            return this.tw == other.tw
                    && this.x == other.x
                    && this.z == other.z;
         }

@@ -26,8 +26,8 @@ public class TerraformWorld {
     private final String worldName;
     private final long seed;
     private final @NotNull TerraformBukkitBlockPopulator bukkitBlockPopulator;
-    public int minY = 0;
-    public int maxY = 256;
+    public int minY = TerraformGeneratorPlugin.injector == null ? 0 : TerraformGeneratorPlugin.injector.getMinY();
+    public int maxY = TerraformGeneratorPlugin.injector == null ? 256 : TerraformGeneratorPlugin.injector.getMaxY();
 
     public TerraformWorld(String name, long seed) {
         TerraformGeneratorPlugin.logger.info("Creating TW instance: " + name + " - " + seed);
@@ -45,18 +45,14 @@ public class TerraformWorld {
         this.noiseCaveRegistry = new NoiseCaveRegistry(this);
     }
 
-    /**
-     * For multiverse. Ignores the cache entry.
-     */
-    public static @NotNull TerraformWorld forceOverrideSeed(@NotNull World world)
-    {
-        TerraformWorld tw = new TerraformWorld(world);
-        WORLDS.put(world.getName(), tw);
-        return tw;
-    }
-
     public static @NotNull TerraformWorld get(@NotNull World world) {
-        return WORLDS.computeIfAbsent(world.getName(), (k) -> new TerraformWorld(world));
+        TerraformWorld tw = WORLDS.get(world.getName());
+        if (tw != null && tw.seed == world.getSeed()) {
+            return tw;
+        }
+        // The seed can differ if the world was deleted and made again
+        return WORLDS.compute(world.getName(),
+                (k, old) -> old != null && old.seed == world.getSeed() ? old : new TerraformWorld(world));
     }
 
     public static @NotNull TerraformWorld get(String name, long seed) {
@@ -98,6 +94,13 @@ public class TerraformWorld {
             n.SetFrequency((float)TConfig.c.BIOME_MOUNTAINOUS_FREQUENCY);
             return n;
         });
+    }
+
+    /**
+     * Forgets this world, unless another instance has replaced it already.
+     */
+    public void forget() {
+        WORLDS.remove(worldName, this);
     }
 
     public long getSeed() {

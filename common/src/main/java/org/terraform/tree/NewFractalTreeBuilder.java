@@ -207,7 +207,7 @@ public class NewFractalTreeBuilder implements Cloneable {
             // Number of rotated cylindrical disks is length
 
             FastNoise noiseGen = NoiseCacheHandler.getNoise(tw,
-                    NoiseCacheHandler.NoiseCacheEntry.FRACTALTREES_BASE_NOISE,
+                    NoiseCacheHandler.NoiseCacheEntry.NEWFRACTALTREES_BASE_NOISE,
                     world -> {
                         FastNoise n = new FastNoise((int) world.getSeed());
                         n.SetNoiseType(FastNoise.NoiseType.SimplexFractal);

@@ -17,18 +17,18 @@ import org.terraform.utils.noise.FastNoise;
 import org.terraform.utils.noise.NoiseCacheHandler;
 import org.terraform.utils.noise.NoiseCacheHandler.NoiseCacheEntry;
 
+import java.util.Map;
 import java.util.Random;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class ErodedPlainsHandler extends BiomeHandler {
     static final BiomeHandler plainsHandler = BiomeBank.PLAINS.getHandler();
     static final boolean slabs = TConfig.c.MISC_USE_SLABS_TO_SMOOTH;
-    static BiomeBlender biomeBlender;
+    private static final Map<TerraformWorld, BiomeBlender> BLENDERS = new ConcurrentHashMap<>();
 
     private static @NotNull BiomeBlender getBiomeBlender(TerraformWorld tw) {
-        if (biomeBlender == null) {
-            biomeBlender = new BiomeBlender(tw, true, true).setRiverThreshold(4).setBlendBeaches(false);
-        }
-        return biomeBlender;
+        return BLENDERS.computeIfAbsent(tw,
+                w -> new BiomeBlender(w, true, true).setRiverThreshold(4).setBlendBeaches(false));
     }
 
     @Override

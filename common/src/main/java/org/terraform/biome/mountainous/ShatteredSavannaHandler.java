@@ -25,7 +25,9 @@ import org.terraform.utils.noise.FastNoise.NoiseType;
 import org.terraform.utils.noise.NoiseCacheHandler;
 import org.terraform.utils.noise.NoiseCacheHandler.NoiseCacheEntry;
 
+import java.util.Map;
 import java.util.Random;
+import java.util.concurrent.ConcurrentHashMap;
 
 
 /**
@@ -39,13 +41,11 @@ import java.util.Random;
  */
 public class ShatteredSavannaHandler extends AbstractMountainHandler {
 
-    static BiomeBlender biomeBlender;
+    private static final Map<TerraformWorld, BiomeBlender> BLENDERS = new ConcurrentHashMap<>();
 
     private static @NotNull BiomeBlender getBiomeBlender(TerraformWorld tw) {
-        if (biomeBlender == null) {
-            biomeBlender = new BiomeBlender(tw, true, true).setGridBlendingFactor(4).setSmoothBlendTowardsRivers(2);
-        }
-        return biomeBlender;
+        return BLENDERS.computeIfAbsent(tw,
+                w -> new BiomeBlender(w, true, true).setGridBlendingFactor(4).setSmoothBlendTowardsRivers(2));
     }
 
     @Override
@@ -97,7 +97,7 @@ public class ShatteredSavannaHandler extends AbstractMountainHandler {
             n.SetFrequency(0.02f);
             return n;
         });
-        FastNoise yScaleNoise = NoiseCacheHandler.getNoise(tw, NoiseCacheEntry.BIOME_SHATTERED_SAVANNANOISE, world -> {
+        FastNoise yScaleNoise = NoiseCacheHandler.getNoise(tw, NoiseCacheEntry.BIOME_SHATTERED_Y_SAVANNANOISE, world -> {
             FastNoise n = new FastNoise(tw.getHashedRand(982374, 18723, 1983701).nextInt());
             n.SetNoiseType(NoiseType.Simplex);
             n.SetFrequency(0.06f);

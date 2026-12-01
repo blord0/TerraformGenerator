@@ -70,7 +70,7 @@ public class BogRiverHandler extends BiomeHandler {
         int rawX = chunkX * 16 + x;
         int rawZ = chunkZ * 16 + z;
 
-        FastNoise sinkin = NoiseCacheHandler.getNoise(tw, NoiseCacheEntry.BIOME_MUDDYBOG_HEIGHTMAP, world -> {
+        FastNoise sinkin = NoiseCacheHandler.getNoise(tw, NoiseCacheEntry.BIOME_BOGRIVER_NOISE, world -> {
             FastNoise n = new FastNoise((int) tw.getSeed());
             n.SetNoiseType(NoiseType.SimplexFractal);
             n.SetFractalOctaves(4);

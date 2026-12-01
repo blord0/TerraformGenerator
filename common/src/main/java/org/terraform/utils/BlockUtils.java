@@ -675,7 +675,7 @@ public class BlockUtils {
     }
 
     public static void setDownUntilSolid(int x, int y, int z, @NotNull PopulatorDataAbstract data, Material... type) {
-        while (!data.getType(x, y, z).isSolid()) {
+        while (y > TerraformGeneratorPlugin.injector.getMinY() && !data.getType(x, y, z).isSolid()) {
             data.setType(x, y, z, GenUtils.randChoice(type));
             y--;
         }
@@ -1613,7 +1613,7 @@ public class BlockUtils {
                                           Material[] downTypes,
                                           Material... stairTypes)
     {
-        while (!start.isSolid()) {
+        while (start.getY() > TerraformGeneratorPlugin.injector.getMinY() && !start.isSolid()) {
             new StairBuilder(stairTypes).setFacing(extensionDir.getOppositeFace()).apply(start);
             BlockUtils.setDownUntilSolid(start.getX(), start.getY() - 1, start.getZ(), start.getPopData(), downTypes);
             start = start.getRelative(extensionDir).getDown();
@@ -1636,7 +1636,7 @@ public class BlockUtils {
                                                 Material... stairTypes)
     {
         int threshold = 5;
-        while (!start.isSolid()) {
+        while (start.getY() > TerraformGeneratorPlugin.injector.getMinY() && !start.isSolid()) {
 
             if (threshold == 0) {
                 extensionDir = BlockUtils.getTurnBlockFace(GenUtils.RANDOMIZER, extensionDir);

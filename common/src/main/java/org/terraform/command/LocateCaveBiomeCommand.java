@@ -6,6 +6,7 @@ import org.bukkit.block.Biome;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
+import org.terraform.biome.cavepopulators.MasterCavePopulatorDistributor;
 import org.terraform.biome.cavepopulators.cluster.CaveClusterRegistry;
 import org.terraform.biome.custombiomes.CustomBiomeType;
 import org.terraform.biome.cavepopulators.noisecluster.AbstractNoiseClusterPopulator;
@@ -24,7 +25,6 @@ import org.terraform.main.TerraformGeneratorPlugin;
 import org.terraform.main.config.TConfig;
 import org.terraform.structure.StructureLocator;
 import org.terraform.structure.ancientcity.AncientCityPopulator;
-import org.terraform.utils.GenUtils;
 import org.terraform.utils.version.V_26_2;
 import org.terraform.utils.version.Version;
 
@@ -355,10 +355,9 @@ public class LocateCaveBiomeCommand extends TerraCommand {
                     case 2 -> x -= NOISE_BLOCK_SKIP;
                     case 3 -> z += NOISE_BLOCK_SKIP;
                 }
-            }
-
-            if (visitor.visit(x, z)) {
-                return;
+                if (visitor.visit(x, z)) {
+                    return;
+                }
             }
             iter++;
         }
@@ -437,11 +436,10 @@ public class LocateCaveBiomeCommand extends TerraCommand {
                     case 2 -> cx -= 1;
                     case 3 -> cz += 1;
                 }
-            }
-
-            hit = checkGridChunk(tw, type, cx, cz);
-            if (hit != null) {
-                return hit;
+                hit = checkGridChunk(tw, type, cx, cz);
+                if (hit != null) {
+                    return hit;
+                }
             }
             iter++;
         }
@@ -450,13 +448,7 @@ public class LocateCaveBiomeCommand extends TerraCommand {
     }
 
     private CoordPair checkGridChunk(@NotNull TerraformWorld tw, @NotNull CaveClusterRegistry type, int chunkX, int chunkZ) {
-        CoordPair[] positions = GenUtils.vectorRandomObjectPositions(
-                tw.getHashedRand(chunkX, type.getHashSeed(), chunkZ).nextInt(9999999),
-                chunkX,
-                chunkZ,
-                type.getSeparation(),
-                type.getPertub()
-        );
+        CoordPair[] positions = MasterCavePopulatorDistributor.getClusterPositions(tw, type, chunkX, chunkZ);
         return positions.length > 0 ? positions[0] : null;
     }
 

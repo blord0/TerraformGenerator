@@ -1,5 +1,6 @@
 package org.terraform.coregen;
 
+import org.jetbrains.annotations.NotNull;
 import org.terraform.biome.BiomeBank;
 import org.terraform.data.TerraformWorld;
 import org.terraform.main.TerraformGeneratorPlugin;
@@ -29,7 +30,10 @@ public class ChunkCache {
      */
     float[] heightMapCache;
     short[] highestGroundCache;
-    short[] transformedGroundCache;
+    // Replaced as a whole once every column is done, so that other threads
+    // never see heights that are still being worked out.
+    private volatile short[] transformedGroundCache;
+    private volatile boolean transformedHeightsFilled = false;
     float[] yBarrierNoiseCache;
 
     CompressedChunkBools solids;
@@ -43,6 +47,41 @@ public class ChunkCache {
         this.chunkX = chunkX;
         this.chunkZ = chunkZ;
         initInternalCache();
+    }
+
+    private ChunkCache(@NotNull ChunkCache shared) {
+        this.tw = shared.tw;
+        this.chunkX = shared.chunkX;
+        this.chunkZ = shared.chunkZ;
+        heightMapCache = shared.heightMapCache;
+        highestGroundCache = shared.highestGroundCache;
+        yBarrierNoiseCache = shared.yBarrierNoiseCache;
+        solids = shared.solids;
+        biomeCache = shared.biomeCache;
+        transformedGroundCache = new short[256];
+        Arrays.fill(transformedGroundCache, (short) CHUNKCACHE_INVAL);
+    }
+
+    /**
+     * @return a view of this cache to work transformed heights out in. It shares
+     * everything else. Call {@link #publishTransformedHeights} when it's done.
+     */
+    public @NotNull ChunkCache newHeightWorkspace() {
+        return new ChunkCache(this);
+    }
+
+    /**
+     * @param overwrite whether to replace heights that were already published
+     */
+    public synchronized void publishTransformedHeights(@NotNull ChunkCache workspace, boolean overwrite) {
+        if (overwrite || !transformedHeightsFilled) {
+            transformedGroundCache = workspace.transformedGroundCache;
+            transformedHeightsFilled = true;
+        }
+    }
+
+    public boolean areTransformedHeightsFilled() {
+        return transformedHeightsFilled;
     }
 
     private void initInternalCache() {

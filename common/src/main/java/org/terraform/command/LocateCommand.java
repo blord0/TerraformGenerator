@@ -81,7 +81,7 @@ public class LocateCommand extends TerraCommand implements Listener {
         StructurePopulator spop = (StructurePopulator) params.get(0); // TODO: Get populator by name
         int skip = params.size() == 2 ? (int) params.get(1) : 0;
 
-        if (!spop.isEnabled() && !(spop instanceof StrongholdPopulator)) {
+        if (!spop.isEnabled()) {
             p.sendMessage(LangOpt.COMMAND_LOCATE_STRUCTURE_NOT_ENABLED.parse());
             return;
         }
@@ -167,7 +167,7 @@ public class LocateCommand extends TerraCommand implements Listener {
         final UUID uuid = p.getUniqueId();
 
         if (loc == null) {
-            syncSendMessage(uuid, ChatColor.RED + "Failed to find structure. Somehow.");
+            syncSendMessage(uuid, ChatColor.RED + "Could not find this structure.");
             return;
         }
         //getHighestY was invoking terrain generation. Use Heightmap instead.

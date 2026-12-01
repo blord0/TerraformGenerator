@@ -44,7 +44,7 @@ public enum Version {
 
     //Man what the fuck is this now
     public String getSchematicHeader(){
-        return this.toString().replace("v1_","").replace("_",".");
+        return this.toString().replaceFirst("^v(1_)?", "").replace("_", ".");
     }
 
     public String getPackName(){

@@ -96,7 +96,7 @@ public class MasterCavePopulatorDistributor {
         ChunkCache cache = TerraformGenerator.getCache(tw, chunkX, chunkZ);
         // The entry may have been dropped and made again since this chunk's
         // terrain generated, so make sure the heights and cave map are there
-        if (cache.getTransformedHeight(0, 0) == TerraformGeneratorPlugin.injector.getMinY() - 1) {
+        if (!cache.areTransformedHeightsFilled()) {
             TerraformGenerator.buildFilledCache(tw, chunkX, chunkZ, cache);
         }
         TerraformGenerator.ensureCaveSolids(tw, chunkX, chunkZ, cache);
@@ -125,6 +125,7 @@ public class MasterCavePopulatorDistributor {
                             data,
                             clusters.get(new CoordPair(x, z)),
                             cache,
+                            biomeWriter,
                             x,
                             z
                     );
@@ -144,6 +145,7 @@ public class MasterCavePopulatorDistributor {
                                 @NotNull PopulatorDataAbstract data,
                                 @Nullable ClusterSpawn cluster,
                                 @NotNull ChunkCache cache,
+                                @Nullable PopulatorDataICABiomeWriterAbstract biomeWriter,
                                 int x,
                                 int z)
     {
@@ -166,12 +168,6 @@ public class MasterCavePopulatorDistributor {
 
             SimpleBlock ceil = new SimpleBlock(data, x, pair.x(), z); // non-solid
             SimpleBlock floor = new SimpleBlock(data, x, pair.z(), z); // solid
-
-            // If this is wet, don't touch it.
-            // Don't populate inside amethysts
-            if (isWetOrAmethyst(ceil, floor)) {
-                continue;
-            }
 
             AbstractCavePopulator pop = null;
 
@@ -205,6 +201,16 @@ public class MasterCavePopulatorDistributor {
             if(!(pop instanceof AbstractCaveClusterPopulator)
                 && !TConfig.c.FEATURE_CAVEDECORATORS_ENABLED)
                 pop = new EmptyCavePopulator();
+
+            if (biomeWriter != null && pop instanceof AbstractNoiseClusterPopulator noiseCluster) {
+                noiseCluster.applyBiome(biomeWriter, x, pair.z(), pair.x(), z);
+            }
+
+            // If this is wet, don't touch it.
+            // Don't populate inside amethysts
+            if (isWetOrAmethyst(ceil, floor)) {
+                continue;
+            }
 
             pop.populate(tw, random, ceil, floor);
 
@@ -385,16 +391,7 @@ public class MasterCavePopulatorDistributor {
         // Decides which cluster wins when two land on the same spot
         Random rand = new Random(GenerationRandom.seedFor(tw, GenerationRandom.CAVE_CLUSTER, chunkX, 1, chunkZ));
         for (CaveClusterRegistry type : CaveClusterRegistry.values()) {
-            CoordPair[] positions = GenUtils.vectorRandomObjectPositions(tw.getHashedRand(
-                            chunkX,
-                            type.getHashSeed(),
-                            chunkZ
-                    ).nextInt(9999999),
-                    chunkX,
-                    chunkZ,
-                    type.getSeparation(),
-                    type.getPertub()
-            );
+            CoordPair[] positions = getClusterPositions(tw, type, chunkX, chunkZ);
             for (CoordPair pos : positions) {
                 if (locs.containsKey(pos))
                 // give a chance to replace the old one
@@ -479,5 +476,23 @@ public class MasterCavePopulatorDistributor {
         }
 
         return list;
+    }
+
+    /**
+     * @return where clusters of this type can be in this chunk
+     */
+    public static CoordPair @NotNull [] getClusterPositions(@NotNull TerraformWorld tw,
+                                                            @NotNull CaveClusterRegistry type,
+                                                            int chunkX,
+                                                            int chunkZ)
+    {
+        // The seed must be the same in every chunk, or chunks would disagree
+        // on where a cluster is moved to
+        return GenUtils.vectorRandomObjectPositions(tw.getHashedRand(0, type.getHashSeed(), 0).nextInt(9999999),
+                chunkX,
+                chunkZ,
+                type.getSeparation(),
+                type.getPertub() * type.getSeparation()
+        );
     }
 }

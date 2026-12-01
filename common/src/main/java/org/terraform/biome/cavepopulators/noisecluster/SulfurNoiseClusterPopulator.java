@@ -6,7 +6,6 @@ import org.jetbrains.annotations.NotNull;
 import org.terraform.coregen.populatordata.PopulatorDataICABiomeWriterAbstract;
 import org.terraform.data.SimpleBlock;
 import org.terraform.data.TerraformWorld;
-import org.terraform.main.TerraformGeneratorPlugin;
 import org.terraform.main.config.TConfig;
 import org.terraform.utils.BlockUtils;
 import org.terraform.utils.GenUtils;
@@ -109,15 +108,6 @@ public class SulfurNoiseClusterPopulator extends AbstractNoiseClusterPopulator{
             target = target.getUp();
         }
 
-        // =========================
-        // Biome Setter
-        // =========================
-        if (TerraformGeneratorPlugin.injector.getICAData(ceil.getPopData()) instanceof PopulatorDataICABiomeWriterAbstract data) {
-            while (floor.getY() < ceil.getY()) {
-                data.setBiome(floor.getX(), floor.getY(), floor.getZ(), V_26_2.SULFUR_CAVES);
-                floor = floor.getUp();
-            }
-        }
 
         // =========================
         // Surface vents
@@ -241,5 +231,12 @@ public class SulfurNoiseClusterPopulator extends AbstractNoiseClusterPopulator{
                     else cons.downPillar(cons.getY()-waterY,Material.TUFF);
                 });
 
+    }
+
+    @Override
+    public void applyBiome(@NotNull PopulatorDataICABiomeWriterAbstract data, int x, int floorY, int ceilY, int z) {
+        for (int y = floorY; y < ceilY; y++) {
+            data.setBiome(x, y, z, V_26_2.SULFUR_CAVES);
+        }
     }
 }

@@ -31,7 +31,6 @@ import java.util.Objects;
 import java.util.Random;
 
 public class OutpostPopulator extends SingleMegaChunkStructurePopulator {
-    private Material[] stakeGravel;
 
     private static void setupPillagerSpawns(@NotNull PopulatorDataAbstract data, int x, int y, int z) {
         int i = -5;
@@ -88,7 +87,7 @@ public class OutpostPopulator extends SingleMegaChunkStructurePopulator {
 
             BiomeBank biome = tw.getBiomeBank(x, z);
 
-            stakeGravel = new Material[] {Material.COBBLESTONE, Material.STONE, Material.ANDESITE, Material.GRAVEL};
+            Material[] stakeGravel = {Material.COBBLESTONE, Material.STONE, Material.ANDESITE, Material.GRAVEL};
 
             if (biome == BiomeBank.BADLANDS) {
                 stakeGravel = new Material[] {
@@ -101,7 +100,7 @@ public class OutpostPopulator extends SingleMegaChunkStructurePopulator {
             }
 
 
-            spawnStakes(random, new SimpleBlock(data, x, y, z), biome);
+            spawnStakes(random, new SimpleBlock(data, x, y, z), biome, stakeGravel);
 
             TerraSchematic outpostBase = TerraSchematic.load("outpost/outpostbase1", new SimpleBlock(data, x, y, z));
             outpostBase.parser = new OutpostSchematicParser(biome, random, data, y - 1);
@@ -171,7 +170,11 @@ public class OutpostPopulator extends SingleMegaChunkStructurePopulator {
      * Spawns the surrounding stakes. Additionally, will raise ground levels up
      * with wood planks to make structures less floaty.
      */
-    public void spawnStakes(@NotNull Random rand, @NotNull SimpleBlock center, @NotNull BiomeBank bank) {
+    public void spawnStakes(@NotNull Random rand,
+                            @NotNull SimpleBlock center,
+                            @NotNull BiomeBank bank,
+                            Material... stakeGravel)
+    {
         int radius = 40;
         Material planksMat = WoodUtils.getWoodForBiome(bank, WoodType.PLANKS);
 

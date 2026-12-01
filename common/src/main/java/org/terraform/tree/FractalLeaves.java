@@ -32,7 +32,7 @@ public class FractalLeaves implements Cloneable {
      * Used for caching leaves that are already processed.
      * Meant to be cleared when a new tree begins using the class.
      */
-    private final HashSet<SimpleBlock> occupiedLeaves = new LinkedHashSet<>();
+    private HashSet<SimpleBlock> occupiedLeaves = new LinkedHashSet<>();
     public float radiusX = 4;
     public float radiusY = 2;
     public int numYSegments = 5;
@@ -458,6 +458,9 @@ public class FractalLeaves implements Cloneable {
 
     @Override
     public FractalLeaves clone() throws CloneNotSupportedException {
-        return (FractalLeaves) super.clone();
+        FractalLeaves cl = (FractalLeaves) super.clone();
+        // Trees on other threads use copies of the same leaves
+        cl.occupiedLeaves = new LinkedHashSet<>();
+        return cl;
     }
 }

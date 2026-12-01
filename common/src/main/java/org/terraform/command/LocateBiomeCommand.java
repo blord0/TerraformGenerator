@@ -149,6 +149,7 @@ public class LocateBiomeCommand extends TerraCommand {
                 location = GenUtils.locateHeightDependentBiome(tw, b, new Vector2f(x, z), 5000, 25);
                 if (location == null) {
                     syncSendMessage(p, LangOpt.COMMAND_LOCATEBIOME_NOT_IN_5000.parse());
+                    return;
                 }
             }
             else {
@@ -162,6 +163,9 @@ public class LocateBiomeCommand extends TerraCommand {
                 final String message = LangOpt.COMMAND_LOCATE_LOCATE_COORDS.parse("%x%", x + "", "%z%", z + "");
 
                 syncSendMessage(p, message, x, getHighestY(tw, x, z), z);
+            }
+            else if (BiomeBank.isBiomeEnabled(b)) {
+                syncSendMessage(p, LangOpt.COMMAND_LOCATEBIOME_NOT_FOUND.parse());
             }
             else {
                 syncSendMessage(p, LangOpt.COMMAND_LOCATEBIOME_DISABLED.parse());

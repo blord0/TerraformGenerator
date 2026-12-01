@@ -87,7 +87,7 @@ public class RoomLayoutGenerator {
         this.lowerBound = new int[] {centX - range / 2, centZ - range / 2};
     }
 
-    public @NotNull PathState getOrCalculatePathState(@NotNull TerraformWorld tw) {
+    public synchronized @NotNull PathState getOrCalculatePathState(@NotNull TerraformWorld tw) {
         if (pathState == null) {
             pathState = new PathState(this, tw);
         }

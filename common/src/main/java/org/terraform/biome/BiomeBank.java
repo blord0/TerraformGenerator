@@ -415,6 +415,7 @@ public enum BiomeBank {
     );
     // public static final BiomeBank[] VALUES = values();
     public static boolean debugPrint = false;
+    private static @Nullable BiomeBank forcedBiome = null;
     public static @Nullable BiomeBank singleLand = null;
     public static @Nullable BiomeBank singleOcean = null;
     public static @Nullable BiomeBank singleDeepOcean = null;
@@ -648,6 +649,15 @@ public enum BiomeBank {
 
     public static void initSinglesConfig() {
         try {
+            forcedBiome = BiomeBank.valueOf(TConfig.c.BIOME_FORCED_BIOME.toUpperCase(Locale.ENGLISH));
+        }
+        catch (IllegalArgumentException e) {
+            if (TConfig.c.BIOME_FORCE_RADIUS > 0)
+                TerraformGeneratorPlugin.logger.error("Unknown forced biome, ignoring it: "
+                                                      + TConfig.c.BIOME_FORCED_BIOME);
+            forcedBiome = null;
+        }
+        try {
             singleLand = BiomeBank.valueOf(TConfig.c.BIOME_SINGLE_TERRESTRIAL_TYPE
                                                                                 .toUpperCase(Locale.ENGLISH));
         }
@@ -741,7 +751,7 @@ public enum BiomeBank {
      * Used to get a biomebank from temperature and moisture values.
      */
     public static @NotNull BiomeBank selectBiome(@NotNull BiomeSection section, double temperature, double moisture) {
-        if(TConfig.c.BIOME_FORCE_RADIUS > 0){
+        if (forcedBiome != null && TConfig.c.BIOME_FORCE_RADIUS > 0) {
             CoordPair lowerZoneBound = new CoordPair(
                     (-TConfig.c.BIOME_FORCE_RADIUS)>>BiomeSection.bitshifts,
                     (-TConfig.c.BIOME_FORCE_RADIUS)>>BiomeSection.bitshifts);
@@ -753,7 +763,7 @@ public enum BiomeBank {
                 && lowerZoneBound.z() <= section.getZ()
                && section.getZ() <= upperZoneBound.z())
             {
-                return BiomeBank.valueOf(TConfig.c.BIOME_FORCED_BIOME);
+                return forcedBiome;
             }
         }
 

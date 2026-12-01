@@ -60,7 +60,10 @@ public class TerraformGenerator extends ChunkGenerator {
         // chunk asks for it first, and doesn't eat into that chunk's numbers
         Random previous = GenerationRandom.enter(tw, GenerationRandom.TERRAIN_CACHE, chunkX, chunkZ);
         try {
-            buildFilledCacheScoped(tw, chunkX, chunkZ, cache);
+            ChunkCache workspace = cache.newHeightWorkspace();
+            buildFilledCacheScoped(tw, chunkX, chunkZ, workspace);
+            // generateNoise may have finished in the meantime, and its heights come first
+            cache.publishTransformedHeights(workspace, false);
         }
         finally {
             GenerationRandom.exit(previous);
@@ -213,7 +216,11 @@ public class TerraformGenerator extends ChunkGenerator {
         TerraformWorld tw = TerraformWorld.get(worldInfo.getName(), worldInfo.getSeed());
         Random previous = GenerationRandom.enter(tw, GenerationRandom.TERRAIN, chunkX, chunkZ);
         try {
-            generateNoiseScoped(tw, dontCareRandom, chunkX, chunkZ, chunkData);
+            ChunkCache cache = getCache(tw, chunkX, chunkZ);
+            ChunkCache workspace = cache.newHeightWorkspace();
+            generateNoiseScoped(tw, dontCareRandom, chunkX, chunkZ, chunkData, workspace);
+            cache.publishTransformedHeights(workspace, true);
+            cache.markSolidsFilled();
         }
         finally {
             GenerationRandom.exit(previous);
@@ -224,10 +231,9 @@ public class TerraformGenerator extends ChunkGenerator {
                                      @NotNull Random dontCareRandom,
                                      int chunkX,
                                      int chunkZ,
-                                     @NotNull ChunkData chunkData)
+                                     @NotNull ChunkData chunkData,
+                                     @NotNull ChunkCache cache)
     {
-        ChunkCache cache = getCache(tw, chunkX, chunkZ);
-
         // For transformation ONLY
         Random transformRandom = tw.getHashedRand(chunkX, chunkZ, 31278);
 
@@ -319,7 +325,6 @@ public class TerraformGenerator extends ChunkGenerator {
         // After this whole song and dance, place bedrock in one operation
         chunkData.setRegion(0,TerraformGeneratorPlugin.injector.getMinY(), 0,
                 16,TerraformGeneratorPlugin.injector.getMinY()+1, 16, CommonMat.BEDROCK);
-        cache.markSolidsFilled();
     }
 
     /**

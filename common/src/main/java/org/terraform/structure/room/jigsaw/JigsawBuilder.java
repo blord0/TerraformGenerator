@@ -298,13 +298,16 @@ public class JigsawBuilder {
             if (toRemove.contains(piece)) {
                 it.remove();
             }
-            else if (piece.getRoom().getSimpleLocation().equals(entrance.getRoom().getSimpleLocation())
+            else if (entrance != null
+                     && piece.getRoom().getSimpleLocation().equals(entrance.getRoom().getSimpleLocation())
                      && piece.getRotation() == entrance.getRotation())
             {
                 it.remove();
             }
         }
-        overlapperPieces.add(entrance);
+        if (entrance != null) {
+            overlapperPieces.add(entrance);
+        }
     }
 
     public boolean canPlaceEntrance(SimpleLocation pieceLoc) {

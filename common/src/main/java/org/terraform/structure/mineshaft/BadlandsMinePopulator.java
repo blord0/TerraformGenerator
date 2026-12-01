@@ -60,7 +60,7 @@ public class BadlandsMinePopulator extends JigsawStructurePopulator {
 
     private boolean rollSpawnRatio(@NotNull TerraformWorld tw, int chunkX, int chunkZ) {
         return GenUtils.chance(tw.getHashedRand(chunkX, chunkZ, 12222),
-                (int) (TConfig.c.STRUCTURES_MINESHAFT_SPAWNRATIO * 10000),
+                (int) (TConfig.c.STRUCTURES_BADLANDS_MINE_SPAWNRATIO * 10000),
                 10000
         );
     }

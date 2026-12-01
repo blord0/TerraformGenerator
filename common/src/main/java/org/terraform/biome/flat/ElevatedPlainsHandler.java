@@ -21,7 +21,9 @@ import org.terraform.tree.FractalTypes;
 import org.terraform.utils.BlockUtils;
 import org.terraform.utils.GenUtils;
 
+import java.util.Map;
 import java.util.Random;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class ElevatedPlainsHandler extends BiomeHandler {
     private static final Material[] rocks = new Material[] {
@@ -41,13 +43,11 @@ public class ElevatedPlainsHandler extends BiomeHandler {
             Material.DIORITE,
             Material.DIORITE
     };
-    static BiomeBlender biomeBlender;
+    private static final Map<TerraformWorld, BiomeBlender> BLENDERS = new ConcurrentHashMap<>();
 
     private static @NotNull BiomeBlender getBiomeBlender(TerraformWorld tw) {
-        if (biomeBlender == null) {
-            biomeBlender = new BiomeBlender(tw, true, true).setRiverThreshold(4).setBlendBeaches(false);
-        }
-        return biomeBlender;
+        return BLENDERS.computeIfAbsent(tw,
+                w -> new BiomeBlender(w, true, true).setRiverThreshold(4).setBlendBeaches(false));
     }
 
     @Override

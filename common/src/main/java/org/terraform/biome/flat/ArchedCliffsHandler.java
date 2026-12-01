@@ -28,20 +28,20 @@ import org.terraform.utils.noise.NoiseCacheHandler;
 import org.terraform.utils.noise.NoiseCacheHandler.NoiseCacheEntry;
 
 import java.util.EnumSet;
+import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class ArchedCliffsHandler extends BiomeHandler {
-    static BiomeBlender biomeBlender;
-
     /**
      * Might want to phase this out
      */
+    private static final Map<TerraformWorld, BiomeBlender> BLENDERS = new ConcurrentHashMap<>();
+
     private static @NotNull BiomeBlender getBiomeBlender(TerraformWorld tw) {
-        if (biomeBlender == null) {
-            biomeBlender = new BiomeBlender(tw, true, true).setGridBlendingFactor(4).setSmoothBlendTowardsRivers(4);
-        }
-        return biomeBlender;
+        return BLENDERS.computeIfAbsent(tw,
+                w -> new BiomeBlender(w, true, true).setGridBlendingFactor(4).setSmoothBlendTowardsRivers(4));
     }
 
     @Override

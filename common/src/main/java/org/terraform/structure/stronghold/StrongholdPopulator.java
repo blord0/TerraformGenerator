@@ -16,12 +16,13 @@ import org.terraform.structure.room.RoomLayoutGenerator;
 import org.terraform.utils.GenUtils;
 import org.terraform.utils.MazeSpawner;
 
-import java.util.HashMap;
+import java.util.Map;
 import java.util.Random;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class StrongholdPopulator extends SingleMegaChunkStructurePopulator {
     private static boolean debugSpawnMessage = false;
-    private static final HashMap<TerraformWorld,CoordPair[]> POSITIONS = new HashMap<>();
+    private static final Map<TerraformWorld, CoordPair[]> POSITIONS = new ConcurrentHashMap<>();
 
     /**
      * @return x, z coords on the circumference of
@@ -35,7 +36,7 @@ public class StrongholdPopulator extends SingleMegaChunkStructurePopulator {
     }
 
     public CoordPair[] strongholdPositions(@NotNull TerraformWorld tw) {
-        if (!POSITIONS.containsKey(tw)) {
+        return POSITIONS.computeIfAbsent(tw, w -> {
             CoordPair[] positions = new CoordPair[3 + 6 + 10 + 15 + 21 + 28 + 36 + 9];
             int pos = 0;
             int radius = 1408;
@@ -84,9 +85,8 @@ public class StrongholdPopulator extends SingleMegaChunkStructurePopulator {
                 positions[pos++] = randomCircleCoords(rand, radius);
             }
             // TerraformGeneratorPlugin.logger.debug("s-pop-8");
-            POSITIONS.put(tw,positions);
-        }
-        return POSITIONS.get(tw);
+            return positions;
+        });
     }
 
 

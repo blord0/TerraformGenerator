@@ -132,13 +132,11 @@ public class BlueshroomNoiseClusterPopulator extends AbstractNoiseClusterPopulat
                 BlockFace.WEST, BlockFace.DOWN
         }, Material.WATER))
         {
-            applyBiome(ceil, floor);
             return;
         }
 
         if (BlockUtils.isWet(floor.getUp())) {
             floor.setType(Material.CLAY);
-            applyBiome(ceil, floor);
             return;
         }
 
@@ -150,8 +148,6 @@ public class BlueshroomNoiseClusterPopulator extends AbstractNoiseClusterPopulat
         // Wall decorations
         // =========================
         decorateWalls(random, patches, ceil, floor);
-
-        applyBiome(ceil, floor);
     }
 
     /**
@@ -464,6 +460,19 @@ public class BlueshroomNoiseClusterPopulator extends AbstractNoiseClusterPopulat
                                                                            : Material.CAVE_VINES_PLANT);
             vines.setBerries(random.nextInt(3) != 0);
             top.getDown(i).setBlockData(vines);
+        }
+    }
+
+    @Override
+    public void applyBiome(@NotNull PopulatorDataICABiomeWriterAbstract data, int x, int floorY, int ceilY, int z) {
+        if (ceilY - floorY < MIN_CAVE_HEIGHT) {
+            for (int y = floorY; y < ceilY; y++) {
+                data.setBiome(x, y, z, Biome.LUSH_CAVES);
+            }
+            return;
+        }
+        for (int y = floorY; y <= ceilY; y++) {
+            data.setBiome(x, y, z, CustomBiomeType.BLUESHROOM_CAVES, Biome.MUSHROOM_FIELDS);
         }
     }
 

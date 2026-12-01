@@ -1,9 +1,11 @@
 package org.terraform.structure;
 
+import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.terraform.biome.BiomeBank;
 import org.terraform.data.CoordPair;
 import org.terraform.data.MegaChunk;
@@ -14,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.TimeUnit;
 
 /**
  * This hasn't been migrated to the new cache system, because it's uniquely a pain in the
@@ -21,10 +24,20 @@ import java.util.Objects;
  */
 public class StructureLocator {
 
-    private static final int[] TIMEDOUT = new int[] {-7, 13};
+    /**
+     * Searches that timed out, so that they aren't repeated straight away.
+     * These expire because the timeout is wall clock based, so a lag spike
+     * can time out a search that would normally succeed.
+     */
+    private static final Cache<StructureLocatorKey, Boolean> TIMEDOUT_CACHE = CacheBuilder.newBuilder()
+                                                                                          .maximumSize(300)
+                                                                                          .expireAfterWrite(5, TimeUnit.MINUTES)
+                                                                                          .build();
     private static final LoadingCache<StructureLocatorKey, int[]> STRUCTURELOCATION_CACHE = CacheBuilder.newBuilder()
                                                                                                         .maximumSize(300)
                                                                                                         .build(new StructureLocatorCacheLoader());
+    private static final int MAX_RADIUS = 100;
+
     public static int[] locateMultiMegaChunkStructure(TerraformWorld tw,
                                                       @NotNull MegaChunk center,
                                                       @NotNull MultiMegaChunkStructurePopulator populator,
@@ -42,18 +55,17 @@ public class StructureLocator {
         if (!populator.isEnabled()) {
             return null;
         }
-        StructureLocatorKey cacheKey = new StructureLocatorKey(center, tw, populator,skip);
+        StructureLocatorKey cacheKey = new StructureLocatorKey(center, tw, populator.getClass(), skip);
 
         // Do not use the cache if timeout is -1.
         // /terra locate should keep re-running this code for debug purposes.
         if (timeoutMillis != -1) {
             int[] coords = STRUCTURELOCATION_CACHE.getIfPresent(cacheKey);
             if (coords != null) {
-                // Query timed out before. Don't try again.
-                if (coords[0] == TIMEDOUT[0] && coords[1] == TIMEDOUT[1]) {
-                    return null;
-                }
                 return coords;
+            }
+            if (TIMEDOUT_CACHE.getIfPresent(cacheKey) != null) {
+                return null;
             }
         }
         long currentTimeMillis = System.currentTimeMillis();
@@ -67,8 +79,7 @@ public class StructureLocator {
             for (MegaChunk mc : getSurroundingChunks(center, radius)) {
                 // Timeout catcher
                 if (timeoutMillis != -1 && System.currentTimeMillis() - currentTimeMillis > timeoutMillis) {
-                    STRUCTURELOCATION_CACHE.put(cacheKey, TIMEDOUT);
-                    break;
+                    return giveUp(cacheKey, timeoutMillis);
                 }
                 for (int[] coords : populator.getCoordsFromMegaChunk(tw, mc)) {
                     if (coords == null) {
@@ -96,6 +107,10 @@ public class StructureLocator {
                 }
             }
             radius++;
+            // Some structures can't spawn at all with some configs
+            if (!found && radius > MAX_RADIUS) {
+                return giveUp(cacheKey, timeoutMillis);
+            }
         }
         STRUCTURELOCATION_CACHE.put(cacheKey, new int[] {blockX, blockZ});
         return new int[] {blockX, blockZ};
@@ -122,7 +137,7 @@ public class StructureLocator {
             return null;
         }
 
-        StructureLocatorKey cacheKey = new StructureLocatorKey(center, tw, populator,0);
+        StructureLocatorKey cacheKey = new StructureLocatorKey(center, tw, populator.getClass(), 0);
 
         // Do not use the cache if timeout is -1.
         // /terra locate should keep re-running this code for debug purposes.
@@ -132,11 +147,10 @@ public class StructureLocator {
         if (timeoutMillis != -1) {
             int[] coords = STRUCTURELOCATION_CACHE.getIfPresent(cacheKey);
             if (coords != null) {
-                // Query timed out before. Don't try again.
-                if (coords[0] == TIMEDOUT[0] && coords[1] == TIMEDOUT[1]) {
-                    return null;
-                }
                 return coords;
+            }
+            if (TIMEDOUT_CACHE.getIfPresent(cacheKey) != null) {
+                return null;
             }
         }
         long currentTimeMillis = System.currentTimeMillis();
@@ -151,8 +165,7 @@ public class StructureLocator {
             for (MegaChunk mc : getSurroundingChunks(center, radius)) {
                 // Timeout catcher
                 if (timeoutMillis != -1 && System.currentTimeMillis() - currentTimeMillis > timeoutMillis) {
-                    STRUCTURELOCATION_CACHE.put(cacheKey, TIMEDOUT);
-                    break;
+                    return giveUp(cacheKey, timeoutMillis);
                 }
                 if (lowerBound == null) {
                     lowerBound = mc;
@@ -213,10 +226,21 @@ public class StructureLocator {
                 }
             }
             radius++;
+            // Some structures can't spawn at all with some configs
+            if (!found && radius > MAX_RADIUS) {
+                return giveUp(cacheKey, timeoutMillis);
+            }
 
         }
         STRUCTURELOCATION_CACHE.put(cacheKey, new int[] {blockX, blockZ});
         return new int[] {blockX, blockZ};
+    }
+
+    private static int @Nullable [] giveUp(@NotNull StructureLocatorKey cacheKey, int timeoutMillis) {
+        if (timeoutMillis != -1) {
+            TIMEDOUT_CACHE.put(cacheKey, true);
+        }
+        return null;
     }
 
     private static @NotNull Collection<MegaChunk> getSurroundingChunks(@NotNull MegaChunk center, int radius) {
@@ -258,7 +282,12 @@ public class StructureLocator {
         }
     }
 
-    private record StructureLocatorKey(MegaChunk mc, TerraformWorld tw, StructurePopulator pop, int skip) {
+    // Keyed on the class, as callers create a new populator for every search.
+    private record StructureLocatorKey(MegaChunk mc,
+                                       TerraformWorld tw,
+                                       Class<? extends StructurePopulator> pop,
+                                       int skip)
+    {
     }
 
 }

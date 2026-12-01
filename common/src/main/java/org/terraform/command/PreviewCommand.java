@@ -161,6 +161,8 @@ public class PreviewCommand extends TerraCommand {
         final BufferedImage img;
         final int chunkX, chunkZ, maxX, maxY;
         private final int[][] maxHeights = new int[16][16];
+        private final Material[][][] types = new Material[16][16][TerraformGeneratorPlugin.injector.getMaxY()
+                                                                 - TerraformGeneratorPlugin.injector.getMinY()];
 
         private ImageChunkData(BufferedImage img, int chunkX, int chunkZ, int maxX, int maxY) {
             this.img = img;
@@ -170,10 +172,18 @@ public class PreviewCommand extends TerraCommand {
             this.maxX = maxX;
         }
 
+        private boolean isOutside(int y) {
+            return y < TerraformGeneratorPlugin.injector.getMinY() || y >= TerraformGeneratorPlugin.injector.getMaxY();
+        }
+
         // We only care about this one.
         // x,z in [0,15]
         @Override
         public void setBlock(int x, int y, int z, @NotNull Material material) {
+            if (isOutside(y)) {
+                return;
+            }
+            types[x][z][y - TerraformGeneratorPlugin.injector.getMinY()] = material;
             Color col;
             switch (material) {
                 case STONE -> col = Color.LIGHT_GRAY;
@@ -207,8 +217,8 @@ public class PreviewCommand extends TerraCommand {
         }
 
         @Override
-        public void setBlock(int i, int i1, int i2, @NotNull BlockData blockData) {
-
+        public void setBlock(int x, int y, int z, @NotNull BlockData blockData) {
+            setBlock(x, y, z, blockData.getMaterial());
         }
 
         @Override
@@ -223,8 +233,12 @@ public class PreviewCommand extends TerraCommand {
 
         @NotNull
         @Override
-        public Material getType(int i, int i1, int i2) {
-            return null;
+        public Material getType(int x, int y, int z) {
+            if (isOutside(y)) {
+                return Material.AIR;
+            }
+            Material type = types[x][z][y - TerraformGeneratorPlugin.injector.getMinY()];
+            return type == null ? Material.AIR : type;
         }
 
         @NotNull
@@ -246,8 +260,14 @@ public class PreviewCommand extends TerraCommand {
         }
 
         @Override
-        public void setRegion(int i, int i1, int i2, int i3, int i4, int i5, @NotNull Material material) {
-
+        public void setRegion(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, @NotNull Material material) {
+            for (int x = minX; x < maxX; x++) {
+                for (int z = minZ; z < maxZ; z++) {
+                    for (int y = minY; y < maxY; y++) {
+                        setBlock(x, y, z, material);
+                    }
+                }
+            }
         }
 
         @Override
