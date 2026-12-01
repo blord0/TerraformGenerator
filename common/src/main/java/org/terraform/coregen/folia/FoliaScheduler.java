@@ -23,6 +23,11 @@ public class FoliaScheduler implements AbstractScheduler {
     }
 
     @Override
+    public void execRegion(@NotNull World world, int chunkX, int chunkZ, @NotNull Runnable run) {
+        Bukkit.getRegionScheduler().execute(TerraformGeneratorPlugin.get(), world, chunkX, chunkZ, run);
+    }
+
+    @Override
     public void execSyncGlobal(@NotNull Runnable run) {
         Bukkit.getGlobalRegionScheduler().execute(TerraformGeneratorPlugin.get(), run);
     }

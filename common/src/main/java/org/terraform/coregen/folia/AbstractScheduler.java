@@ -7,6 +7,11 @@ public interface AbstractScheduler {
 
     void execAsyncRegion(@NotNull World world, int chunkX, int chunkZ, @NotNull Runnable run);
 
+    /**
+     * Runs on the thread that owns this chunk, without loading the chunk
+     */
+    void execRegion(@NotNull World world, int chunkX, int chunkZ, @NotNull Runnable run);
+
     void execSyncGlobal(@NotNull Runnable run);
 
     void execAsync(@NotNull Runnable run);

@@ -1,6 +1,7 @@
 package org.terraform.main;
 
 import org.bukkit.Bukkit;
+import org.bukkit.World;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -15,6 +16,8 @@ import org.terraform.coregen.ChunkCache;
 import org.terraform.coregen.HeightMap;
 import org.terraform.coregen.NMSInjectorAbstract;
 import org.terraform.coregen.TerraformPopulator;
+import org.terraform.coregen.bukkit.NativeGeneratorPatcherPopulator;
+import org.terraform.coregen.bukkit.PhysicsUpdaterPopulator;
 import org.terraform.coregen.bukkit.TerraformGenerator;
 import org.terraform.coregen.folia.AbstractScheduler;
 import org.terraform.coregen.folia.SpigotScheduler;
@@ -42,13 +45,13 @@ import java.io.IOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.util.EnumSet;
-import java.util.HashSet;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class TerraformGeneratorPlugin extends JavaPlugin implements Listener {
 
     public static AbstractScheduler taskScheduler;
-    public static final Set<String> INJECTED_WORLDS = new HashSet<>();
+    public static final Set<String> INJECTED_WORLDS = ConcurrentHashMap.newKeySet();
     public static final @NotNull PrivateFieldHandler privateFieldHandler;
     public static TLogger logger;
 
@@ -146,6 +149,8 @@ public class TerraformGeneratorPlugin extends JavaPlugin implements Listener {
         TerraformGenerator.updateSeaLevelFromConfig();
         new TerraformCommandManager(this, "terraform", "terra");
         Bukkit.getPluginManager().registerEvents(this, this);
+        Bukkit.getPluginManager().registerEvents(new NativeGeneratorPatcherPopulator(), this);
+        Bukkit.getPluginManager().registerEvents(new PhysicsUpdaterPopulator(), this);
         Bukkit.getPluginManager().registerEvents(new SchematicListener(), this);
         logger.stdout("Detected version: " + Version.VERSION_STRING + ", plugin will use Version."+ Version.VERSION + ", packName: " + Version.VERSION.getPackName());
         try {
@@ -178,8 +183,13 @@ public class TerraformGeneratorPlugin extends JavaPlugin implements Listener {
 
     @Override
     public void onDisable() {
-        // This is already done in NativeGeneratorPatcherPopulator World Unload Event.
-        // NativeGeneratorPatcherPopulator.flushChanges();
+        // Worlds don't fire an unload event when the server stops
+        for (World world : Bukkit.getWorlds()) {
+            if (world.getGenerator() instanceof TerraformGenerator) {
+                NativeGeneratorPatcherPopulator.saveChanges(world);
+                PhysicsUpdaterPopulator.saveChanges(world);
+            }
+        }
     }
 
     /**
@@ -225,7 +235,9 @@ public class TerraformGeneratorPlugin extends JavaPlugin implements Listener {
     public void onWorldInit(@NotNull WorldInitEvent event) {
         if (event.getWorld().getGenerator() instanceof TerraformGenerator) {
             logger.stdout("Detected world: " + event.getWorld().getName() + ", commencing injection... ");
-            TerraformWorld tw = TerraformWorld.forceOverrideSeed(event.getWorld());
+            TerraformWorld tw = TerraformWorld.get(event.getWorld());
+            NativeGeneratorPatcherPopulator.loadChanges(event.getWorld());
+            PhysicsUpdaterPopulator.loadChanges(event.getWorld());
             if (injector != null && injector.attemptInject(event.getWorld())) {
                 INJECTED_WORLDS.add(event.getWorld().getName());
                 tw.minY = injector.getMinY();
@@ -243,9 +255,14 @@ public class TerraformGeneratorPlugin extends JavaPlugin implements Listener {
     @SuppressWarnings("unused")
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onWorldUnload(WorldUnloadEvent event){
-        if(INJECTED_WORLDS.contains(event.getWorld().getName())) {
+        if (event.getWorld().getGenerator() instanceof TerraformGenerator) {
             logger.stdout("Flushing noise cache for world " + event.getWorld().getName());
-            NoiseCacheHandler.flushNoiseCaches(TerraformWorld.get(event.getWorld()));
+            NativeGeneratorPatcherPopulator.saveChanges(event.getWorld());
+            PhysicsUpdaterPopulator.saveChanges(event.getWorld());
+            TerraformWorld tw = TerraformWorld.get(event.getWorld());
+            NoiseCacheHandler.flushNoiseCaches(tw);
+            // It could be made again with another seed
+            tw.forget();
         }
     }
 
@@ -261,7 +278,7 @@ public class TerraformGeneratorPlugin extends JavaPlugin implements Listener {
 
     private static boolean isPaperOrFolia() {
         try {
-            Class.forName("io.papermc.paper.world.MoonPhase");
+            Class.forName("io.papermc.paper.threadedregions.scheduler.RegionScheduler");
             return true;
         } catch (ClassNotFoundException e) {
             return false;

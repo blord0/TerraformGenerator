@@ -89,7 +89,7 @@ public class PopulatorDataSpigotAPI extends PopulatorDataAbstract
 
     @Override
     public void addEntity(float rawX, float rawY, float rawZ, @NotNull EntityType type) {
-        if (!lr.isInRegion((int)rawX, (int)rawY, (int)rawZ)) {
+        if (!lr.isInRegion((int) Math.floor(rawX), (int) Math.floor(rawY), (int) Math.floor(rawZ))) {
             TerraformGeneratorPlugin.logger.error("Tried to add entity outside of LR bounds at: "+rawX + "," + rawZ + " from LR centered at chunk " + chunkX + "," + chunkZ);
             return;
         }

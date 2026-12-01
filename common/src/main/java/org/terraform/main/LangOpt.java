@@ -12,6 +12,7 @@ public enum LangOpt {
     COMMAND_LOCATE_SEARCHING("&bSearching for structure asynchronously. Please wait..."),
     COMMAND_LOCATEBIOME_INVALIDBIOME("&cInvalid Biome. Valid Biomes:"),
     COMMAND_LOCATEBIOME_NOT_IN_5000("&cCould not find this biome within 5000 blocks."),
+    COMMAND_LOCATEBIOME_NOT_FOUND("&cCould not find this biome."),
     COMMAND_LOCATEBIOME_DISABLED("&cThis biome is disabled."),
     COMMAND_LOCATECAVEBIOME_DISABLED("&c%biome% is not available (disabled, or unsupported on this server version)."),
     COMMAND_LOCATECAVEBIOME_NOT_FOUND("&cCould not find a %biome% candidate nearby."),

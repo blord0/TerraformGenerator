@@ -13,6 +13,11 @@ public class SpigotScheduler implements AbstractScheduler{
     }
 
     @Override
+    public void execRegion(@NotNull World world, int chunkX, int chunkZ, @NotNull Runnable run) {
+        Bukkit.getScheduler().runTask(TerraformGeneratorPlugin.get(), run);
+    }
+
+    @Override
     public void execSyncGlobal(@NotNull Runnable run) {
         Bukkit.getScheduler().runTask(TerraformGeneratorPlugin.get(), run);
     }
