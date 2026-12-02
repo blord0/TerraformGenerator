@@ -85,6 +85,10 @@ public class CherryArchedCliffsHandler extends ArchedCliffsHandler {
                                 int y,
                                 int z)
     {
+        // Thin out the trees
+        if (random.nextInt(100) < 55) {
+            return;
+        }
         FractalTypes.Tree tree = random.nextBoolean()
                                   ? FractalTypes.Tree.CHERRY_SMALL
                                   : FractalTypes.Tree.CHERRY_THICK;

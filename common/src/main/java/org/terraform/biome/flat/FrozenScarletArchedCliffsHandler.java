@@ -3,7 +3,10 @@ package org.terraform.biome.flat;
 import org.bukkit.Material;
 import org.bukkit.block.Biome;
 import org.bukkit.block.BlockFace;
+import org.bukkit.block.data.MultipleFacing;
 import org.bukkit.block.data.Snowable;
+import org.bukkit.block.data.type.CaveVinesPlant;
+import org.bukkit.block.data.type.Lantern;
 import org.jetbrains.annotations.NotNull;
 import org.terraform.biome.BiomeBank;
 import org.terraform.biome.BiomeBlender;
@@ -27,7 +30,8 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * A rare take on Scarlet Arched Cliffs (biome.frozenscarletarchedcliffs.chance):
  * snowy islands with big icy blue trees on spruce trunks, over a frozen
- * ocean with nothing but ice spikes.
+ * ocean with ice spikes. Glow berries and glow lichen hang under the islands,
+ * and soul lanterns under the trees.
  */
 public class FrozenScarletArchedCliffsHandler extends ArchedCliffsHandler {
 
@@ -121,6 +125,57 @@ public class FrozenScarletArchedCliffsHandler extends ArchedCliffsHandler {
         // Full ice sheet, also under the islands. Nothing else goes down there.
         if (data.getType(rawX, TerraformGenerator.seaLevel, rawZ) == Material.WATER) {
             data.setType(rawX, TerraformGenerator.seaLevel, rawZ, Material.ICE);
+        }
+
+        if (surfaceY > TerraformGenerator.seaLevel + 20) {
+            populateIslandUnderside(random, rawX, surfaceY, rawZ, data);
+        }
+    }
+
+    /**
+     * Glow lichen and glow berry vines under the islands, so they light up
+     * the ice below at night
+     */
+    private void populateIslandUnderside(@NotNull Random random,
+                                         int rawX,
+                                         int surfaceY,
+                                         int rawZ,
+                                         @NotNull PopulatorDataAbstract data)
+    {
+        if (!TConfig.arePlantsEnabled()) {
+            return;
+        }
+        int y = surfaceY;
+        while (y > surfaceY - 60 && data.getType(rawX, y, rawZ).isSolid()) {
+            y--;
+        }
+        // Has to be an open underside, not a gap in the island
+        if (y <= TerraformGenerator.seaLevel + 4
+            || data.getType(rawX, y, rawZ) != Material.AIR
+            || data.getType(rawX, y - 1, rawZ) != Material.AIR)
+        {
+            return;
+        }
+        if (GenUtils.chance(random, 1, 30)) {
+            int length = GenUtils.randInt(random, 2, 8);
+            for (int i = 0; i < length; i++) {
+                if (data.getType(rawX, y - i - 1, rawZ) != Material.AIR) {
+                    length = i + 1;
+                    break;
+                }
+            }
+            for (int i = 0; i < length; i++) {
+                CaveVinesPlant vine = (CaveVinesPlant) (i == length - 1
+                                                        ? Material.CAVE_VINES
+                                                        : Material.CAVE_VINES_PLANT).createBlockData();
+                vine.setBerries(GenUtils.chance(random, 1, 2));
+                data.setBlockData(rawX, y - i, rawZ, vine);
+            }
+        }
+        else if (GenUtils.chance(random, 1, 8)) {
+            MultipleFacing lichen = (MultipleFacing) Material.GLOW_LICHEN.createBlockData();
+            lichen.setFace(BlockFace.UP, true);
+            data.setBlockData(rawX, y, rawZ, lichen);
         }
     }
 
@@ -220,6 +275,30 @@ public class FrozenScarletArchedCliffsHandler extends ArchedCliffsHandler {
         return true;
     }
 
+    /**
+     * A few soul lanterns hanging under the leaves. Their light is too weak to
+     * melt ice.
+     */
+    private void hangLanterns(@NotNull Random random, @NotNull PopulatorDataAbstract data, int x, int y, int z) {
+        int placed = 0;
+        int wanted = GenUtils.randInt(random, 1, 3);
+        for (int attempt = 0; attempt < 16 && placed < wanted; attempt++) {
+            int lx = x + GenUtils.randInt(random, -7, 7);
+            int lz = z + GenUtils.randInt(random, -7, 7);
+            for (int ly = y + 4; ly < y + 40; ly++) {
+                if (data.getType(lx, ly, lz) == Material.DARK_OAK_LEAVES) {
+                    if (data.getType(lx, ly - 1, lz) == Material.AIR && data.getType(lx, ly - 2, lz) == Material.AIR) {
+                        Lantern lantern = (Lantern) Material.SOUL_LANTERN.createBlockData();
+                        lantern.setHanging(true);
+                        data.setBlockData(lx, ly - 1, lz, lantern);
+                        placed++;
+                    }
+                    break;
+                }
+            }
+        }
+    }
+
     @Override
     protected void populateTree(@NotNull TerraformWorld tw,
                                 @NotNull Random random,
@@ -234,6 +313,7 @@ public class FrozenScarletArchedCliffsHandler extends ArchedCliffsHandler {
         // Tinted icy blue by the custom biome
         tree.getFractalLeaves().setMaterial(Material.DARK_OAK_LEAVES);
         tree.build(tw, data, x, y, z);
+        hangLanterns(random, data, x, y, z);
 
         BlockUtils.lambdaCircularPatch(random.nextInt(132798), 7f, new SimpleBlock(data, x, y, z), (b) -> {
             if (b.getType() == Material.GRASS_BLOCK) {
