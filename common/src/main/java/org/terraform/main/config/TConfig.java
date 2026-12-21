@@ -480,6 +480,9 @@ public class TConfig extends YamlFileInterface {
     public double MISC_TREES_GRADIENT_LIMIT = 1.3d;
     @YamlKey("misc.use-slabs-to-smooth-terrain")
     public boolean MISC_USE_SLABS_TO_SMOOTH = true;
+    @YamlKey("misc.disable-vanilla-locate-command")
+    @YamlComment("Disables the vanilla /locate command on TerraformGenerator worlds since it does not work on them. Use /terra locate or /terra locatebiome instead.")
+    public boolean MISC_DISABLE_VANILLA_LOCATE_COMMAND = true;
 
     // -=[DEVSTUFF]=-
     @YamlKey("dev-stuff.suppress-watchdog")

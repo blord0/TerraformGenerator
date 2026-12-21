@@ -1,11 +1,19 @@
 package org.terraform.command;
 
+import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.NamespacedKey;
+import org.bukkit.World;
+import org.bukkit.command.BlockCommandSender;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
+import org.bukkit.event.player.PlayerCommandSendEvent;
+import org.bukkit.event.server.ServerCommandEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.terraform.command.contants.IntegerArgument;
@@ -18,6 +26,7 @@ import org.terraform.data.MegaChunk;
 import org.terraform.data.TerraformWorld;
 import org.terraform.main.LangOpt;
 import org.terraform.main.TerraformGeneratorPlugin;
+import org.terraform.main.config.TConfig;
 import org.terraform.structure.*;
 import org.terraform.structure.stronghold.StrongholdPopulator;
 
@@ -36,14 +45,145 @@ public class LocateCommand extends TerraCommand implements Listener {
         this.parameters.add(new IntegerArgument("skip", true));
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onLocateCommand(@NotNull PlayerCommandPreprocessEvent event) {
-        if (event.getPlayer().getWorld().getGenerator() instanceof TerraformGenerator) {
-            if (event.getMessage().startsWith("/locate")) {
-                event.getPlayer().sendMessage(LangOpt.COMMAND_LOCATE_NOVANILLA.parse());
-                event.getPlayer().sendMessage("");
+        if (!TConfig.c.MISC_DISABLE_VANILLA_LOCATE_COMMAND) {
+            return;
+        }
+        if (isBlockedVanillaLocate(event.getMessage(), event.getPlayer().getWorld())) {
+            event.setCancelled(true);
+            event.getPlayer().sendMessage(LangOpt.COMMAND_LOCATE_NOVANILLA.parse());
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onServerLocateCommand(@NotNull ServerCommandEvent event) {
+        if (!TConfig.c.MISC_DISABLE_VANILLA_LOCATE_COMMAND) {
+            return;
+        }
+        CommandSender sender = event.getSender();
+        World defaultWorld = null;
+        if (sender instanceof BlockCommandSender blockSender) {
+            defaultWorld = blockSender.getBlock().getWorld();
+        }
+        else if (sender instanceof Entity entity) {
+            defaultWorld = entity.getWorld();
+        }
+        else if (!Bukkit.getWorlds().isEmpty()) {
+            defaultWorld = Bukkit.getWorlds().get(0);
+        }
+
+        if (isBlockedVanillaLocate(event.getCommand(), defaultWorld)) {
+            event.setCancelled(true);
+            sender.sendMessage(LangOpt.COMMAND_LOCATE_NOVANILLA.parse());
+        }
+    }
+
+    @EventHandler
+    public void onCommandSend(@NotNull PlayerCommandSendEvent event) {
+        if (!TConfig.c.MISC_DISABLE_VANILLA_LOCATE_COMMAND) {
+            return;
+        }
+        if (isTerraformWorld(event.getPlayer().getWorld())) {
+            event.getCommands().removeIf(LocateCommand::isVanillaLocateLabel);
+        }
+    }
+
+    @EventHandler
+    public void onWorldChange(@NotNull PlayerChangedWorldEvent event) {
+        if (!TConfig.c.MISC_DISABLE_VANILLA_LOCATE_COMMAND) {
+            return;
+        }
+        if (isTerraformWorld(event.getFrom()) != isTerraformWorld(event.getPlayer().getWorld())) {
+            event.getPlayer().updateCommands();
+        }
+    }
+
+    private static boolean isTerraformWorld(@Nullable World world) {
+        return world != null && world.getGenerator() instanceof TerraformGenerator;
+    }
+
+    private static boolean isVanillaLocateLabel(@NotNull String label) {
+        String lower = label.toLowerCase(Locale.ENGLISH);
+        return lower.equals("locate")
+                || lower.equals("minecraft:locate")
+                || lower.equals("locatebiome")
+                || lower.equals("minecraft:locatebiome");
+    }
+
+    private static @NotNull String stripLeadingSlash(@NotNull String token) {
+        return token.startsWith("/") ? token.substring(1) : token;
+    }
+
+    private static @Nullable World resolveDimension(@NotNull String dim) {
+        NamespacedKey key = NamespacedKey.fromString(dim.toLowerCase(Locale.ENGLISH));
+        if (key != null) {
+            World byKey = Bukkit.getWorld(key);
+            if (byKey != null) {
+                return byKey;
             }
         }
+        return Bukkit.getWorld(dim);
+    }
+
+    private static boolean isBlockedVanillaLocate(@NotNull String rawCommand, @Nullable World defaultWorld) {
+        String trimmed = rawCommand.trim();
+        if (trimmed.isEmpty()) {
+            return false;
+        }
+        String withoutSlash = stripLeadingSlash(trimmed);
+        if (withoutSlash.isEmpty()) {
+            return false;
+        }
+
+        int firstWs = -1;
+        for (int idx = 0; idx < withoutSlash.length(); idx++) {
+            if (Character.isWhitespace(withoutSlash.charAt(idx))) {
+                firstWs = idx;
+                break;
+            }
+        }
+        String firstLabel = (firstWs == -1 ? withoutSlash : withoutSlash.substring(0, firstWs))
+                .toLowerCase(Locale.ENGLISH);
+
+        if (isVanillaLocateLabel(firstLabel)) {
+            return isTerraformWorld(defaultWorld);
+        }
+        if (!firstLabel.equals("execute") && !firstLabel.equals("minecraft:execute")) {
+            return false;
+        }
+
+        String[] tokens = withoutSlash.split("\\s+");
+        World targetWorld = defaultWorld;
+        int i = 0;
+        while (i < tokens.length) {
+            String label = stripLeadingSlash(tokens[i]).toLowerCase(Locale.ENGLISH);
+            if (isVanillaLocateLabel(label)) {
+                return isTerraformWorld(targetWorld);
+            }
+            if (!label.equals("execute") && !label.equals("minecraft:execute")) {
+                return false;
+            }
+            int runIdx = -1;
+            for (int j = i + 1; j < tokens.length; j++) {
+                if (tokens[j].equalsIgnoreCase("run")) {
+                    runIdx = j;
+                    break;
+                }
+                if (tokens[j].equalsIgnoreCase("in") && j + 1 < tokens.length) {
+                    World resolved = resolveDimension(tokens[j + 1]);
+                    if (resolved != null) {
+                        targetWorld = resolved;
+                    }
+                    j++;
+                }
+            }
+            if (runIdx == -1 || runIdx + 1 >= tokens.length) {
+                return false;
+            }
+            i = runIdx + 1;
+        }
+        return false;
     }
 
     @Override

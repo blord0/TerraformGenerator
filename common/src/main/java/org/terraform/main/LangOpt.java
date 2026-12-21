@@ -6,7 +6,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Locale;
 
 public enum LangOpt {
-    COMMAND_LOCATE_NOVANILLA("&c&lFor terraformgenerator worlds, use &e&l/terra locate &c&linstead!"),
+    COMMAND_LOCATE_NOVANILLA("&c&l/locate is disabled on TerraformGenerator worlds. Use &e&l/terra locate &c&lor &e&l/terra locatebiome &c&linstead!"),
     COMMAND_LOCATE_STRUCTURE_NOT_ENABLED("&cThe specified structure was not enabled!"),
     COMMAND_LOCATE_LOCATE_COORDS("&aLocated at X: %x% Z: %z%"),
     COMMAND_LOCATE_SEARCHING("&bSearching for structure asynchronously. Please wait..."),

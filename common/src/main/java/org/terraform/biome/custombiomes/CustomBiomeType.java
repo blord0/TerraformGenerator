@@ -13,9 +13,9 @@ public enum CustomBiomeType {
     CHERRY_GROVE("", "69faff", "", "87fffb", "ffa1fc", "acff96"),
     SCARLET_FOREST("", "", "", "", "fc3103", "ff7700"),
     CRYSTALLINE_CLUSTER("e54fff", "c599ff", "e54fff", "", "", ""),
-    BLUESHROOM_FIELDS("", "2c64f0", "0d2a6e", "", "3a6ee8", "2f5fd8", true),
+    BLUESHROOM_FIELDS("2a4fd8", "1f45a8", "0d2a6e", "", "3a6ee8", "2f5fd8", true),
     BLUESHROOM_CAVES("2a4fd8", "3d6dff", "1a3a9e", "", "3f74ff", "4d7dff", true),
-    ICY_FOREST("", "", "", "", "a8e6ff", "80b497"),
+    ICY_FOREST("d4ecf8", "8fd3f0", "", "9cc3e8", "a8e6ff", "80b497"),
     ;
 
     private final @NotNull String key;
