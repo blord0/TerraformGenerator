@@ -1,0 +1,20 @@
+name: TerraformNether
+version: 0.1.0
+api-version: '1.21'
+description: Custom 3D Nether world generator built on TerraformGenerator
+load: STARTUP
+folia-supported: true
+depend:
+  - TerraformGenerator
+main: org.terraformnether.TerraformNetherPlugin
+commands:
+  terranether:
+    description: TerraformNether management and diagnostics command
+    usage: /<command> <info|reload|stats|slice>
+    aliases:
+      - tn
+    permission: terraformnether.admin
+permissions:
+  terraformnether.admin:
+    description: Allows using all /terranether commands
+    default: op

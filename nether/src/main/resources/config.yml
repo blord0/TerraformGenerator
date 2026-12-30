@@ -1,0 +1,55 @@
+# TerraformNether configuration (Stage 1)
+
+height:
+  # Top buildable/roof height of the Nether (roof bedrock ends at top-y - 1).
+  # Vanilla Nether ores, glowstone, and fungi stop at y=127, so 128 is recommended.
+  top-y: 128
+  # Lava ocean fills open space below this y (y = 0 .. lava-level - 1).
+  lava-level: 32
+  # Thickness of jagged bedrock bands at floor (0..n-1) and roof (top-y-n..top-y-1).
+  bedrock-thickness: 5
+
+terrain:
+  # Horizontal and vertical scales (in blocks) for primary 3D cavern noise.
+  horizontal-scale: 88.0
+  vertical-scale: 44.0
+  # Base density threshold: higher values produce more open cavern air. From -0.4 to 0.4.
+  density-threshold: 0.04
+  # Floor barrier starts below this y and pushes density solid down to y=0.
+  floor-barrier-y: 26
+  floor-barrier-strength: 0.95
+  # Roof barrier starts above this y and pushes density solid up to top-y.
+  roof-barrier-y: 102
+  roof-barrier-strength: 1.05
+  # Subtle 2D walkable shelf modulation between lava level and upper caverns.
+  shelf-scale: 130.0
+  shelf-bias: 0.16
+  # Craggy ridged 3D detail scale and amplitude (strongest in Basalt Deltas).
+  detail-scale: 28.0
+  detail-strength: 0.14
+
+biomes:
+  # Base 2D region scale (in blocks) for temperature and moisture fields.
+  region-scale: 340.0
+  # Domain warp scale and amplitude (in blocks) for organic biome borders.
+  warp-scale: 160.0
+  warp-amplitude: 70.0
+  # Relative weight tuning for the 5 vanilla Nether biomes.
+  weights:
+    nether-wastes: 1.15
+    crimson-forest: 1.00
+    warped-forest: 1.00
+    soul-sand-valley: 1.00
+    basalt-deltas: 1.00
+
+structures:
+  # Cancel vanilla nether_fossil (often floats or buries in custom terrain).
+  cancel-nether-fossils: true
+  # Cancel vanilla ruined_portal_nether (often floats or buries in custom terrain).
+  cancel-ruined-portals: true
+  # Log kept structures (fortress, bastion_remnant, etc.) when they spawn.
+  log-kept-structures: false
+
+logging:
+  # Write plugin diagnostic log entries to plugins/TerraformNether/terraform-nether.log.
+  file-logging: true
