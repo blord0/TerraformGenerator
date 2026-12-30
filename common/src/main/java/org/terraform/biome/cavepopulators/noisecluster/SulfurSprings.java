@@ -2,12 +2,12 @@ package org.terraform.biome.cavepopulators.noisecluster;
 
 import org.bukkit.Material;
 import org.bukkit.block.data.BlockData;
-import org.bukkit.generator.ChunkGenerator.ChunkData;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.terraform.biome.cavepopulators.MasterCavePopulatorDistributor;
 import org.terraform.coregen.HeightMap;
 import org.terraform.coregen.bukkit.TerraformGenerator;
+import org.terraform.coregen.chunkdata.ITfgChunkData;
 import org.terraform.data.CoordPair;
 import org.terraform.data.TWCoordPair;
 import org.terraform.data.TerraformWorld;
@@ -159,7 +159,7 @@ public final class SulfurSprings {
      * Carves the parts of nearby springs that are inside this chunk. Call it
      * when the rest of the chunk's terrain is done.
      */
-    public static void carve(@NotNull TerraformWorld tw, int chunkX, int chunkZ, @NotNull ChunkData chunkData) {
+    public static void carve(@NotNull TerraformWorld tw, int chunkX, int chunkZ, @NotNull ITfgChunkData chunkData) {
         if (!isEnabled()) {
             return;
         }
@@ -372,7 +372,7 @@ public final class SulfurSprings {
                                     @NotNull Spring spring,
                                     int chunkX,
                                     int chunkZ,
-                                    @NotNull ChunkData chunkData)
+                                    @NotNull ITfgChunkData chunkData)
     {
         Random rand = new Random(GenerationRandom.seedFor(tw, GenerationRandom.SULFUR_SPRING, spring.x(), 2, spring.z()));
         int waterY = spring.waterY();
@@ -421,9 +421,9 @@ public final class SulfurSprings {
         }
     }
 
-    private record Column(@NotNull ChunkData chunkData, int x, int z) {
+    private record Column(@NotNull ITfgChunkData chunkData, int x, int z) {
         void set(int y, @NotNull BlockData data) {
-            if (y > chunkData.getMinHeight() && y < chunkData.getMaxHeight()) {
+            if (y > TerraformGeneratorPlugin.injector.getMinY() && y < TerraformGeneratorPlugin.injector.getMaxY()) {
                 chunkData.setBlock(x, y, z, data);
             }
         }
