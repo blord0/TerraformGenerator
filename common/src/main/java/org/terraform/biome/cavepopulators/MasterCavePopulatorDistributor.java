@@ -414,7 +414,7 @@ public class MasterCavePopulatorDistributor {
      * checks instead of a chunk's cached cave map, so it works for any column
      * whether its chunk is cached or not.
      */
-    private static @NotNull List<CoordPair> getTerrainCaveCeilFloors(@NotNull TerraformWorld tw, int x, int z, int minimumHeight) {
+    public static @NotNull List<CoordPair> getTerrainCaveCeilFloors(@NotNull TerraformWorld tw, int x, int z, int minimumHeight) {
         ChunkCache cache = TerraformGenerator.getCache(tw, x >> 4, z >> 4);
         double height = HeightMap.getPreciseHeight(tw, x, z);
         float seaFilter = TerraformGenerator.caveSeaFilter(tw, x, z, height, cache);

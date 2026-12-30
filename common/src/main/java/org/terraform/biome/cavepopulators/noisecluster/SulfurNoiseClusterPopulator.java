@@ -3,7 +3,11 @@ package org.terraform.biome.cavepopulators.noisecluster;
 import org.bukkit.Material;
 import org.bukkit.block.BlockFace;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.terraform.coregen.ChunkCache;
+import org.terraform.coregen.bukkit.TerraformGenerator;
 import org.terraform.coregen.populatordata.PopulatorDataICABiomeWriterAbstract;
+import org.terraform.data.CoordPair;
 import org.terraform.data.SimpleBlock;
 import org.terraform.data.TerraformWorld;
 import org.terraform.main.config.TConfig;
@@ -13,12 +17,11 @@ import org.terraform.utils.noise.FastNoise;
 import org.terraform.utils.noise.NoiseCacheHandler;
 import org.terraform.utils.version.V_26_2;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.Random;
-import java.util.Stack;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.Set;
 
 public class SulfurNoiseClusterPopulator extends AbstractNoiseClusterPopulator{
 
@@ -27,6 +30,11 @@ public class SulfurNoiseClusterPopulator extends AbstractNoiseClusterPopulator{
             Material.GRANITE, //Boundary block
             V_26_2.CINNABAR
     };
+    // Smaller pools than this look like puddles
+    private static final int MIN_POOL_SIZE = 5;
+    // Higher means fewer and smaller pools
+    private static final float POOL_THRESHOLD = -0.3f;
+
     @Override
     public boolean canSpawnCluster(TerraformWorld tw, int x, int y, int z) {
 
@@ -88,7 +96,7 @@ public class SulfurNoiseClusterPopulator extends AbstractNoiseClusterPopulator{
             int h = Math.clamp(caveHeight / 4,1,4);
             V_26_2.upLPointedSulfurSpike(GenUtils.randInt(1, h), floor.getUp());
         }else
-            bfsWaterPool(floor); //sulfur pools
+            placePool(tw, random, floor); //sulfur pools
 
 
 
@@ -107,18 +115,6 @@ public class SulfurNoiseClusterPopulator extends AbstractNoiseClusterPopulator{
             }
             target = target.getUp();
         }
-
-
-        // =========================
-        // Surface vents
-        // =========================
-        if (GenUtils.chance(tw.getHashedRand(ceil.getX(),ceil.getY(),ceil.getZ()),
-                (int) (TConfig.c.BIOME_CAVE_SULFUR_SPRING_CHANCE * 1000), 1000)){
-            SimpleBlock base = ceil.getGround();
-            if ( !BlockUtils.isWet(base.getUp())) {
-                spawnSurfaceSpring(tw.getHashedRand(base.getX(), base.getY(), base.getZ()), base);
-            }
-        }
     }
 
     /**
@@ -133,104 +129,112 @@ public class SulfurNoiseClusterPopulator extends AbstractNoiseClusterPopulator{
     }
 
     /**
-     * Uses BFS to replace everything at the same Y with water, up to a
-     * hardcoded distance from core's position. Stops when seeing a block which is
-     * next to air, or if nothing is below it.
+     * Turns the floor of this column into water if it's part of a pool.
+     * <br>
+     * Where pools go only depends on the seed and the terrain, and a column
+     * never changes its neighbours, so pools fit together across chunk borders
+     * whichever chunk is decorated first.
      */
-    private void bfsWaterPool(SimpleBlock core){
-        if(!core.getType().isSolid()) return;
+    private void placePool(@NotNull TerraformWorld tw, @NotNull Random random, @NotNull SimpleBlock floor) {
+        if (!isPool(tw, floor.getX(), floor.getY(), floor.getZ())) {
+            return;
+        }
+        // Something other than terrain, like a structure, could be here by now.
+        // Neighbouring columns may be part of the same pool already.
+        if (!floor.getDown().isSolid() || !floor.getUp().isAir()) {
+            return;
+        }
+        for (BlockFace face : BlockUtils.directBlockFaces) {
+            SimpleBlock rel = floor.getRelative(face);
+            if (!rel.isSolid() && rel.getType() != Material.WATER) {
+                return;
+            }
+        }
+        if (GenUtils.chance(random, 1, 5)) {
+            floor.getDown().setBlockData(V_26_2.WET_POTENT_SULFUR);
+        }
+        else {
+            floor.getDown().setType(V_26_2.SULFUR);
+        }
+        floor.setType(Material.WATER);
+    }
 
-        HashSet<SimpleBlock> toSetWater = new LinkedHashSet<>();
-        HashSet<SimpleBlock> seen = new LinkedHashSet<>();
-        Stack<SimpleBlock> queue = new Stack<>();
-        queue.push(core);
-        seen.add(core);
-
-        while(!queue.empty()){
-            SimpleBlock candidate = queue.pop();
-
-            if(candidate.isSolid()
-               && candidate.isInBound() //Exceeding bounds causes water to float
-               && candidate.getUp().isAir()
-               && candidate.countAdjacentsThatMatchType(BlockUtils.directBlockFaces, BlockUtils.stoneLike) == 4
-               && candidate.distanceSquared(core) < 36){ //radius 6 max
-                //Add neighbours and process it
-                for(var face:BlockUtils.directBlockFaces){
-                    SimpleBlock neighbour = candidate.getRelative(face);
-                    if(seen.add(neighbour))
-                        queue.push(neighbour);
-                }
-
-                if(candidate.getDown().isSolid()) {
-                    toSetWater.add(candidate);
-                    if(GenUtils.chance(1,5))
-                        candidate.getDown().setBlockData(V_26_2.WET_POTENT_SULFUR);
-                    else
-                        candidate.getDown().setType(V_26_2.SULFUR);
+    /**
+     * @return whether this block is in a big enough group of connected blocks
+     * that can all be water
+     */
+    private static boolean isPool(@NotNull TerraformWorld tw, int x, int y, int z) {
+        CaveMap caves = new CaveMap(tw);
+        FastNoise noise = NoiseCacheHandler.getNoise(tw,
+                NoiseCacheHandler.NoiseCacheEntry.BIOME_SULFURCAVE_POOLNOISE,
+                world -> {
+                    FastNoise n = new FastNoise((int) (world.getSeed() ^ 420915733));
+                    n.SetNoiseType(FastNoise.NoiseType.Simplex);
+                    n.SetFrequency(0.1f);
+                    return n;
+                });
+        if (!canBePool(caves, noise, x, y, z)) {
+            return false;
+        }
+        Set<CoordPair> seen = new HashSet<>();
+        Deque<CoordPair> queue = new ArrayDeque<>();
+        CoordPair start = new CoordPair(x, z);
+        seen.add(start);
+        queue.add(start);
+        int size = 0;
+        while (!queue.isEmpty()) {
+            CoordPair column = queue.poll();
+            if (++size >= MIN_POOL_SIZE) {
+                return true;
+            }
+            for (BlockFace face : BlockUtils.directBlockFaces) {
+                CoordPair next = new CoordPair(column.x() + face.getModX(), column.z() + face.getModZ());
+                if (seen.add(next) && canBePool(caves, noise, next.x(), y, next.z())) {
+                    queue.add(next);
                 }
             }
         }
-        //Don't bother if the pool size is very small
-        if(toSetWater.size() < 5) return;
-
-        toSetWater.forEach((c)->c.setType(Material.WATER));
+        return false;
     }
 
-    private void spawnSurfaceSpring(Random rand, SimpleBlock core){
-        int lambdaSeed = rand.nextInt(89430234);
-        int waterDepth = 1+rand.nextInt(2);
+    /**
+     * @return whether the terrain here is a cave floor that would hold water,
+     * and the noise wants a pool
+     */
+    private static boolean canBePool(@NotNull CaveMap caves, @NotNull FastNoise noise, int x, int y, int z) {
+        return noise.GetNoise(x, y, z) > POOL_THRESHOLD
+               && caves.isSolid(x, y, z)
+               && !caves.isSolid(x, y + 1, z)
+               && caves.isSolid(x, y - 1, z)
+               && caves.isSolid(x + 1, y, z)
+               && caves.isSolid(x - 1, y, z)
+               && caves.isSolid(x, y, z + 1)
+               && caves.isSolid(x, y, z - 1);
+    }
 
-        //There is no point in this being an atomic but i guess you defined
-        // this API really badly.
-        AtomicBoolean canSpawn = new AtomicBoolean(true);
-        AtomicInteger lowestBlock = new AtomicInteger(core.getY());
-        AtomicInteger highestBlock = new AtomicInteger(core.getY());
+    /**
+     * The terrain's caves around one column, without anything placed later.
+     * Remembers the last chunk, as most checks are for the same one.
+     */
+    private static final class CaveMap {
+        private final @NotNull TerraformWorld tw;
+        private int chunkX;
+        private int chunkZ;
+        private @Nullable ChunkCache cache;
 
-        //Initial placement check to ensure that the surface is mostly non-solids
-        // AND to get lowest/highest blocks
-        BlockUtils.lambdaCircularPatch(lambdaSeed, 7f, core, (cons)->{
-            if(cons.getUp().isSolid()) canSpawn.set(false);
-            if(lowestBlock.get() > cons.getY())
-                lowestBlock.set(cons.getY());
-            if(highestBlock.get() < cons.getY())
-                highestBlock.set(cons.getY());
-        });
-        //yes this happens sometimes
-        if(highestBlock.get() - lowestBlock.get() > 13) return;
-        if(!canSpawn.get()) return;
+        private CaveMap(@NotNull TerraformWorld tw) {
+            this.tw = tw;
+        }
 
-        int waterY = lowestBlock.get()-1;
-
-        BlockUtils.lambdaCircularPatch(lambdaSeed,
-                7f,
-                core, (cons)->{
-                    //Setup the actual sulfur spring
-                    double dsqr = cons.distanceSquared(core);
-                    //leave leeway of 3^2 for the sphere opening
-                    if(dsqr <= 9) //Clear the space above the pool and dig down
-                    {
-                        //clear 2 additional blocks up to get rid of stuff like flowers
-                        cons.getAtY(waterY+waterDepth).Pillar(2+cons.getY()-waterY, Material.AIR);
-                        cons.getAtY(waterY).Pillar(1+waterDepth, Material.WATER);
-                        if(GenUtils.chance(1,5))
-                            cons.getAtY(waterY).getDown().setBlockData(V_26_2.WET_POTENT_SULFUR);
-                        else
-                            cons.getAtY(waterY).getDown().setType(V_26_2.SULFUR);
-
-                    }
-                    else if(dsqr <= 18)
-                    {
-                        int height = cons.getY()-waterY+1+waterDepth+rand.nextInt(3);
-                        cons.getAtY(waterY).Pillar(height, V_26_2.SULFUR);
-                        if(rand.nextBoolean())
-                            V_26_2.upLPointedSulfurSpike(1, cons.getAtY(waterY+height));
-                    }
-                    else if(dsqr <= 20)
-                        cons.getDown(cons.getY()-waterY).Pillar(cons.getY()-waterY+1+waterDepth+rand.nextInt(2), V_26_2.SULFUR);
-                    else if(dsqr <= 25) cons.downPillar(cons.getY()-waterY,Material.GRANITE, V_26_2.CINNABAR);
-                    else cons.downPillar(cons.getY()-waterY,Material.TUFF);
-                });
-
+        boolean isSolid(int x, int y, int z) {
+            if (cache == null || x >> 4 != chunkX || z >> 4 != chunkZ) {
+                chunkX = x >> 4;
+                chunkZ = z >> 4;
+                cache = TerraformGenerator.getCache(tw, chunkX, chunkZ);
+                TerraformGenerator.ensureCaveSolids(tw, chunkX, chunkZ, cache);
+            }
+            return cache.isSolid(x & 0xF, y, z & 0xF);
+        }
     }
 
     @Override

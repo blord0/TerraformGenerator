@@ -42,6 +42,7 @@ public final class GenerationRandom extends Random {
     public static final int CAVE_CLUSTER = 0x5EED_000B;
     public static final int BLOCK_PICK = 0x5EED_000C;
     public static final int CLUSTER_UNIT = 0x5EED_000D;
+    public static final int SULFUR_SPRING = 0x5EED_000E;
 
     // Mixed into the salt of a Random handed out next to a scope with the same
     // arguments, so the two don't produce the same numbers in step

@@ -133,6 +133,16 @@ public class V_26_2 {
 
 
     /**
+     * @return a one block tall sulfur spike, pointing up
+     */
+    public static @NotNull BlockData sulfurSpikeTip() {
+        PointedDripstone dripstone = (PointedDripstone) Bukkit.createBlockData(Material.POINTED_DRIPSTONE);
+        dripstone.setVerticalDirection(BlockFace.UP);
+        dripstone.setThickness(PointedDripstone.Thickness.TIP);
+        return swapOutPointedDripstone(dripstone);
+    }
+
+    /**
      * This is the fucking worst, but Spigot has no sulfur spike API in their javadocs yet.
      * @param in some pointed_dripstone block data
      * @return The same data but replaced with sulfur_spike

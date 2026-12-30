@@ -9,6 +9,7 @@ import org.bukkit.generator.WorldInfo;
 import org.jetbrains.annotations.NotNull;
 import org.terraform.biome.BiomeBank;
 import org.terraform.biome.BiomeHandler;
+import org.terraform.biome.cavepopulators.noisecluster.SulfurSprings;
 import org.terraform.coregen.ChunkCache;
 import org.terraform.coregen.HeightMap;
 import org.terraform.coregen.TerraformPopulator;
@@ -221,6 +222,7 @@ public class TerraformGenerator extends ChunkGenerator {
             generateNoiseScoped(tw, dontCareRandom, chunkX, chunkZ, chunkData, workspace);
             cache.publishTransformedHeights(workspace, true);
             cache.markSolidsFilled();
+            SulfurSprings.carve(tw, chunkX, chunkZ, chunkData);
         }
         finally {
             GenerationRandom.exit(previous);
