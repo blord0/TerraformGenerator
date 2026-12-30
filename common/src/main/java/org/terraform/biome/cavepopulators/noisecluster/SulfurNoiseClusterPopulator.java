@@ -30,6 +30,10 @@ public class SulfurNoiseClusterPopulator extends AbstractNoiseClusterPopulator{
             Material.GRANITE, //Boundary block
             V_26_2.CINNABAR
     };
+    // Blocks between the heights canSpawnBetween checks
+    private static final int CHECK_STEP = 8;
+    // Simplex noise can't change faster than this per unit of distance
+    private static final float MAX_NOISE_SLOPE = 30f;
     // Smaller pools than this look like puddles
     private static final int MIN_POOL_SIZE = 5;
     // Higher means fewer and smaller pools
@@ -37,17 +41,37 @@ public class SulfurNoiseClusterPopulator extends AbstractNoiseClusterPopulator{
 
     @Override
     public boolean canSpawnCluster(TerraformWorld tw, int x, int y, int z) {
+        return getThresholdNoise(tw).GetNoise(x,y,z) > TConfig.c.BIOME_CAVE_SULFUR_THRESHOLD;
+    }
 
-        FastNoise thresholdNoise = NoiseCacheHandler.getNoise(tw, NoiseCacheHandler.NoiseCacheEntry.BIOME_CAVE_SULFUR_THRESHNOISE, world -> {
+    /**
+     * A quick check that skips most of the heights in between
+     *
+     * @return false if {@link #canSpawnCluster} is false for every height in
+     * this range. True only means that it could be true for some.
+     */
+    static boolean canSpawnBetween(@NotNull TerraformWorld tw, int x, int z, int minY, int maxY) {
+        FastNoise noise = getThresholdNoise(tw);
+        // How much higher the noise can get between the heights that are checked
+        float margin = CHECK_STEP / 2f * TConfig.c.BIOME_CAVE_SULFUR_FREQUENCY * MAX_NOISE_SLOPE + 0.02f;
+        for (int y = minY; y < maxY + CHECK_STEP; y += CHECK_STEP) {
+            if (noise.GetNoise(x, y, z) > TConfig.c.BIOME_CAVE_SULFUR_THRESHOLD - margin) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static @NotNull FastNoise getThresholdNoise(@NotNull TerraformWorld tw) {
+        return NoiseCacheHandler.getNoise(tw, NoiseCacheHandler.NoiseCacheEntry.BIOME_CAVE_SULFUR_THRESHNOISE, world -> {
             FastNoise n = new FastNoise((int) (tw.getSeed() ^ 183127902));
             n.SetNoiseType(FastNoise.NoiseType.Simplex);
             n.SetFrequency(TConfig.c.BIOME_CAVE_SULFUR_FREQUENCY);
 
             return n;
         });
-
-        return thresholdNoise.GetNoise(x,y,z) > TConfig.c.BIOME_CAVE_SULFUR_THRESHOLD;
     }
+
     @Override
     public void populate(@NotNull TerraformWorld tw,
                         @NotNull Random random,

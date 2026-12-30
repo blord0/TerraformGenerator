@@ -125,6 +125,15 @@ public abstract class PopulatorDataAbstract {
     public abstract @NotNull TerraformWorld getTerraformWorld();
 
     public abstract boolean isInBound(int x, int y, int z);
+
+    /**
+     * @return whether decorations have to stay off the ground here, because
+     * it's part of a sulfur spring. Blocks placed there are ignored, so things
+     * taller than the spring would be left floating.
+     */
+    public boolean isGroundReserved(int x, int groundY, int z) {
+        return false;
+    }
     /**
      * @deprecated this shit is a meaningless hashcode
      */

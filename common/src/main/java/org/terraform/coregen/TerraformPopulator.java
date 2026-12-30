@@ -5,6 +5,7 @@ import org.bukkit.generator.BlockPopulator;
 import org.jetbrains.annotations.NotNull;
 import org.terraform.biome.BiomeBank;
 import org.terraform.biome.cavepopulators.MasterCavePopulatorDistributor;
+import org.terraform.biome.cavepopulators.noisecluster.SulfurSprings;
 import org.terraform.coregen.populatordata.PopulatorDataAbstract;
 import org.terraform.coregen.populatordata.PopulatorDataSpigotAPI;
 import org.terraform.data.TerraformWorld;
@@ -255,6 +256,12 @@ public class TerraformPopulator extends BlockPopulator {
         if(canDecorate[1])
             runStage(tw, chunkX, STAGE_GEODE, chunkZ, random -> amethystGeodePopulator.populate(tw, random, data));
 
+        // Springs are already there, so plants, snow and rocks go around them
+        PopulatorDataSpigotAPI guarded = data instanceof PopulatorDataSpigotAPI api ? api : null;
+        if (guarded != null) {
+            guarded.setSpringGuard(SulfurSprings.getGuard(tw, chunkX, chunkZ));
+        }
+
         // Small Populators run per block, each column with its own numbers.
         // Only this chunk's own columns, as the neighbours decorate theirs.
         for (int rawX = chunkX * 16; rawX < chunkX * 16 + 16; rawX++) {
@@ -282,6 +289,9 @@ public class TerraformPopulator extends BlockPopulator {
             }
         }
 
+        if (guarded != null) {
+            guarded.setSpringGuard(null);
+        }
 
         // Cave populators
         // They will recalculate biomes per block.

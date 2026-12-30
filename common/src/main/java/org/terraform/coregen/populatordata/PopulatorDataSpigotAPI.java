@@ -14,6 +14,8 @@ import org.bukkit.entity.minecart.StorageMinecart;
 import org.bukkit.generator.LimitedRegion;
 import org.bukkit.loot.Lootable;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.terraform.biome.cavepopulators.noisecluster.SulfurSprings;
 import org.terraform.coregen.TerraLootTable;
 import org.terraform.coregen.bukkit.NativeGeneratorPatcherPopulator;
 import org.terraform.coregen.bukkit.TerraformGenerator;
@@ -31,12 +33,34 @@ public class PopulatorDataSpigotAPI extends PopulatorDataAbstract
     public final LimitedRegion lr;
     private final TerraformWorld tw;
     private final int chunkX, chunkZ;
+    private @Nullable SulfurSprings.Guard springGuard;
 
     public PopulatorDataSpigotAPI(LimitedRegion lr, TerraformWorld tw, int chunkX, int chunkZ) {
         this.lr = lr;
         this.tw = tw;
         this.chunkX = chunkX;
         this.chunkZ = chunkZ;
+    }
+
+    /**
+     * Ignores all writes to these springs until it's set to null again
+     */
+    public void setSpringGuard(@Nullable SulfurSprings.Guard springGuard) {
+        this.springGuard = springGuard;
+    }
+
+    @Override
+    public boolean isGroundReserved(int x, int groundY, int z) {
+        return springGuard != null && springGuard.isSpring(x, groundY, z);
+    }
+
+    private boolean isKeptOffSpring(int x, int y, int z, @NotNull Material type) {
+        if (springGuard == null) {
+            return false;
+        }
+        // Snow would float if what it lies on, like leaves, was kept off
+        return springGuard.isSpring(x, y, z)
+               || type == Material.SNOW && springGuard.isSpring(x, y - 1, z) && getType(x, y - 1, z).isAir();
     }
 
     @Override
@@ -61,6 +85,9 @@ public class PopulatorDataSpigotAPI extends PopulatorDataAbstract
 
     @Override
     public void setType(int x, int y, int z, @NotNull Material type) {
+        if (isKeptOffSpring(x, y, z, type)) {
+            return;
+        }
         if (!lr.isInRegion(x, y, z)) {
             NativeGeneratorPatcherPopulator.pushChange(tw.getName(), x, y, z, Bukkit.createBlockData(type));
             return;
@@ -71,6 +98,9 @@ public class PopulatorDataSpigotAPI extends PopulatorDataAbstract
 
     @Override
     public void setBlockData(int x, int y, int z, @NotNull BlockData data) {
+        if (isKeptOffSpring(x, y, z, data.getMaterial())) {
+            return;
+        }
         if (!lr.isInRegion(x, y, z)) {
             NativeGeneratorPatcherPopulator.pushChange(tw.getName(), x, y, z, data);
             return;

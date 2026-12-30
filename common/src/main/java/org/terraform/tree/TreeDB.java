@@ -91,7 +91,7 @@ public class TreeDB {
                                         int y,
                                         int z)
     {
-        if (!TConfig.areTreesEnabled()) {
+        if (!TConfig.areTreesEnabled() || data.isGroundReserved(x, y, z)) {
             return;
         }
 
@@ -162,7 +162,9 @@ public class TreeDB {
      * Roots will extend at least a little above sea level
      */
     public static void spawnBreathingRoots(@NotNull TerraformWorld tw, @NotNull SimpleBlock centre, Material type) {
-        if (!TConfig.areTreesEnabled()) {
+        if (!TConfig.areTreesEnabled()
+            || centre.getPopData().isGroundReserved(centre.getX(), centre.getY(), centre.getZ()))
+        {
             return;
         }
 

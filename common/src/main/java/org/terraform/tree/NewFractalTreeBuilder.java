@@ -101,7 +101,9 @@ public class NewFractalTreeBuilder implements Cloneable {
 
     private boolean buildScoped(@NotNull TerraformWorld tw, @NotNull SimpleBlock base)
     {
-        if (!TConfig.areTreesEnabled()) {
+        if (!TConfig.areTreesEnabled()
+            || base.getPopData().isGroundReserved(base.getX(), base.getY(), base.getZ()))
+        {
             return false;
         }
 

@@ -612,7 +612,7 @@ public class FractalTreeBuilder {
     }
 
     private boolean buildScoped(@NotNull TerraformWorld tw, @NotNull PopulatorDataAbstract data, int x, int y, int z) {
-        if (!TConfig.areTreesEnabled()) {
+        if (!TConfig.areTreesEnabled() || data.isGroundReserved(x, y, z)) {
             return false;
         }
 
