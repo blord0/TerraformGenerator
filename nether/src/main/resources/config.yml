@@ -1,4 +1,4 @@
-# TerraformNether configuration (Stage 1)
+# TerraformNether configuration
 
 height:
   # Top buildable/roof height of the Nether (roof bedrock ends at top-y - 1).
@@ -27,6 +27,8 @@ terrain:
   # Craggy ridged 3D detail scale and amplitude (strongest in Basalt Deltas).
   detail-scale: 28.0
   detail-strength: 0.14
+  # Steps in the Nether Wastes (and a bit in the Basalt Deltas). 0 is smooth slopes, 1 is flat ledges.
+  terrace-strength: 0.8
 
 biomes:
   # Base 2D region scale (in blocks) for temperature and moisture fields.
@@ -42,11 +44,41 @@ biomes:
     soul-sand-valley: 1.00
     basalt-deltas: 1.00
 
+decoration:
+  # Turns off everything below, which leaves vanilla's own decoration.
+  enabled: true
+  # How much there is of each. 1 is normal, 0 is none, and 4 is the most (2 for basalt-columns).
+  # Changes only show in new chunks.
+  # Giant crimson and warped fungi.
+  giant-fungi: 1.0
+  # Wart and shroomlight on the ceilings of both forests.
+  ceiling-patches: 1.0
+  # Weeping and twisting vines, on top of vanilla's.
+  vines: 1.0
+  # Roots, sprouts and small fungi on the ground of both forests, on top of vanilla's.
+  plants: 1.0
+  # Lava pouring from the ceiling into the lava sea, in the Nether Wastes.
+  lava-falls: 1.0
+  # Small lava pools in the Basalt Deltas.
+  lava-pools: 1.0
+  # Stalactites and stalagmites, outside the forests.
+  spikes: 1.0
+  # Pillars from floor to ceiling in the Soul Sand Valley.
+  basalt-pillars: 1.0
+  # How far the stepped columns of the Basalt Deltas stick out.
+  basalt-columns: 1.0
+  # Huge ribcages in the Soul Sand Valley.
+  fossils: 1.0
+  # Patches of soul fire in the Soul Sand Valley.
+  soul-fire: 1.0
+
 structures:
   # Cancel vanilla nether_fossil (often floats or buries in custom terrain).
   cancel-nether-fossils: true
   # Cancel vanilla ruined_portal_nether (often floats or buries in custom terrain).
   cancel-ruined-portals: true
+  # Remove fungi and vines that get in the way on top of fortress bridges.
+  clear-fortress-paths: true
   # Log kept structures (fortress, bastion_remnant, etc.) when they spawn.
   log-kept-structures: false
 

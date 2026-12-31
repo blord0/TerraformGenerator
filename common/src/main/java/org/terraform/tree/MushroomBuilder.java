@@ -36,7 +36,9 @@ public class MushroomBuilder {
     // Fraction of cap blocks swapped for spotType. 0 leaves caps plain
     float spotChance = 0;
     Material gillType = Material.MUSHROOM_STEM;
-    boolean warped = false;
+    // The cap block of a huge fungus, or null for a normal mushroom
+    @Nullable Material wartType = null;
+    boolean ignoreSettings = false;
     // When set, every cap block this builder places is added here
     @Nullable List<SimpleBlock> capCollector = null;
     int baseHeight = 18;
@@ -256,13 +258,13 @@ public class MushroomBuilder {
     }
 
     private void buildScoped(@NotNull TerraformWorld tw, @NotNull PopulatorDataAbstract data, int x, int y, int z) {
-        if (!TConfig.areTallMushroomsEnabled()) {
+        if (!ignoreSettings && !TConfig.areTallMushroomsEnabled()) {
             return;
         }
 
-        // The vanilla schematics only come in red and brown, so warped
-        // mushrooms always use their own shapes
-        if (TConfig.c.DEVSTUFF_VANILLA_MUSHROOMS && !warped) {
+        // The vanilla schematics only come in red and brown, so huge
+        // fungi always use their own shapes
+        if (TConfig.c.DEVSTUFF_VANILLA_MUSHROOMS && wartType == null) {
             String schemName;
             if (this.type.toString().contains("RED")) {
                 schemName = VanillaMushroomBuilder.RED_MUSHROOM_CAP;
@@ -440,11 +442,11 @@ points:
                 while (true) {
                     if (pointBase.isSolid()) {
                         if (BlockUtils.isAir(pointBase.getDown().getType())) {
-                            // Warped gills are mostly wart with some shroomlight, so
+                            // Fungus gills are mostly wart with some shroomlight, so
                             // the underside glows in spots instead of all over.
                             // Plain mushrooms draw nothing extra here
-                            pointBase.getDown().setType(warped && rand.nextInt(5) != 0
-                                                        ? Material.WARPED_WART_BLOCK
+                            pointBase.getDown().setType(wartType != null && rand.nextInt(5) != 0
+                                                        ? wartType
                                                         : gillType);
                         }
                         continue points;
@@ -490,12 +492,32 @@ points:
      * gills under funnel caps that are mostly wart with some shroomlight.
      */
     public @NotNull MushroomBuilder warped() {
-        this.stemType = baseThickness == 0 ? Material.WARPED_STEM : Material.WARPED_HYPHAE;
-        this.capType = Material.WARPED_WART_BLOCK;
+        return fungus(Material.WARPED_STEM, Material.WARPED_HYPHAE, Material.WARPED_WART_BLOCK);
+    }
+
+    /**
+     * Same as {@link #warped()}, but with crimson stems and nether wart caps.
+     */
+    public @NotNull MushroomBuilder crimson() {
+        return fungus(Material.CRIMSON_STEM, Material.CRIMSON_HYPHAE, Material.NETHER_WART_BLOCK);
+    }
+
+    /**
+     * Builds even if giant mushrooms are turned off in the config, for plugins
+     * that have a setting of their own.
+     */
+    public @NotNull MushroomBuilder ignoreSettings() {
+        this.ignoreSettings = true;
+        return this;
+    }
+
+    private @NotNull MushroomBuilder fungus(Material thinStem, Material thickStem, Material wart) {
+        this.stemType = baseThickness == 0 ? thinStem : thickStem;
+        this.capType = wart;
         this.spotType = Material.SHROOMLIGHT;
         this.spotChance = 0.03f;
         this.gillType = Material.SHROOMLIGHT;
-        this.warped = true;
+        this.wartType = wart;
         return this;
     }
 

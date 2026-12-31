@@ -99,13 +99,15 @@ public final class NetherCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage("TerraformNether v" + plugin.getDescription().getVersion());
         sender.sendMessage("Active worlds: " + (netherWorlds.isEmpty() ? "(none)" : String.join(", ", netherWorlds)));
         sender.sendMessage(String.format(Locale.ROOT,
-                "Height: topY=%d, lavaLevel=%d, bedrock=%d | Terrain: hScale=%.1f, vScale=%.1f, threshold=%.3f",
+                "Height: topY=%d, lavaLevel=%d, bedrock=%d | Terrain: hScale=%.1f, vScale=%.1f, threshold=%.3f, terraces=%.2f",
                 cfg.topY(), cfg.lavaLevel(), cfg.bedrockThickness(),
-                cfg.horizontalScale(), cfg.verticalScale(), cfg.densityThreshold()));
+                cfg.horizontalScale(), cfg.verticalScale(), cfg.densityThreshold(), cfg.terraceStrength()));
         sender.sendMessage(String.format(Locale.ROOT,
                 "Biomes: region=%.1f, warp=%.1f/%.1f | Filters: cancelFossils=%s, cancelRuinedPortals=%s, fileLog=%s",
                 cfg.biomeRegionScale(), cfg.biomeWarpScale(), cfg.biomeWarpAmplitude(),
                 cfg.cancelNetherFossils(), cfg.cancelRuinedPortals(), cfg.fileLogging()));
+        NetherConfig.Decoration amounts = cfg.decoration();
+        sender.sendMessage(amounts.enabled() ? "Decoration: " + amounts : "Decoration: off");
         return true;
     }
 

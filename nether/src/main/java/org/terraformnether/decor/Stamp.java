@@ -1,0 +1,173 @@
+package org.terraformnether.decor;
+
+import org.bukkit.Material;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.generator.ChunkGenerator.ChunkData;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * The blocks of one large feature. They're worked out once and then every chunk the feature
+ * reaches places its own share.
+ */
+public final class Stamp {
+
+    /**
+     * What a block of the feature may replace.
+     */
+    public enum Mode {
+        /** Only air. */
+        AIR,
+        /** Air and lava, for things that stand in the lava sea. */
+        OPEN,
+        /** Anything, for things that dig into the ground. */
+        ANY
+    }
+
+    /**
+     * When the feature is placed. Of two that overlap, the later one wins.
+     */
+    public enum Phase {
+        /** Dug into the ground, before anything is built on it. */
+        DIG,
+        BUILD,
+        /** Lava falls, so nothing can end up between the lava and where it comes from. */
+        POUR
+    }
+
+    private record Entry(BlockData data, Mode mode) {
+    }
+
+    private final Phase phase;
+    private final Map<Long, Entry> blocks = new HashMap<>();
+
+    public Stamp() {
+        this(Phase.BUILD);
+    }
+
+    public Stamp(@NotNull Phase phase) {
+        this.phase = phase;
+    }
+
+    public @NotNull Phase phase() {
+        return phase;
+    }
+
+    public void set(int x, int y, int z, @NotNull BlockData data, @NotNull Mode mode) {
+        if (y >= 0 && y <= 0xFF) {
+            blocks.put(pack(x, y, z), new Entry(data, mode));
+        }
+    }
+
+    public boolean has(int x, int y, int z) {
+        return blocks.containsKey(pack(x, y, z));
+    }
+
+    public @NotNull Material type(int x, int y, int z) {
+        Entry entry = blocks.get(pack(x, y, z));
+        return entry == null ? Material.AIR : entry.data().getMaterial();
+    }
+
+    public boolean isEmpty() {
+        return blocks.isEmpty();
+    }
+
+    /**
+     * @return the same blocks in a form that's much smaller, but can't be changed
+     */
+    public @NotNull Finished finish() {
+        return new Finished(this);
+    }
+
+    /**
+     * A feature that's ready to be placed.
+     */
+    public static final class Finished {
+
+        private final Phase phase;
+        private final long[] positions;
+        private final short[] kinds;
+        private final Entry[] palette;
+        private final int minX;
+        private final int minZ;
+        private final int maxX;
+        private final int maxZ;
+
+        private Finished(Stamp stamp) {
+            this.phase = stamp.phase;
+            this.positions = new long[stamp.blocks.size()];
+            this.kinds = new short[positions.length];
+            Map<Entry, Short> known = new LinkedHashMap<>();
+            int lowX = Integer.MAX_VALUE;
+            int lowZ = Integer.MAX_VALUE;
+            int highX = Integer.MIN_VALUE;
+            int highZ = Integer.MIN_VALUE;
+            int i = 0;
+            for (Map.Entry<Long, Entry> block : stamp.blocks.entrySet()) {
+                long pos = block.getKey();
+                Short kind = known.get(block.getValue());
+                if (kind == null) {
+                    kind = (short) known.size();
+                    known.put(block.getValue(), kind);
+                }
+                positions[i] = pos;
+                kinds[i++] = kind;
+                lowX = Math.min(lowX, unpackX(pos));
+                lowZ = Math.min(lowZ, unpackZ(pos));
+                highX = Math.max(highX, unpackX(pos));
+                highZ = Math.max(highZ, unpackZ(pos));
+            }
+            this.palette = known.keySet().toArray(new Entry[0]);
+            this.minX = lowX;
+            this.minZ = lowZ;
+            this.maxX = highX;
+            this.maxZ = highZ;
+        }
+
+        public @NotNull Phase phase() {
+            return phase;
+        }
+
+        public void place(@NotNull ChunkData chunk, int chunkX, int chunkZ, int topY) {
+            int baseX = chunkX << 4;
+            int baseZ = chunkZ << 4;
+            if (maxX < baseX || minX > baseX + 15 || maxZ < baseZ || minZ > baseZ + 15) {
+                return;
+            }
+            for (int i = 0; i < positions.length; i++) {
+                int x = unpackX(positions[i]) - baseX;
+                int z = unpackZ(positions[i]) - baseZ;
+                int y = (int) (positions[i] & 0xFF);
+                if ((x & ~15) != 0 || (z & ~15) != 0 || y < 1 || y >= topY - 1) {
+                    continue;
+                }
+                Entry entry = palette[kinds[i]];
+                Material current = chunk.getType(x, y, z);
+                boolean replace = switch (entry.mode()) {
+                    case AIR -> current.isAir();
+                    case OPEN -> current.isAir() || current == Material.LAVA;
+                    case ANY -> true;
+                };
+                if (replace) {
+                    chunk.setBlock(x, y, z, entry.data());
+                }
+            }
+        }
+    }
+
+    // 28 bits for x, 28 for z and 8 for y
+    private static long pack(int x, int y, int z) {
+        return (long) x << 36 | (z & 0xFFFFFFFL) << 8 | (y & 0xFFL);
+    }
+
+    private static int unpackX(long pos) {
+        return (int) (pos >> 36);
+    }
+
+    private static int unpackZ(long pos) {
+        return (int) (pos << 28 >> 36);
+    }
+}

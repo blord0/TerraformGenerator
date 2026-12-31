@@ -37,8 +37,12 @@ public final class NetherConfig {
     private final boolean cancelNetherFossils;
     private final boolean cancelRuinedPortals;
     private final boolean logKeptStructures;
+    private final boolean clearFortressPaths;
 
     private final boolean fileLogging;
+
+    private final double terraceStrength;
+    private final Decoration decoration;
 
     private NetherConfig(
             int topY,
@@ -66,7 +70,10 @@ public final class NetherConfig {
             boolean cancelNetherFossils,
             boolean cancelRuinedPortals,
             boolean logKeptStructures,
-            boolean fileLogging) {
+            boolean clearFortressPaths,
+            boolean fileLogging,
+            double terraceStrength,
+            Decoration decoration) {
         this.topY = topY;
         this.lavaLevel = lavaLevel;
         this.bedrockThickness = bedrockThickness;
@@ -92,7 +99,10 @@ public final class NetherConfig {
         this.cancelNetherFossils = cancelNetherFossils;
         this.cancelRuinedPortals = cancelRuinedPortals;
         this.logKeptStructures = logKeptStructures;
+        this.clearFortressPaths = clearFortressPaths;
         this.fileLogging = fileLogging;
+        this.terraceStrength = terraceStrength;
+        this.decoration = decoration;
     }
 
     /**
@@ -129,6 +139,7 @@ public final class NetherConfig {
         boolean cancelNetherFossils = cfg.getBoolean("structures.cancel-nether-fossils", true);
         boolean cancelRuinedPortals = cfg.getBoolean("structures.cancel-ruined-portals", true);
         boolean logKeptStructures = cfg.getBoolean("structures.log-kept-structures", false);
+        boolean clearFortressPaths = cfg.getBoolean("structures.clear-fortress-paths", true);
 
         boolean fileLogging = cfg.getBoolean("logging.file-logging", true);
 
@@ -158,7 +169,48 @@ public final class NetherConfig {
                 cancelNetherFossils,
                 cancelRuinedPortals,
                 logKeptStructures,
-                fileLogging);
+                clearFortressPaths,
+                fileLogging,
+                in.decimal("terrain.terrace-strength", 0.8, 0.0, 1.0),
+                Decoration.from(in));
+    }
+
+    /**
+     * How much there is of each decoration. 1 is the normal amount and 0 is none.
+     */
+    public record Decoration(
+            boolean enabled,
+            double giantFungi,
+            double ceilingPatches,
+            double vines,
+            double plants,
+            double lavaFalls,
+            double lavaPools,
+            double spikes,
+            double basaltPillars,
+            double basaltColumns,
+            double fossils,
+            double soulFire) {
+
+        private static Decoration from(Reader in) {
+            return new Decoration(
+                    in.cfg().getBoolean("decoration.enabled", true),
+                    amount(in, "giant-fungi", 4.0),
+                    amount(in, "ceiling-patches", 4.0),
+                    amount(in, "vines", 4.0),
+                    amount(in, "plants", 4.0),
+                    amount(in, "lava-falls", 4.0),
+                    amount(in, "lava-pools", 4.0),
+                    amount(in, "spikes", 4.0),
+                    amount(in, "basalt-pillars", 4.0),
+                    amount(in, "basalt-columns", 2.0),
+                    amount(in, "fossils", 4.0),
+                    amount(in, "soul-fire", 4.0));
+        }
+
+        private static double amount(Reader in, String name, double max) {
+            return in.decimal("decoration." + name, 1.0, 0.0, max);
+        }
     }
 
     /**
@@ -294,7 +346,22 @@ public final class NetherConfig {
         return logKeptStructures;
     }
 
+    public boolean clearFortressPaths() {
+        return clearFortressPaths;
+    }
+
     public boolean fileLogging() {
         return fileLogging;
+    }
+
+    /**
+     * @return how flat the steps in the Nether Wastes are, from 0 for smooth slopes to 1
+     */
+    public double terraceStrength() {
+        return terraceStrength;
+    }
+
+    public Decoration decoration() {
+        return decoration;
     }
 }
