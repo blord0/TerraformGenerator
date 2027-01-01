@@ -28,16 +28,13 @@ public final class NetherConfig {
     private final double biomeRegionScale;
     private final double biomeWarpScale;
     private final double biomeWarpAmplitude;
-    private final double weightNetherWastes;
-    private final double weightCrimsonForest;
-    private final double weightWarpedForest;
-    private final double weightSoulSandValley;
-    private final double weightBasaltDeltas;
 
+    private final double[] biomeAdvantages;
     private final boolean cancelNetherFossils;
     private final boolean cancelRuinedPortals;
     private final boolean logKeptStructures;
     private final boolean clearFortressPaths;
+    private final boolean clearBastionPaths;
 
     private final boolean fileLogging;
 
@@ -71,6 +68,7 @@ public final class NetherConfig {
             boolean cancelRuinedPortals,
             boolean logKeptStructures,
             boolean clearFortressPaths,
+            boolean clearBastionPaths,
             boolean fileLogging,
             double terraceStrength,
             Decoration decoration) {
@@ -91,15 +89,13 @@ public final class NetherConfig {
         this.biomeRegionScale = biomeRegionScale;
         this.biomeWarpScale = biomeWarpScale;
         this.biomeWarpAmplitude = biomeWarpAmplitude;
-        this.weightNetherWastes = weightNetherWastes;
-        this.weightCrimsonForest = weightCrimsonForest;
-        this.weightWarpedForest = weightWarpedForest;
-        this.weightSoulSandValley = weightSoulSandValley;
-        this.weightBasaltDeltas = weightBasaltDeltas;
+        this.biomeAdvantages = NetherBiomeProvider.advantages(weightNetherWastes, weightCrimsonForest,
+                weightWarpedForest, weightSoulSandValley, weightBasaltDeltas);
         this.cancelNetherFossils = cancelNetherFossils;
         this.cancelRuinedPortals = cancelRuinedPortals;
         this.logKeptStructures = logKeptStructures;
         this.clearFortressPaths = clearFortressPaths;
+        this.clearBastionPaths = clearBastionPaths;
         this.fileLogging = fileLogging;
         this.terraceStrength = terraceStrength;
         this.decoration = decoration;
@@ -127,19 +123,20 @@ public final class NetherConfig {
         double detailScale = in.decimal("terrain.detail-scale", 28.0, 4.0, 2000.0);
         double detailStrength = in.decimal("terrain.detail-strength", 0.14, 0.0, 1.0);
 
-        double biomeRegionScale = in.decimal("biomes.region-scale", 340.0, 16.0, 100000.0);
+        double biomeRegionScale = in.decimal("biomes.region-scale", 1100.0, 16.0, 100000.0);
         double biomeWarpScale = in.decimal("biomes.warp-scale", 160.0, 16.0, 100000.0);
         double biomeWarpAmplitude = in.decimal("biomes.warp-amplitude", 70.0, 0.0, 10000.0);
-        double weightNetherWastes = in.decimal("biomes.weights.nether-wastes", 1.15, 0.01, 100.0);
-        double weightCrimsonForest = in.decimal("biomes.weights.crimson-forest", 1.00, 0.01, 100.0);
-        double weightWarpedForest = in.decimal("biomes.weights.warped-forest", 1.00, 0.01, 100.0);
+        double weightNetherWastes = in.decimal("biomes.weights.nether-wastes", 1.25, 0.01, 100.0);
+        double weightCrimsonForest = in.decimal("biomes.weights.crimson-forest", 1.10, 0.01, 100.0);
+        double weightWarpedForest = in.decimal("biomes.weights.warped-forest", 0.65, 0.01, 100.0);
         double weightSoulSandValley = in.decimal("biomes.weights.soul-sand-valley", 1.00, 0.01, 100.0);
-        double weightBasaltDeltas = in.decimal("biomes.weights.basalt-deltas", 1.00, 0.01, 100.0);
+        double weightBasaltDeltas = in.decimal("biomes.weights.basalt-deltas", 0.90, 0.01, 100.0);
 
         boolean cancelNetherFossils = cfg.getBoolean("structures.cancel-nether-fossils", true);
         boolean cancelRuinedPortals = cfg.getBoolean("structures.cancel-ruined-portals", true);
         boolean logKeptStructures = cfg.getBoolean("structures.log-kept-structures", false);
         boolean clearFortressPaths = cfg.getBoolean("structures.clear-fortress-paths", true);
+        boolean clearBastionPaths = cfg.getBoolean("structures.clear-bastion-paths", true);
 
         boolean fileLogging = cfg.getBoolean("logging.file-logging", true);
 
@@ -170,17 +167,23 @@ public final class NetherConfig {
                 cancelRuinedPortals,
                 logKeptStructures,
                 clearFortressPaths,
+                clearBastionPaths,
                 fileLogging,
                 in.decimal("terrain.terrace-strength", 0.8, 0.0, 1.0),
                 Decoration.from(in));
     }
 
     /**
-     * How much there is of each decoration. 1 is the normal amount and 0 is none.
+     * How much there is of each decoration, and how the giant fungi and fossils are spread. 0 is none.
      */
     public record Decoration(
             boolean enabled,
             double giantFungi,
+            double giantFungiDistance,
+            double twinChance,
+            double thickStemChance,
+            double crimsonStemThickness,
+            double warpedStemThickness,
             double ceilingPatches,
             double vines,
             double plants,
@@ -190,22 +193,31 @@ public final class NetherConfig {
             double basaltPillars,
             double basaltColumns,
             double fossils,
+            double largeFossilChance,
+            double fossilTwinChance,
             double soulFire) {
 
         private static Decoration from(Reader in) {
             return new Decoration(
                     in.cfg().getBoolean("decoration.enabled", true),
                     amount(in, "giant-fungi", 4.0),
+                    in.decimal("decoration.giant-fungi-distance", 30.0, 0.0, 48.0),
+                    in.decimal("decoration.giant-fungi-twin-chance", 0.05, 0.0, 0.5),
+                    in.decimal("decoration.thick-stem-chance", 0.1, 0.0, 1.0),
+                    in.decimal("decoration.crimson-stem-thickness", 0.75, 0.3, 1.0),
+                    in.decimal("decoration.warped-stem-thickness", 0.9, 0.3, 1.5),
                     amount(in, "ceiling-patches", 4.0),
-                    amount(in, "vines", 4.0),
+                    in.decimal("decoration.vines", 0.30, 0.0, 4.0),
                     amount(in, "plants", 4.0),
                     amount(in, "lava-falls", 4.0),
                     amount(in, "lava-pools", 4.0),
                     amount(in, "spikes", 4.0),
-                    amount(in, "basalt-pillars", 4.0),
+                    in.decimal("decoration.basalt-pillars", 0.5, 0.0, 4.0),
                     amount(in, "basalt-columns", 2.0),
                     amount(in, "fossils", 4.0),
-                    amount(in, "soul-fire", 4.0));
+                    in.decimal("decoration.large-fossil-chance", 0.42, 0.0, 1.0),
+                    in.decimal("decoration.fossil-twin-chance", 0.1, 0.0, 0.5),
+                    in.decimal("decoration.soul-fire", 0.36, 0.0, 4.0));
         }
 
         private static double amount(Reader in, String name, double max) {
@@ -314,24 +326,11 @@ public final class NetherConfig {
         return biomeWarpAmplitude;
     }
 
-    public double weightNetherWastes() {
-        return weightNetherWastes;
-    }
-
-    public double weightCrimsonForest() {
-        return weightCrimsonForest;
-    }
-
-    public double weightWarpedForest() {
-        return weightWarpedForest;
-    }
-
-    public double weightSoulSandValley() {
-        return weightSoulSandValley;
-    }
-
-    public double weightBasaltDeltas() {
-        return weightBasaltDeltas;
+    /**
+     * @return how much closer this biome counts as, from its weight
+     */
+    double biomeAdvantage(int biome) {
+        return biomeAdvantages[biome];
     }
 
     public boolean cancelNetherFossils() {
@@ -348,6 +347,10 @@ public final class NetherConfig {
 
     public boolean clearFortressPaths() {
         return clearFortressPaths;
+    }
+
+    public boolean clearBastionPaths() {
+        return clearBastionPaths;
     }
 
     public boolean fileLogging() {

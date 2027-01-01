@@ -26,11 +26,34 @@ public final class FeaturePlanner {
     private static final int CHUNKS_AROUND = REACH >> 4;
     private static final int ATTEMPTS = 7;
     private static final int CACHED_CHUNKS = 512;
+    /** Giant fungi with floors at least this far apart can't touch, even right above each other. */
+    private static final int GIANT_HEIGHT = 26;
+    /** How far from a giant fungus its twins stand, from stem to stem. Their caps overlap. */
+    private static final int GIANT_TWIN_MIN = 13;
+    private static final int GIANT_TWIN_MAX = 18;
+    /** The same for fossils. */
+    private static final int FOSSIL_TWIN_MIN = 4;
+    private static final int FOSSIL_TWIN_MAX = 8;
+    /** Only a safety limit. Each twin more is rarer than the last. */
+    private static final int MOST_TWINS = 8;
+
+    /** Fossils with floors at least this far apart can't touch. */
+    private static final int FOSSIL_HEIGHT = 14;
+    /** Only the longest fossils, 22 blocks, can still touch at this distance. */
+    private static final int FOSSIL_DISTANCE = 20;
+
+    /** A place where a giant fungus or a fossil could be. */
+    private record SpacedSpot(Spot spot, double roll, boolean fungus) {
+    }
 
     private final NetherTerrain terrain;
     private final TerraformWorld tw;
     private final ConcurrentLRUCache<Long, List<Stamp.Finished>> plans =
             new ConcurrentLRUCache<>("nether-features", CACHED_CHUNKS, 32, this::plan);
+    private final ConcurrentLRUCache<Long, List<SpacedSpot>> spacedSpots =
+            new ConcurrentLRUCache<>("nether-spaced-spots", CACHED_CHUNKS * 2, 64, this::findSpacedSpots);
+    private final ConcurrentLRUCache<Long, List<Stamp.Finished>> lavaFalls =
+            new ConcurrentLRUCache<>("nether-lava-falls", CACHED_CHUNKS, 32, this::findLavaFalls);
 
     public FeaturePlanner(@NotNull NetherTerrain terrain, @NotNull String worldName) {
         this.terrain = terrain;
@@ -54,7 +77,7 @@ public final class FeaturePlanner {
         List<Stamp.Finished> nearby = new ArrayList<>();
         for (int cx = chunkX - CHUNKS_AROUND; cx <= chunkX + CHUNKS_AROUND; cx++) {
             for (int cz = chunkZ - CHUNKS_AROUND; cz <= chunkZ + CHUNKS_AROUND; cz++) {
-                nearby.addAll(plans.get((long) cx << 32 | cz & 0xFFFFFFFFL));
+                nearby.addAll(plans.get(key(cx, cz)));
             }
         }
         for (Stamp.Phase phase : Stamp.Phase.values()) {
@@ -66,14 +89,52 @@ public final class FeaturePlanner {
         }
     }
 
+    /**
+     * @return the lava falls that are at least partly in this chunk
+     */
+    @NotNull List<Stamp.Finished> lavaFalls(int chunkX, int chunkZ) {
+        List<Stamp.Finished> found = new ArrayList<>();
+        // They're at most a few blocks wide, and start in their lowest corner
+        for (int cx = chunkX - 1; cx <= chunkX; cx++) {
+            for (int cz = chunkZ - 1; cz <= chunkZ; cz++) {
+                for (Stamp.Finished fall : lavaFalls.get(key(cx, cz))) {
+                    if (fall.reaches(chunkX, chunkZ)) {
+                        found.add(fall);
+                    }
+                }
+            }
+        }
+        return found;
+    }
+
+    /**
+     * The same ones as in {@link #plan}, without working out everything else that's there.
+     */
+    private List<Stamp.Finished> findLavaFalls(long key) {
+        int chunkX = (int) (key >> 32);
+        int chunkZ = (int) key;
+        List<Stamp.Finished> found = new ArrayList<>();
+        for (int i = 0; i < ATTEMPTS; i++) {
+            Random random = attempt(chunkX, i, chunkZ);
+            int x = (chunkX << 4) + random.nextInt(16);
+            int z = (chunkZ << 4) + random.nextInt(16);
+            BiomeStyle style = BiomeStyles.of(terrain.biome(x, z));
+            Spot spot = style.hasLavaFalls() ? pickSpot(x, z, random) : null;
+            Stamp stamp = spot == null ? null : style.feature(this, spot, random);
+            if (stamp != null && stamp.phase() == Stamp.Phase.POUR) {
+                found.add(stamp.finish());
+            }
+        }
+        return found;
+    }
+
     private List<Stamp.Finished> plan(long key) {
         int chunkX = (int) (key >> 32);
         int chunkZ = (int) key;
         List<Stamp.Finished> stamps = new ArrayList<>();
         boolean dug = false;
         for (int i = 0; i < ATTEMPTS; i++) {
-            // Every attempt has its own numbers, so one that changes doesn't change the rest
-            Random random = GenerationRandom.explicitRandom(tw, GenerationRandom.OBJECT, chunkX, i, chunkZ);
+            Random random = attempt(chunkX, i, chunkZ);
             int x = (chunkX << 4) + random.nextInt(16);
             int z = (chunkZ << 4) + random.nextInt(16);
             Spot spot = pickSpot(x, z, random);
@@ -88,7 +149,144 @@ public final class FeaturePlanner {
             dug |= stamp.phase() == Stamp.Phase.DIG;
             stamps.add(stamp.finish());
         }
+        addTwins(stamps, chunkX, chunkZ);
         return stamps;
+    }
+
+    /**
+     * Adds the twins that are in this chunk. What they belong to can be in another one.
+     */
+    private void addTwins(List<Stamp.Finished> stamps, int chunkX, int chunkZ) {
+        if (settings().twinChance() <= 0 && settings().fossilTwinChance() <= 0) {
+            return;
+        }
+        int chunks = (GIANT_TWIN_MAX >> 4) + 1;
+        for (int cx = chunkX - chunks; cx <= chunkX + chunks; cx++) {
+            for (int cz = chunkZ - chunks; cz <= chunkZ + chunks; cz++) {
+                for (SpacedSpot first : spacedSpots.get(key(cx, cz))) {
+                    for (Spot twin : findTwins(first)) {
+                        if (twin.x() >> 4 == chunkX && twin.z() >> 4 == chunkZ) {
+                            BiomeStyle style = BiomeStyles.of(terrain.biome(twin.x(), twin.z()));
+                            stamps.add(style.twin(this, twin, numbersFor(twin)).finish());
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Most have no twin. A second one is as unlikely again as the first, and so on.
+     */
+    private List<Spot> findTwins(SpacedSpot first) {
+        Spot spot = first.spot();
+        double chance = first.fungus() ? settings().twinChance() : settings().fossilTwinChance();
+        Random random = numbersFor(spot);
+        if (random.nextDouble() >= chance || !(first.fungus()
+                ? hasRoomForGiant(spot, first.roll()) : hasRoomForFossil(spot, first.roll()))) {
+            return List.of();
+        }
+        List<Spot> twins = new ArrayList<>();
+        do {
+            Spot twin = findTwin(first, twins, random);
+            if (twin == null) {
+                break;
+            }
+            twins.add(twin);
+        } while (twins.size() < MOST_TWINS && random.nextDouble() < chance);
+        return twins;
+    }
+
+    private @Nullable Spot findTwin(SpacedSpot first, List<Spot> others, Random random) {
+        Spot spot = first.spot();
+        int min = first.fungus() ? GIANT_TWIN_MIN : FOSSIL_TWIN_MIN;
+        int max = first.fungus() ? GIANT_TWIN_MAX : FOSSIL_TWIN_MAX;
+        for (int i = 0; i < 12; i++) {
+            double angle = random.nextDouble() * 2 * Math.PI;
+            double distance = min + random.nextDouble() * (max - min);
+            int x = spot.x() + (int) Math.round(Math.cos(angle) * distance);
+            int z = spot.z() + (int) Math.round(Math.sin(angle) * distance);
+            // Starts a bit above the ground, so it's found on a slope too
+            int y = spot.floorY() + 8;
+            BiomeStyle style = BiomeStyles.of(terrain.biome(x, z));
+            if (terrain.isSolid(x, y, z) || style.hasGiantFungi() != first.fungus()
+                    || others.stream().anyMatch(other -> Math.hypot(other.x() - x, other.z() - z) < min)) {
+                continue;
+            }
+            int floor = terrain.floorBelow(x, y, z);
+            Spot twin = new Spot(x, z, floor, terrain.ceilingAbove(x, y, z), floor < terrain.config().lavaLevel() - 1);
+            if (floor >= spot.floorY() - 8 && style.fitsTwin(this, twin)) {
+                return twin;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Numbers for one place, different from the ones the fungus there is shaped with.
+     */
+    private Random numbersFor(Spot spot) {
+        return GenerationRandom.explicitRandom(tw, GenerationRandom.OBJECT, spot.x(), -spot.floorY(), spot.z());
+    }
+
+    /**
+     * Every attempt has its own numbers, so one that changes doesn't change the rest.
+     */
+    private Random attempt(int chunkX, int number, int chunkZ) {
+        return GenerationRandom.explicitRandom(tw, GenerationRandom.OBJECT, chunkX, number, chunkZ);
+    }
+
+    private static long key(int chunkX, int chunkZ) {
+        return (long) chunkX << 32 | chunkZ & 0xFFFFFFFFL;
+    }
+
+    private List<SpacedSpot> findSpacedSpots(long key) {
+        int chunkX = (int) (key >> 32);
+        int chunkZ = (int) key;
+        List<SpacedSpot> found = new ArrayList<>();
+        for (int i = 0; i < ATTEMPTS; i++) {
+            Random random = attempt(chunkX, i, chunkZ);
+            int x = (chunkX << 4) + random.nextInt(16);
+            int z = (chunkZ << 4) + random.nextInt(16);
+            Spot spot = pickSpot(x, z, random);
+            if (spot == null) {
+                continue;
+            }
+            BiomeStyle style = BiomeStyles.of(terrain.biome(x, z));
+            double roll = style.rollSpaced(this, spot, random);
+            if (!Double.isNaN(roll)) {
+                found.add(new SpacedSpot(spot, roll, style.hasGiantFungi()));
+            }
+        }
+        return found;
+    }
+
+    boolean hasRoomForGiant(@NotNull Spot spot, double roll) {
+        return hasRoom(spot, roll, true, settings().giantFungiDistance(), GIANT_HEIGHT);
+    }
+
+    boolean hasRoomForFossil(@NotNull Spot spot, double roll) {
+        return hasRoom(spot, roll, false, FOSSIL_DISTANCE, FOSSIL_HEIGHT);
+    }
+
+    /**
+     * Of all the places for the same kind of feature that are too close together, only the one with
+     * the lowest roll gets it. That doesn't depend on which chunk is generated first.
+     */
+    private boolean hasRoom(Spot spot, double roll, boolean fungus, double distance, int height) {
+        int chunks = (int) Math.ceil(distance / 16);
+        for (int cx = (spot.x() >> 4) - chunks; cx <= (spot.x() >> 4) + chunks; cx++) {
+            for (int cz = (spot.z() >> 4) - chunks; cz <= (spot.z() >> 4) + chunks; cz++) {
+                for (SpacedSpot other : spacedSpots.get(key(cx, cz))) {
+                    if (other.fungus() == fungus && other.roll() < roll
+                            && Math.abs(other.spot().floorY() - spot.floorY()) < height
+                            && Math.hypot(other.spot().x() - spot.x(), other.spot().z() - spot.z()) < distance) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
     }
 
     private @Nullable Spot pickSpot(int x, int z, Random random) {
@@ -163,7 +361,7 @@ public final class FeaturePlanner {
                 int y = ceiling;
                 for (int i = 0; i < layers && !terrain.isSolid(x, y - 2, z); i++) {
                     y--;
-                    BlockData block = random.nextInt(12) == 0 ? Blocks.SHROOMLIGHT : Blocks.wart(crimson);
+                    BlockData block = random.nextInt(20) == 0 ? Blocks.SHROOMLIGHT : Blocks.wart(crimson);
                     stamp.set(x, y, z, block, Stamp.Mode.AIR);
                 }
                 if (crimson && y < ceiling && random.nextDouble() < 0.18 * settings().vines()) {
@@ -194,8 +392,15 @@ public final class FeaturePlanner {
                     continue;
                 }
                 double reach = length * Math.pow(1.0 - distance / (radius + 0.6), 1.3) + random.nextDouble();
-                // Starts inside the ground, so it isn't left hanging where the ground slopes
-                for (int i = -5; i < reach; i++) {
+                // Reaches back to the ground where that slopes, but not past the edge of a ledge
+                int back = 0;
+                while (back <= 5 && !terrain.isSolid(spot.x() + dx, base - out * back, spot.z() + dz)) {
+                    back++;
+                }
+                if (back > 5) {
+                    continue;
+                }
+                for (int i = -back; i < reach; i++) {
                     int y = base + out * i;
                     stamp.set(spot.x() + dx, y, spot.z() + dz, blocks[random.nextInt(blocks.length)], Stamp.Mode.OPEN);
                 }

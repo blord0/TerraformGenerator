@@ -5,6 +5,7 @@ import org.bukkit.block.data.BlockData;
 import org.bukkit.generator.ChunkGenerator.ChunkData;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -59,6 +60,12 @@ public final class Stamp {
     public void set(int x, int y, int z, @NotNull BlockData data, @NotNull Mode mode) {
         if (y >= 0 && y <= 0xFF) {
             blocks.put(pack(x, y, z), new Entry(data, mode));
+        }
+    }
+
+    public void remove(int x, int y, int z) {
+        if (y >= 0 && y <= 0xFF) {
+            blocks.remove(pack(x, y, z));
         }
     }
 
@@ -131,10 +138,27 @@ public final class Stamp {
             return phase;
         }
 
+        public boolean reaches(int chunkX, int chunkZ) {
+            return maxX >> 4 >= chunkX && minX >> 4 <= chunkX && maxZ >> 4 >= chunkZ && minZ >> 4 <= chunkZ;
+        }
+
+        /**
+         * @return x, y and z of the highest block in each column
+         */
+        public @NotNull Collection<int[]> columnTops() {
+            Map<Long, int[]> tops = new LinkedHashMap<>();
+            for (long pos : positions) {
+                int y = (int) (pos & 0xFF);
+                int[] top = tops.computeIfAbsent(pos >> 8, column -> new int[] {unpackX(pos), y, unpackZ(pos)});
+                top[1] = Math.max(top[1], y);
+            }
+            return tops.values();
+        }
+
         public void place(@NotNull ChunkData chunk, int chunkX, int chunkZ, int topY) {
             int baseX = chunkX << 4;
             int baseZ = chunkZ << 4;
-            if (maxX < baseX || minX > baseX + 15 || maxZ < baseZ || minZ > baseZ + 15) {
+            if (!reaches(chunkX, chunkZ)) {
                 return;
             }
             for (int i = 0; i < positions.length; i++) {

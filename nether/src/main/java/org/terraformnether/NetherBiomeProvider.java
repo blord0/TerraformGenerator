@@ -34,6 +34,10 @@ public final class NetherBiomeProvider extends BiomeProvider {
     private static final double[] CENTER_T = {0.0, RING_RADIUS, -RING_RADIUS, 0.0, 0.0};
     private static final double[] CENTER_M = {0.0, 0.0, 0.0, -RING_RADIUS, RING_RADIUS};
     private static final double BLEND_SHARPNESS = 12.0;
+    /** How far the weights move the borders between biomes. */
+    private static final double WEIGHT_STRENGTH = 0.3;
+    /** Just under 1. At 1, a biome with a very low weight would be gone. */
+    private static final double LEAST_SHARE = 0.99;
 
     private final TerraformNetherPlugin plugin;
 
@@ -68,9 +72,7 @@ public final class NetherBiomeProvider extends BiomeProvider {
         double bestScore = Double.POSITIVE_INFINITY;
         int bestIdx = IDX_WASTES;
         for (int i = 0; i < 5; i++) {
-            double dt = t - CENTER_T[i];
-            double dm = m - CENTER_M[i];
-            double score = Math.hypot(dt, dm) / biomeWeight(cfg, i);
+            double score = score(t, m, cfg, i);
             if (score < bestScore) {
                 bestScore = score;
                 bestIdx = i;
@@ -96,9 +98,7 @@ public final class NetherBiomeProvider extends BiomeProvider {
         double minScore = Double.POSITIVE_INFINITY;
         double[] scores = new double[5];
         for (int i = 0; i < 5; i++) {
-            double dt = t - CENTER_T[i];
-            double dm = m - CENTER_M[i];
-            double s = Math.hypot(dt, dm) / biomeWeight(cfg, i);
+            double s = score(t, m, cfg, i);
             scores[i] = s;
             if (s < minScore) {
                 minScore = s;
@@ -117,14 +117,33 @@ public final class NetherBiomeProvider extends BiomeProvider {
         }
     }
 
-    private static double biomeWeight(NetherConfig cfg, int idx) {
-        return switch (idx) {
-            case IDX_WASTES -> cfg.weightNetherWastes();
-            case IDX_CRIMSON -> cfg.weightCrimsonForest();
-            case IDX_WARPED -> cfg.weightWarpedForest();
-            case IDX_SOUL_SAND -> cfg.weightSoulSandValley();
-            case IDX_BASALT -> cfg.weightBasaltDeltas();
-            default -> 1.0;
-        };
+    /**
+     * The biome with the lowest score wins. The weight is a fixed distance on top. Dividing by it
+     * would let a heavy biome win again beyond the center of a light one, as a hole in its middle.
+     */
+    private static double score(double t, double m, NetherConfig cfg, int idx) {
+        return Math.hypot(t - CENTER_T[idx], m - CENTER_M[idx]) - cfg.biomeAdvantage(idx);
+    }
+
+    /**
+     * Turns the weights into how much closer each biome counts as. Every biome keeps at least the area
+     * around its own center, so a low weight makes it rare but never removes it.
+     */
+    static double[] advantages(double wastes, double crimson, double warped, double soulSand, double basalt) {
+        double[] weights = new double[5];
+        weights[IDX_WASTES] = wastes;
+        weights[IDX_CRIMSON] = crimson;
+        weights[IDX_WARPED] = warped;
+        weights[IDX_SOUL_SAND] = soulSand;
+        weights[IDX_BASALT] = basalt;
+        double[] advantages = new double[5];
+        for (int i = 0; i < 5; i++) {
+            advantages[i] = Double.NEGATIVE_INFINITY;
+            for (int j = 0; j < 5; j++) {
+                double apart = Math.hypot(CENTER_T[i] - CENTER_T[j], CENTER_M[i] - CENTER_M[j]);
+                advantages[i] = Math.max(advantages[i], WEIGHT_STRENGTH * Math.log(weights[j]) - LEAST_SHARE * apart);
+            }
+        }
+        return advantages;
     }
 }

@@ -38,6 +38,11 @@ final class BiomeStyles {
     private static final class Wastes implements BiomeStyle {
 
         @Override
+        public boolean hasLavaFalls() {
+            return true;
+        }
+
+        @Override
         public @Nullable Stamp feature(@NotNull FeaturePlanner planner, @NotNull Spot spot, @NotNull Random random) {
             if (spot.overLava() && random.nextDouble() < 0.18 * planner.settings().lavaFalls()) {
                 return lavaFall(planner, spot, random);
@@ -105,6 +110,27 @@ final class BiomeStyles {
     private record Forest(boolean crimson) implements BiomeStyle {
 
         @Override
+        public boolean hasGiantFungi() {
+            return true;
+        }
+
+        @Override
+        public double rollSpaced(@NotNull FeaturePlanner planner, @NotNull Spot spot, @NotNull Random random) {
+            double roll = random.nextDouble();
+            return Fungi.canBeGiant(planner, spot, roll) ? roll : Double.NaN;
+        }
+
+        @Override
+        public boolean fitsTwin(@NotNull FeaturePlanner planner, @NotNull Spot spot) {
+            return Fungi.fitsGiant(planner, spot);
+        }
+
+        @Override
+        public @NotNull Stamp twin(@NotNull FeaturePlanner planner, @NotNull Spot spot, @NotNull Random random) {
+            return Fungi.growGiant(planner, spot, random, crimson);
+        }
+
+        @Override
         public @Nullable Stamp feature(@NotNull FeaturePlanner planner, @NotNull Spot spot, @NotNull Random random) {
             Stamp fungus = Fungi.grow(planner, spot, random, crimson);
             if (fungus != null) {
@@ -160,19 +186,53 @@ final class BiomeStyles {
      */
     private static final class SoulSandValley implements BiomeStyle {
 
+        /** How far the whole wide end of a pillar may go on to meet the ground. */
+        private static final int FOOT = 6;
+
         @Override
         public @Nullable Stamp feature(@NotNull FeaturePlanner planner, @NotNull Spot spot, @NotNull Random random) {
-            if (random.nextDouble() < 0.09 * planner.settings().basaltPillars() && spot.height() >= 16) {
+            if (canBePillar(planner, spot, random.nextDouble())) {
                 return pillar(planner, spot, random);
             }
-            if (random.nextDouble() < 0.10 * planner.settings().fossils() && !spot.overLava()
-                    && spot.height() >= 12 && planner.isFlat(spot, 5, 3)) {
+            double fossil = random.nextDouble();
+            if (canBeFossil(planner, spot, fossil) && planner.hasRoomForFossil(spot, fossil)) {
                 return ribcage(planner, spot, random);
             }
             if (random.nextDouble() < 0.12 * planner.settings().spikes()) {
                 return planner.spike(spot, random, random.nextBoolean(), Blocks.BASALT);
             }
             return null;
+        }
+
+        @Override
+        public double rollSpaced(@NotNull FeaturePlanner planner, @NotNull Spot spot, @NotNull Random random) {
+            if (canBePillar(planner, spot, random.nextDouble())) {
+                return Double.NaN;
+            }
+            double fossil = random.nextDouble();
+            return canBeFossil(planner, spot, fossil) ? fossil : Double.NaN;
+        }
+
+        private static boolean canBePillar(FeaturePlanner planner, Spot spot, double roll) {
+            return roll < 0.09 * planner.settings().basaltPillars() && spot.height() >= 16;
+        }
+
+        private static boolean canBeFossil(FeaturePlanner planner, Spot spot, double roll) {
+            return roll < 0.35 * planner.settings().fossils() && fitsFossil(planner, spot);
+        }
+
+        private static boolean fitsFossil(FeaturePlanner planner, Spot spot) {
+            return !spot.overLava() && spot.height() >= 12 && planner.isFlat(spot, 5, 3);
+        }
+
+        @Override
+        public boolean fitsTwin(@NotNull FeaturePlanner planner, @NotNull Spot spot) {
+            return fitsFossil(planner, spot);
+        }
+
+        @Override
+        public @NotNull Stamp twin(@NotNull FeaturePlanner planner, @NotNull Spot spot, @NotNull Random random) {
+            return ribcage(planner, spot, random);
         }
 
         private static Stamp pillar(FeaturePlanner planner, Spot spot, Random random) {
@@ -185,8 +245,10 @@ final class BiomeStyles {
             int size = (int) Math.ceil(radius * (1.0 + flare)) + 4;
             int bottom = spot.floorY() - 5;
             int top = Math.min(spot.ceilingY() + 5, terrain.topY() - 6);
+            // It's at its widest where it ends, also when that's below a very high ceiling
+            int ceiling = Math.min(spot.ceilingY(), top);
             for (int y = bottom; y <= top; y++) {
-                double t = Math.max(0.0, Math.min(1.0, (y - spot.floorY()) / (double) (spot.height() + 1)));
+                double t = Math.max(0.0, Math.min(1.0, (y - spot.floorY()) / (double) (ceiling - spot.floorY())));
                 double end = Math.abs(2.0 * t - 1.0);
                 double width = radius * (1.0 + flare * end * end * end * end);
                 double centerX = leanX * (t - 0.5);
@@ -200,21 +262,65 @@ final class BiomeStyles {
                     }
                 }
             }
+            double width = radius * (1.0 + flare);
+            extend(terrain, stamp, spot, bottom, -1, -leanX / 2, -leanZ / 2, radius, width, size);
+            extend(terrain, stamp, spot, top, 1, leanX / 2, leanZ / 2, radius, width, size);
             return stamp;
         }
 
+        /**
+         * Carries one end of a pillar on until all of it is in solid ground, so the part that sticks
+         * out past the edge of a ledge isn't left hanging. The wide end narrows on the way.
+         *
+         * @param end the last layer the pillar already has
+         * @param out -1 to go down, 1 to go up
+         */
+        private static void extend(NetherTerrain terrain, Stamp stamp, Spot spot, int end, int out,
+                                   double centerX, double centerZ, double radius, double width, int size) {
+            boolean open = true;
+            for (int y = end + out; open && y > 0 && y < terrain.topY() - 1; y += out) {
+                open = false;
+                int past = Math.abs(y - end);
+                double narrowed = Math.max(radius, width - past * 0.7);
+                for (int dx = -size; dx <= size; dx++) {
+                    for (int dz = -size; dz <= size; dz++) {
+                        int x = spot.x() + dx;
+                        int z = spot.z() + dz;
+                        double distance = Math.hypot(dx - centerX, dz - centerZ) - NetherRough.at(terrain, x, z) * 0.9;
+                        if (distance > width || terrain.isSolid(x, y, z)) {
+                            continue;
+                        }
+                        if (distance <= narrowed || past <= FOOT && meetsGround(terrain, x, end, z, out, past)) {
+                            stamp.set(x, y, z, Blocks.BASALT, Stamp.Mode.OPEN);
+                            open = true;
+                        }
+                    }
+                }
+            }
+        }
+
+        /**
+         * @return whether a block this far past the end is on the way to ground that's close enough
+         */
+        private static boolean meetsGround(NetherTerrain terrain, int x, int end, int z, int out, int past) {
+            int ground = out < 0 ? terrain.floorBelow(x, end, z) : terrain.ceilingAbove(x, end, z);
+            int gap = Math.abs(ground - end);
+            return past < gap && gap <= FOOT + 1;
+        }
+
         private static Stamp ribcage(FeaturePlanner planner, Spot spot, Random random) {
-            NetherTerrain terrain = planner.terrain();
             Stamp stamp = new Stamp();
             boolean alongX = random.nextBoolean();
-            int ribs = 3 + random.nextInt(4);
-            int gap = 3;
+            boolean large = random.nextDouble() < planner.settings().largeFossilChance();
+            int ribs = large ? 3 + random.nextInt(4) : 2 + random.nextInt(2);
+            int gap = large ? 3 : 2;
             int length = ribs * gap;
-            double radius = 3.5 + random.nextDouble() * 2.5;
+            int tail = large ? 3 : 1;
+            double radius = large ? 3.5 + random.nextDouble() * 2.5 : 1.7 + random.nextDouble() * 0.8;
             Axis along = alongX ? Axis.X : Axis.Z;
             Axis across = alongX ? Axis.Z : Axis.X;
             int start = -length / 2;
-            for (int i = 0; i <= length + 3; i++) {
+            for (int i = 0; i <= length + tail; i++) {
                 double part = i / (double) length;
                 // Widest a third of the way along, and lying lower towards the tail
                 double size = radius * (0.65 + 0.35 * Math.sin(Math.PI * Math.min(1.0, part * 0.9 + 0.2)));

@@ -20,6 +20,44 @@ interface BiomeStyle {
     @Nullable Stamp feature(@NotNull FeaturePlanner planner, @NotNull Spot spot, @NotNull Random random);
 
     /**
+     * Rolls for the feature here that keeps others of its kind at a distance. It has to use the same
+     * numbers in the same order as {@link #feature}.
+     *
+     * @return the roll, or NaN if there won't be one
+     */
+    default double rollSpaced(@NotNull FeaturePlanner planner, @NotNull Spot spot, @NotNull Random random) {
+        return Double.NaN;
+    }
+
+    /**
+     * @return whether a second one of the feature that keeps its distance could be here
+     */
+    default boolean fitsTwin(@NotNull FeaturePlanner planner, @NotNull Spot spot) {
+        return false;
+    }
+
+    /**
+     * Builds a second one that overlaps the first.
+     */
+    default @NotNull Stamp twin(@NotNull FeaturePlanner planner, @NotNull Spot spot, @NotNull Random random) {
+        throw new UnsupportedOperationException("Nothing here has twins");
+    }
+
+    /**
+     * @return whether giant fungi grow here
+     */
+    default boolean hasGiantFungi() {
+        return false;
+    }
+
+    /**
+     * @return whether {@link #feature} can be a lava fall
+     */
+    default boolean hasLavaFalls() {
+        return false;
+    }
+
+    /**
      * Adds small things to one column. Called for every open space in it, once the large
      * features are there.
      */

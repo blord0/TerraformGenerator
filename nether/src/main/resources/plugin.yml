@@ -1,5 +1,6 @@
 name: TerraformNether
-version: 0.1.0
+author: blord0
+version: 0.1.1
 api-version: '1.21'
 description: Custom 3D Nether world generator built on TerraformGenerator
 load: STARTUP

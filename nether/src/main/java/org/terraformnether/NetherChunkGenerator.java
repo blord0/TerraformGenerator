@@ -10,7 +10,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.terraformnether.decor.ColumnDecorator;
 import org.terraformnether.decor.FeaturePlanner;
-import org.terraformnether.decor.FortressPathClearer;
+import org.terraformnether.decor.StructureClearer;
 
 import java.util.List;
 import java.util.Random;
@@ -37,7 +37,7 @@ public final class NetherChunkGenerator extends ChunkGenerator {
     private record Layout(NetherConfig config, long seed, NetherTerrain terrain, FeaturePlanner features) {
     }
 
-    private Layout layout(WorldInfo worldInfo, ChunkData chunkData) {
+    private Layout layout(WorldInfo worldInfo, int maxHeight) {
         NetherConfig cfg = plugin.getNetherConfig();
         Layout current = layout;
         if (current == null || current.config() != cfg || current.seed() != worldInfo.getSeed()) {
@@ -45,7 +45,7 @@ public final class NetherChunkGenerator extends ChunkGenerator {
                 current = layout;
                 if (current == null || current.config() != cfg || current.seed() != worldInfo.getSeed()) {
                     NetherTerrain terrain = new NetherTerrain(plugin.getNetherNoise().forSeed(worldInfo.getSeed()),
-                            cfg, Math.min(cfg.topY(), chunkData.getMaxHeight()));
+                            cfg, Math.min(cfg.topY(), maxHeight));
                     current = new Layout(cfg, worldInfo.getSeed(), terrain,
                             new FeaturePlanner(terrain, worldInfo.getName()));
                     layout = current;
@@ -57,7 +57,14 @@ public final class NetherChunkGenerator extends ChunkGenerator {
 
     @Override
     public @NotNull List<BlockPopulator> getDefaultPopulators(@NotNull World world) {
-        return List.of(new FortressPathClearer(plugin));
+        return List.of(new StructureClearer(plugin, this));
+    }
+
+    /**
+     * @return what was planned for this world
+     */
+    public @NotNull FeaturePlanner features(@NotNull WorldInfo worldInfo) {
+        return layout(worldInfo, worldInfo.getMaxHeight()).features();
     }
 
     @Override
@@ -67,7 +74,7 @@ public final class NetherChunkGenerator extends ChunkGenerator {
             int chunkX,
             int chunkZ,
             @NotNull ChunkData chunkData) {
-        NetherTerrain terrain = layout(worldInfo, chunkData).terrain();
+        NetherTerrain terrain = layout(worldInfo, chunkData.getMaxHeight()).terrain();
         NetherTerrain.Shape shape = terrain.shape(chunkX, chunkZ);
         int lavaLevel = terrain.config().lavaLevel();
         for (int x = 0; x < 16; x++) {
@@ -95,7 +102,7 @@ public final class NetherChunkGenerator extends ChunkGenerator {
             int chunkX,
             int chunkZ,
             @NotNull ChunkData chunkData) {
-        Layout layout = layout(worldInfo, chunkData);
+        Layout layout = layout(worldInfo, chunkData.getMaxHeight());
         NetherTerrain terrain = layout.terrain();
         NetherConfig cfg = terrain.config();
         NetherNoise.SeedNoise noise = terrain.noise();

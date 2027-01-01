@@ -32,29 +32,45 @@ terrain:
 
 biomes:
   # Base 2D region scale (in blocks) for temperature and moisture fields.
-  region-scale: 340.0
+  # Higher makes bigger biomes that are further apart. 1100 is close to vanilla.
+  region-scale: 1100.0
   # Domain warp scale and amplitude (in blocks) for organic biome borders.
   warp-scale: 160.0
   warp-amplitude: 70.0
-  # Relative weight tuning for the 5 vanilla Nether biomes.
+  # How common each biome is compared with the others. These are close to vanilla. A small change does a lot:
+  # 0.65 to 0.5 halves the warped forest. At 0.3 or lower there's next to nothing left of a biome.
   weights:
-    nether-wastes: 1.15
-    crimson-forest: 1.00
-    warped-forest: 1.00
+    nether-wastes: 1.25
+    crimson-forest: 1.10
+    warped-forest: 0.65
     soul-sand-valley: 1.00
-    basalt-deltas: 1.00
+    basalt-deltas: 0.90
 
 decoration:
   # Turns off everything below, which leaves vanilla's own decoration.
   enabled: true
-  # How much there is of each. 1 is normal, 0 is none, and 4 is the most (2 for basalt-columns).
+  # How much there is of each. 0 is none, and 4 is the most (2 for basalt-columns).
   # Changes only show in new chunks.
   # Giant crimson and warped fungi.
   giant-fungi: 1.0
+  # The largest ones stay at least this many blocks apart, from stem to stem. A cap is about 30 wide.
+  # 0 lets them grow into each other, and 48 is the most.
+  giant-fungi-distance: 30.0
+  # The chance that one of them gets a second one right next to it anyway, so they overlap. A third is as
+  # unlikely again, and so on. 0.05 is 1 in 20, 0 turns it off, and 0.5 is the most.
+  giant-fungi-twin-chance: 0.05
+  # The chance that a stem gets the full thickness instead of the two settings below. 0.1 is 1 in 10.
+  thick-stem-chance: 0.1
+  # How thick the stems of the thicker kind of giant crimson fungi are. 1 is about 9 blocks, 0.75 about 6.
+  # 1 is the most and 0.3 the least.
+  crimson-stem-thickness: 0.75
+  # The same for giant warped fungi. 1 is about 6 blocks, 0.9 about 5.4 and 0.5 about 3. 1.5 is the most
+  # and 0.3 the least.
+  warped-stem-thickness: 0.9
   # Wart and shroomlight on the ceilings of both forests.
   ceiling-patches: 1.0
-  # Weeping and twisting vines, on top of vanilla's.
-  vines: 1.0
+  # Weeping and twisting vines, on top of vanilla's. 0.3 is about twice as many as in vanilla.
+  vines: 0.3
   # Roots, sprouts and small fungi on the ground of both forests, on top of vanilla's.
   plants: 1.0
   # Lava pouring from the ceiling into the lava sea, in the Nether Wastes.
@@ -64,13 +80,18 @@ decoration:
   # Stalactites and stalagmites, outside the forests.
   spikes: 1.0
   # Pillars from floor to ceiling in the Soul Sand Valley.
-  basalt-pillars: 1.0
+  basalt-pillars: 0.5
   # How far the stepped columns of the Basalt Deltas stick out.
   basalt-columns: 1.0
-  # Huge ribcages in the Soul Sand Valley.
+  # Ribcages in the Soul Sand Valley.
   fossils: 1.0
-  # Patches of soul fire in the Soul Sand Valley.
-  soul-fire: 1.0
+  # How many of them are huge. 0.42 is about 4 in 10, and the rest are small.
+  large-fossil-chance: 0.42
+  # They keep some distance, but one can get a second one right next to it, so they overlap. A third is as
+  # unlikely again, and so on. 0.1 is 1 in 10, 0 turns it off, and 0.5 is the most.
+  fossil-twin-chance: 0.1
+  # Patches of soul fire in the Soul Sand Valley, on top of vanilla's. 0.36 is about 2.5 times as much as in vanilla.
+  soul-fire: 0.36
 
 structures:
   # Cancel vanilla nether_fossil (often floats or buries in custom terrain).
@@ -79,6 +100,8 @@ structures:
   cancel-ruined-portals: true
   # Remove fungi and vines that get in the way on top of fortress bridges.
   clear-fortress-paths: true
+  # The same for the floors of bastions. Both also take away lava falls that would land on them.
+  clear-bastion-paths: true
   # Log kept structures (fortress, bastion_remnant, etc.) when they spawn.
   log-kept-structures: false
 

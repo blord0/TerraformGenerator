@@ -36,6 +36,8 @@ public class MushroomBuilder {
     // Fraction of cap blocks swapped for spotType. 0 leaves caps plain
     float spotChance = 0;
     Material gillType = Material.MUSHROOM_STEM;
+    // One in this many gills of a huge fungus is shroomlight
+    int gillLightRarity = 5;
     // The cap block of a huge fungus, or null for a normal mushroom
     @Nullable Material wartType = null;
     boolean ignoreSettings = false;
@@ -445,7 +447,7 @@ points:
                             // Fungus gills are mostly wart with some shroomlight, so
                             // the underside glows in spots instead of all over.
                             // Plain mushrooms draw nothing extra here
-                            pointBase.getDown().setType(wartType != null && rand.nextInt(5) != 0
+                            pointBase.getDown().setType(wartType != null && rand.nextInt(gillLightRarity) != 0
                                                         ? wartType
                                                         : gillType);
                         }
@@ -518,6 +520,23 @@ points:
         this.spotChance = 0.03f;
         this.gillType = Material.SHROOMLIGHT;
         this.wartType = wart;
+        return this;
+    }
+
+    /**
+     * Makes one in this many gills under a huge fungus shroomlight. The default is 5, and 1 is all of them.
+     */
+    public @NotNull MushroomBuilder setGillLightRarity(int rarity) {
+        this.gillLightRarity = Math.max(1, rarity);
+        return this;
+    }
+
+    /**
+     * Makes the stem thinner or thicker. 1 leaves it as it is.
+     */
+    public @NotNull MushroomBuilder scaleStem(double factor) {
+        this.baseThickness *= (float) factor;
+        this.thicknessIncrement *= factor;
         return this;
     }
 
