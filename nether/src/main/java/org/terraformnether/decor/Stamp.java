@@ -5,10 +5,16 @@ import org.bukkit.block.data.BlockData;
 import org.bukkit.generator.ChunkGenerator.ChunkData;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Deque;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The blocks of one large feature. They're worked out once and then every chunk the feature
@@ -42,8 +48,13 @@ public final class Stamp {
     private record Entry(BlockData data, Mode mode) {
     }
 
+    interface BlockAction {
+        void accept(int x, int y, int z);
+    }
+
     private final Phase phase;
     private final Map<Long, Entry> blocks = new HashMap<>();
+    private final List<int[]> trunk = new ArrayList<>();
 
     public Stamp() {
         this(Phase.BUILD);
@@ -67,6 +78,43 @@ public final class Stamp {
         if (y >= 0 && y <= 0xFF) {
             blocks.remove(pack(x, y, z));
         }
+    }
+
+    /**
+     * Marks a block in the middle of the trunk, or the ground under it. Without it, the rest has
+     * nothing to stand on.
+     */
+    void addTrunk(int x, int y, int z) {
+        trunk.add(new int[] {x, y, z});
+    }
+
+    /**
+     * Removes everything that isn't joined to this block.
+     */
+    void keepJoined(int x, int y, int z) {
+        Set<Long> joined = new HashSet<>();
+        Deque<Long> open = new ArrayDeque<>();
+        open.add(pack(x, y, z));
+        while (!open.isEmpty()) {
+            long pos = open.remove();
+            if (!blocks.containsKey(pos) || !joined.add(pos)) {
+                continue;
+            }
+            int atX = unpackX(pos);
+            int atY = (int) (pos & 0xFF);
+            int atZ = unpackZ(pos);
+            open.add(pack(atX + 1, atY, atZ));
+            open.add(pack(atX - 1, atY, atZ));
+            open.add(pack(atX, atY, atZ + 1));
+            open.add(pack(atX, atY, atZ - 1));
+            if (atY < 0xFF) {
+                open.add(pack(atX, atY + 1, atZ));
+            }
+            if (atY > 0) {
+                open.add(pack(atX, atY - 1, atZ));
+            }
+        }
+        blocks.keySet().retainAll(joined);
     }
 
     public boolean has(int x, int y, int z) {
@@ -98,6 +146,7 @@ public final class Stamp {
         private final long[] positions;
         private final short[] kinds;
         private final Entry[] palette;
+        private final List<int[]> trunk;
         private final int minX;
         private final int minZ;
         private final int maxX;
@@ -105,6 +154,7 @@ public final class Stamp {
 
         private Finished(Stamp stamp) {
             this.phase = stamp.phase;
+            this.trunk = List.copyOf(stamp.trunk);
             this.positions = new long[stamp.blocks.size()];
             this.kinds = new short[positions.length];
             Map<Entry, Short> known = new LinkedHashMap<>();
@@ -140,6 +190,20 @@ public final class Stamp {
 
         public boolean reaches(int chunkX, int chunkZ) {
             return maxX >> 4 >= chunkX && minX >> 4 <= chunkX && maxZ >> 4 >= chunkZ && minZ >> 4 <= chunkZ;
+        }
+
+        /**
+         * @return x, y and z of the ground and every block in the middle of the trunk, or nothing if it
+         * doesn't have one
+         */
+        @NotNull List<int[]> trunk() {
+            return trunk;
+        }
+
+        void forEachBlock(@NotNull BlockAction action) {
+            for (long pos : positions) {
+                action.accept(unpackX(pos), (int) (pos & 0xFF), unpackZ(pos));
+            }
         }
 
         /**

@@ -38,6 +38,9 @@ public final class NetherNoise {
      */
     public static final class SeedNoise {
 
+        /** Size of the mixed parts of a forest, compared with a whole biome. */
+        private static final double MIXED_FOREST_SIZE = 0.35;
+
         private final long seed;
         private final FastNoise cavern3D;
         private final FastNoise detail3D;
@@ -47,6 +50,7 @@ public final class NetherNoise {
         private final FastNoise biomeWarpZ;
         private final FastNoise biomeTemp;
         private final FastNoise biomeMoisture;
+        private final FastNoise mixedForest;
 
         SeedNoise(long seed) {
             this.seed = seed;
@@ -58,6 +62,7 @@ public final class NetherNoise {
             this.biomeWarpZ = createSimplexFbm(mixSeed(seed, 0xE7037ED1A0B428DBL), 2, 2.0f, 0.5f);
             this.biomeTemp = createSimplexFbm(mixSeed(seed, 0x8EBC6AF09C88C6E3L), 2, 2.0f, 0.5f);
             this.biomeMoisture = createSimplexFbm(mixSeed(seed, 0x589965CC75374CC3L), 2, 2.0f, 0.5f);
+            this.mixedForest = createSimplexFbm(mixSeed(seed, 0x2545F4914F6CDD1DL), 2, 2.0f, 0.5f);
         }
 
         private static FastNoise createSimplexFbm(int seed, int octaves, float lacunarity, float gain) {
@@ -152,6 +157,20 @@ public final class NetherNoise {
             float rzf = (float) (wz / regionScale);
             out[0] = biomeTemp.GetNoise(rxf, rzf);
             out[1] = biomeMoisture.GetNoise(rxf, rzf);
+        }
+
+        /**
+         * Where the forests mix. Its borders wind like the ones between biomes.
+         */
+        public double sampleMixedForest(double x, double z, NetherConfig cfg) {
+            double warpScale = cfg.biomeWarpScale();
+            double warpAmp = cfg.biomeWarpAmplitude();
+            float wxf = (float) (x / warpScale);
+            float wzf = (float) (z / warpScale);
+            double wx = x + biomeWarpX.GetNoise(wxf, wzf) * warpAmp;
+            double wz = z + biomeWarpZ.GetNoise(wxf, wzf) * warpAmp;
+            double scale = cfg.biomeRegionScale() * MIXED_FOREST_SIZE;
+            return mixedForest.GetNoise((float) (wx / scale), (float) (wz / scale));
         }
 
         /**

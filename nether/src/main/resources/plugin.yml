@@ -11,7 +11,7 @@ main: org.terraformnether.TerraformNetherPlugin
 commands:
   terranether:
     description: TerraformNether management and diagnostics command
-    usage: /<command> <info|reload|stats|slice>
+    usage: /<command> <info|reload|locate|stats|slice>
     aliases:
       - tn
     permission: terraformnether.admin

@@ -11,11 +11,11 @@ import org.terraformnether.NetherTerrain;
 import java.util.Random;
 
 /**
- * The look of the five nether biomes.
+ * The look of the nether biomes.
  */
 final class BiomeStyles {
 
-    private static final BiomeStyle[] STYLES = new BiomeStyle[5];
+    private static final BiomeStyle[] STYLES = new BiomeStyle[6];
 
     static {
         STYLES[NetherBiomeProvider.IDX_WASTES] = new Wastes();
@@ -23,6 +23,7 @@ final class BiomeStyles {
         STYLES[NetherBiomeProvider.IDX_WARPED] = new Forest(false);
         STYLES[NetherBiomeProvider.IDX_SOUL_SAND] = new SoulSandValley();
         STYLES[NetherBiomeProvider.IDX_BASALT] = new BasaltDeltas();
+        STYLES[NetherBiomeProvider.IDX_MIXED] = new FusedForest();
     }
 
     private BiomeStyles() {

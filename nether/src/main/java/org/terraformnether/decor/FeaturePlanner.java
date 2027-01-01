@@ -11,6 +11,7 @@ import org.terraformnether.NetherConfig;
 import org.terraformnether.NetherTerrain;
 
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.List;
 import java.util.Random;
 
@@ -41,6 +42,9 @@ public final class FeaturePlanner {
     private static final int FOSSIL_HEIGHT = 14;
     /** Only the longest fossils, 22 blocks, can still touch at this distance. */
     private static final int FOSSIL_DISTANCE = 20;
+
+    private static final int PLANNED_MARGIN = 8;
+    private static final int PLANNED_SIZE = 16 + 2 * PLANNED_MARGIN;
 
     /** A place where a giant fungus or a fossil could be. */
     private record SpacedSpot(Spot spot, double roll, boolean fungus) {
@@ -74,12 +78,7 @@ public final class FeaturePlanner {
     }
 
     public void place(@NotNull ChunkData chunk, int chunkX, int chunkZ) {
-        List<Stamp.Finished> nearby = new ArrayList<>();
-        for (int cx = chunkX - CHUNKS_AROUND; cx <= chunkX + CHUNKS_AROUND; cx++) {
-            for (int cz = chunkZ - CHUNKS_AROUND; cz <= chunkZ + CHUNKS_AROUND; cz++) {
-                nearby.addAll(plans.get(key(cx, cz)));
-            }
-        }
+        List<Stamp.Finished> nearby = startingNear(chunkX, chunkZ, CHUNKS_AROUND);
         for (Stamp.Phase phase : Stamp.Phase.values()) {
             for (Stamp.Finished stamp : nearby) {
                 if (stamp.phase() == phase) {
@@ -87,6 +86,52 @@ public final class FeaturePlanner {
                 }
             }
         }
+    }
+
+    private List<Stamp.Finished> startingNear(int chunkX, int chunkZ, int chunks) {
+        List<Stamp.Finished> nearby = new ArrayList<>();
+        for (int cx = chunkX - chunks; cx <= chunkX + chunks; cx++) {
+            for (int cz = chunkZ - chunks; cz <= chunkZ + chunks; cz++) {
+                nearby.addAll(plans.get(key(cx, cz)));
+            }
+        }
+        return nearby;
+    }
+
+    /**
+     * @return the blocks that large features have in this chunk and {@link #PLANNED_MARGIN} around it, see
+     * {@link #plannedIndex}
+     */
+    @NotNull BitSet planned(int chunkX, int chunkZ) {
+        BitSet planned = new BitSet();
+        int minX = (chunkX << 4) - PLANNED_MARGIN;
+        int minZ = (chunkZ << 4) - PLANNED_MARGIN;
+        for (Stamp.Finished stamp : startingNear(chunkX, chunkZ, CHUNKS_AROUND + 1)) {
+            stamp.forEachBlock((x, y, z) -> {
+                if (x >= minX && z >= minZ && x < minX + PLANNED_SIZE && z < minZ + PLANNED_SIZE) {
+                    planned.set(plannedIndex(x, y, z, chunkX, chunkZ));
+                }
+            });
+        }
+        return planned;
+    }
+
+    /**
+     * @return the fungi with a trunk that stands in this chunk
+     */
+    @NotNull List<Stamp.Finished> trunks(int chunkX, int chunkZ) {
+        return plans.get(key(chunkX, chunkZ)).stream().filter(stamp -> !stamp.trunk().isEmpty()).toList();
+    }
+
+    /**
+     * @return everything else that could touch something that starts in this chunk
+     */
+    @NotNull List<Stamp.Finished> others(@NotNull Stamp.Finished stamp, int chunkX, int chunkZ) {
+        return startingNear(chunkX, chunkZ, CHUNKS_AROUND + 1).stream().filter(other -> other != stamp).toList();
+    }
+
+    static int plannedIndex(int x, int y, int z, int chunkX, int chunkZ) {
+        return ((x - (chunkX << 4) + PLANNED_MARGIN) * PLANNED_SIZE + z - (chunkZ << 4) + PLANNED_MARGIN) << 8 | y;
     }
 
     /**
@@ -335,6 +380,20 @@ public final class FeaturePlanner {
         for (int i = 1; i <= placed; i++) {
             BlockData vine = i == placed ? Blocks.WEEPING_TIP : Blocks.WEEPING_BODY;
             stamp.set(x, y - i, z, vine, Stamp.Mode.AIR);
+        }
+    }
+
+    /**
+     * Lets a vine grow up from the block at y. It stops before it touches anything.
+     */
+    void growVine(@NotNull Stamp stamp, int x, int y, int z, int length) {
+        int placed = 0;
+        while (placed < length && !terrain.isSolid(x, y + placed + 2, z) && !stamp.has(x, y + placed + 1, z)
+                && !terrain.isSolid(x, y + placed + 1, z)) {
+            placed++;
+        }
+        for (int i = 1; i <= placed; i++) {
+            stamp.set(x, y + i, z, i == placed ? Blocks.TWISTING_TIP : Blocks.TWISTING_BODY, Stamp.Mode.AIR);
         }
     }
 

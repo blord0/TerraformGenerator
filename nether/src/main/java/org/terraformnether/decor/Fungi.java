@@ -113,7 +113,7 @@ final class Fungi {
      * Extends the stem down to the ground, where that's lower than in the middle. Where it sticks out
      * past the edge of a ledge, it slopes back to the part that stands on the ground.
      */
-    private static void root(FeaturePlanner planner, Spot spot, Stamp stamp) {
+    static void root(FeaturePlanner planner, Spot spot, Stamp stamp) {
         int bottom = spot.floorY() + 1;
         List<int[]> standing = new ArrayList<>();
         List<int[]> hanging = new ArrayList<>();

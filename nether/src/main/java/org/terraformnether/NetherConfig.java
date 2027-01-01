@@ -9,6 +9,8 @@ import java.util.logging.Logger;
  */
 public final class NetherConfig {
 
+    private static final double MIXED_FOREST_SPREAD = 0.18;
+
     private final int topY;
     private final int lavaLevel;
     private final int bedrockThickness;
@@ -30,6 +32,7 @@ public final class NetherConfig {
     private final double biomeWarpAmplitude;
 
     private final double[] biomeAdvantages;
+    private final double mixedForestLevel;
     private final boolean cancelNetherFossils;
     private final boolean cancelRuinedPortals;
     private final boolean logKeptStructures;
@@ -64,6 +67,7 @@ public final class NetherConfig {
             double weightWarpedForest,
             double weightSoulSandValley,
             double weightBasaltDeltas,
+            double mixedForestShare,
             boolean cancelNetherFossils,
             boolean cancelRuinedPortals,
             boolean logKeptStructures,
@@ -91,6 +95,7 @@ public final class NetherConfig {
         this.biomeWarpAmplitude = biomeWarpAmplitude;
         this.biomeAdvantages = NetherBiomeProvider.advantages(weightNetherWastes, weightCrimsonForest,
                 weightWarpedForest, weightSoulSandValley, weightBasaltDeltas);
+        this.mixedForestLevel = mixedForestLevel(mixedForestShare);
         this.cancelNetherFossils = cancelNetherFossils;
         this.cancelRuinedPortals = cancelRuinedPortals;
         this.logKeptStructures = logKeptStructures;
@@ -131,6 +136,7 @@ public final class NetherConfig {
         double weightWarpedForest = in.decimal("biomes.weights.warped-forest", 0.65, 0.01, 100.0);
         double weightSoulSandValley = in.decimal("biomes.weights.soul-sand-valley", 1.00, 0.01, 100.0);
         double weightBasaltDeltas = in.decimal("biomes.weights.basalt-deltas", 0.90, 0.01, 100.0);
+        double mixedForestShare = in.decimal("biomes.mixed-forest-share", 0.18, 0.0, 1.0);
 
         boolean cancelNetherFossils = cfg.getBoolean("structures.cancel-nether-fossils", true);
         boolean cancelRuinedPortals = cfg.getBoolean("structures.cancel-ruined-portals", true);
@@ -163,6 +169,7 @@ public final class NetherConfig {
                 weightWarpedForest,
                 weightSoulSandValley,
                 weightBasaltDeltas,
+                mixedForestShare,
                 cancelNetherFossils,
                 cancelRuinedPortals,
                 logKeptStructures,
@@ -331,6 +338,26 @@ public final class NetherConfig {
      */
     double biomeAdvantage(int biome) {
         return biomeAdvantages[biome];
+    }
+
+    /**
+     * @return the noise above which a forest is a mixed one
+     */
+    double mixedForestLevel() {
+        return mixedForestLevel;
+    }
+
+    /**
+     * Turns the share of the forests into a level of the noise, which is spread like a bell curve.
+     */
+    private static double mixedForestLevel(double share) {
+        if (share <= 0.0) {
+            return Double.POSITIVE_INFINITY;
+        }
+        if (share >= 1.0) {
+            return Double.NEGATIVE_INFINITY;
+        }
+        return MIXED_FOREST_SPREAD * Math.log((1.0 - share) / share);
     }
 
     public boolean cancelNetherFossils() {

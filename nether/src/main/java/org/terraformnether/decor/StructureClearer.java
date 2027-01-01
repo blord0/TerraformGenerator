@@ -13,13 +13,15 @@ import org.terraformnether.NetherTerrain;
 import org.terraformnether.TerraformNetherPlugin;
 
 import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
 /**
  * Fortresses and bastions are built after the giant fungi and lava falls, and only replace what's
  * in the way of their own blocks. This clears enough room to walk there, and takes away lava falls
- * that would land on them.
+ * that would land on them and fungi that lost a part of their trunk.
  */
 public final class StructureClearer extends BlockPopulator {
 
@@ -59,6 +61,15 @@ public final class StructureClearer extends BlockPopulator {
     public void populate(@NotNull WorldInfo worldInfo, @NotNull Random random, int chunkX, int chunkZ,
                          @NotNull LimitedRegion region) {
         NetherConfig config = plugin.getNetherConfig();
+        if (config.decoration().enabled()) {
+            FeaturePlanner features = generator.features(worldInfo);
+            for (Stamp.Finished fungus : features.trunks(chunkX, chunkZ)) {
+                if (isTrunkCut(region, features.terrain(), fungus)) {
+                    removeFungus(region, features.terrain(), fungus, features.others(fungus, chunkX, chunkZ));
+                }
+            }
+        }
+
         boolean fortresses = config.clearFortressPaths();
         boolean bastions = config.clearBastionPaths();
         if (!fortresses && !bastions) {
@@ -84,6 +95,65 @@ public final class StructureClearer extends BlockPopulator {
                 clearFloors(region, x, z, config.lavaLevel(), topY, fortresses, bastions);
             }
         }
+    }
+
+    /**
+     * @return whether a part of the trunk or the ground under it is missing, as far as that can be seen from here
+     */
+    private static boolean isTrunkCut(LimitedRegion region, NetherTerrain terrain, Stamp.Finished fungus) {
+        for (int[] block : fungus.trunk()) {
+            if (!region.isInRegion(block[0], block[1], block[2])) {
+                continue;
+            }
+            Material type = region.getType(block[0], block[1], block[2]);
+            // It stands on the ground, and can go through a bit of it
+            boolean ground = terrain.isSolid(block[0], block[1], block[2]) && type.isSolid();
+            if (!ground && !FUNGUS.contains(type)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Takes away what's left of a fungus, except for blocks that belong to another one as well. If that
+     * one turns out to be cut too, they go together with it.
+     */
+    private static void removeFungus(LimitedRegion region, NetherTerrain terrain, Stamp.Finished fungus,
+                                     List<Stamp.Finished> others) {
+        Set<Long> shared = new HashSet<>();
+        for (Stamp.Finished other : others) {
+            if (isTrunkCut(region, terrain, other)) {
+                continue;
+            }
+            other.forEachBlock((x, y, z) -> shared.add(region.isInRegion(x, y, z) ? key(x, y, z) : 0L));
+        }
+        fungus.forEachBlock((x, y, z) -> {
+            if (!region.isInRegion(x, y, z) || shared.contains(key(x, y, z))
+                    || !FUNGUS.contains(region.getType(x, y, z))) {
+                return;
+            }
+            region.setType(x, y, z, Material.AIR);
+            // Vanilla adds vines of its own
+            for (int up = y + 1; isVine(region, x, up, z, Material.TWISTING_VINES, Material.TWISTING_VINES_PLANT); up++) {
+                region.setType(x, up, z, Material.AIR);
+            }
+            for (int down = y - 1; isVine(region, x, down, z, Material.WEEPING_VINES, Material.WEEPING_VINES_PLANT); down--) {
+                region.setType(x, down, z, Material.AIR);
+            }
+        });
+    }
+
+    private static boolean isVine(LimitedRegion region, int x, int y, int z, Material tip, Material body) {
+        if (!region.isInRegion(x, y, z)) {
+            return false;
+        }
+        Material type = region.getType(x, y, z);
+        return type == tip || type == body;
+    }
+
+    private static long key(int x, int y, int z) {
+        return (long) x << 36 | (z & 0xFFFFFFFL) << 8 | (y & 0xFFL);
     }
 
     /**

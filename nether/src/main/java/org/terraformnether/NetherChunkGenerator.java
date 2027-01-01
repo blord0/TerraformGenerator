@@ -10,6 +10,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.terraformnether.decor.ColumnDecorator;
 import org.terraformnether.decor.FeaturePlanner;
+import org.terraformnether.decor.FungusBlender;
+import org.terraformnether.decor.FusedBlend;
 import org.terraformnether.decor.StructureClearer;
 
 import java.util.List;
@@ -57,7 +59,7 @@ public final class NetherChunkGenerator extends ChunkGenerator {
 
     @Override
     public @NotNull List<BlockPopulator> getDefaultPopulators(@NotNull World world) {
-        return List.of(new StructureClearer(plugin, this));
+        return List.of(new FungusBlender(plugin, this), new StructureClearer(plugin, this));
     }
 
     /**
@@ -118,7 +120,12 @@ public final class NetherChunkGenerator extends ChunkGenerator {
             for (int z = 0; z < 16; z++) {
                 int wz = baseZ + z;
                 int biomeIdx = shape.biome(x, z);
-                double column = biomeIdx == NetherBiomeProvider.IDX_BASALT ? terrain.basaltColumn(wx, wz) : 0.0;
+                double column = switch (biomeIdx) {
+                    case NetherBiomeProvider.IDX_BASALT -> terrain.basaltColumn(wx, wz);
+                    case NetherBiomeProvider.IDX_MIXED -> FusedBlend.ground(noise, wx, wz,
+                            NetherBiomeProvider.mixedForestEdge(noise, cfg, wx, wz));
+                    default -> 0.0;
+                };
                 double patchNoise = noise.sampleSurface2D(wx, wz, 22.0);
                 double shoreNoise = noise.sampleSurface2D(wx + 713, wz - 521, 14.0);
 
@@ -195,6 +202,15 @@ public final class NetherChunkGenerator extends ChunkGenerator {
             case NetherBiomeProvider.IDX_WARPED -> {
                 if (airAbove && y >= lavaLevel) {
                     yield Material.WARPED_NYLIUM;
+                }
+                if (nearLavaShore && y <= lavaLevel && (airAbove || lavaAbove) && shoreNoise > 0.28) {
+                    yield Material.MAGMA_BLOCK;
+                }
+                yield Material.NETHERRACK;
+            }
+            case NetherBiomeProvider.IDX_MIXED -> {
+                if (airAbove && y >= lavaLevel) {
+                    yield FusedBlend.groundBlock(column, patchNoise);
                 }
                 if (nearLavaShore && y <= lavaLevel && (airAbove || lavaAbove) && shoreNoise > 0.28) {
                     yield Material.MAGMA_BLOCK;

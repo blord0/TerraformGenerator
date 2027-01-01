@@ -45,6 +45,9 @@ biomes:
     warped-forest: 0.65
     soul-sand-valley: 1.00
     basalt-deltas: 0.90
+  # How much of the crimson and warped forests is a mixed forest, where the two have grown into one.
+  # 0.18 is about 1 in 6, or 5% of the nether. 0 turns it off, 1 is all of them. The other biomes stay where they are.
+  mixed-forest-share: 0.18
 
 decoration:
   # Turns off everything below, which leaves vanilla's own decoration.

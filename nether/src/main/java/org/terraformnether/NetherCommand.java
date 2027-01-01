@@ -16,6 +16,7 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
 import org.bukkit.generator.structure.GeneratedStructure;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.NotNull;
@@ -47,7 +48,8 @@ public final class NetherCommand implements CommandExecutor, TabCompleter {
     // Of the 50 ms a tick has, how much stats may use
     private static final long STATS_NANOS_PER_TICK = 25_000_000L;
     private static final int STATS_CHUNKS_AHEAD = 32;
-    private static final List<String> SUBCOMMANDS = List.of("info", "reload", "stats", "slice");
+    private static final List<String> SUBCOMMANDS = List.of("info", "reload", "locate", "stats", "slice");
+    private static final int LOCATE_REACH = 10_000;
 
     private final TerraformNetherPlugin plugin;
     private boolean statsRunning;
@@ -71,6 +73,7 @@ public final class NetherCommand implements CommandExecutor, TabCompleter {
         return switch (sub) {
             case "info" -> handleInfo(sender);
             case "reload" -> handleReload(sender);
+            case "locate" -> handleLocate(sender, args);
             case "stats" -> handleStats(sender, args);
             case "slice" -> handleSlice(sender, args);
             default -> {
@@ -84,6 +87,7 @@ public final class NetherCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage("Usage:");
         sender.sendMessage("  /" + label + " info");
         sender.sendMessage("  /" + label + " reload");
+        sender.sendMessage("  /" + label + " locate <biome> [<world> <x> <z>]");
         sender.sendMessage("  /" + label + " stats <world> <minC> <maxC> [minCZ maxCZ]");
         sender.sendMessage("  /" + label + " slice <world> <z> <minX> <maxX> [file]");
     }
@@ -118,6 +122,60 @@ public final class NetherCommand implements CommandExecutor, TabCompleter {
         }
         plugin.logInfo("Configuration reloaded by " + sender.getName() + ".");
         sender.sendMessage("TerraformNether configuration reloaded.");
+        return true;
+    }
+
+    /**
+     * Finds the nearest place with a biome. Minecraft's own command can't tell a mixed forest from a
+     * warped one.
+     */
+    private boolean handleLocate(CommandSender sender, String[] args) {
+        int biome = args.length < 2 ? -1 : NetherBiomeProvider.NAMES.indexOf(args[1].toLowerCase(Locale.ROOT));
+        if (biome < 0 || args.length != 2 && args.length != 5) {
+            sender.sendMessage("Usage: /terranether locate <biome> [<world> <x> <z>]");
+            sender.sendMessage("Biomes: " + String.join(", ", NetherBiomeProvider.NAMES));
+            return true;
+        }
+        World world;
+        int x;
+        int z;
+        if (args.length == 5) {
+            world = Bukkit.getWorld(args[2]);
+            try {
+                x = Integer.parseInt(args[3]);
+                z = Integer.parseInt(args[4]);
+            } catch (NumberFormatException e) {
+                sender.sendMessage("x and z have to be whole numbers.");
+                return true;
+            }
+        } else if (sender instanceof Player player) {
+            world = player.getWorld();
+            x = player.getLocation().getBlockX();
+            z = player.getLocation().getBlockZ();
+        } else {
+            sender.sendMessage("From the console it needs a world, x and z.");
+            return true;
+        }
+        if (world == null || !(world.getGenerator() instanceof NetherChunkGenerator)) {
+            sender.sendMessage("That only works in a nether made by TerraformNether.");
+            return true;
+        }
+        NetherNoise.SeedNoise noise = plugin.getNetherNoise().forSeed(world.getSeed());
+        NetherConfig config = plugin.getNetherConfig();
+        Runnable search = () -> {
+            int[] at = NetherBiomeProvider.findNearest(noise, config, biome, x, z, LOCATE_REACH);
+            String name = NetherBiomeProvider.NAMES.get(biome);
+            sender.sendMessage(at == null ? "No " + name + " within " + LOCATE_REACH + " blocks."
+                    : String.format(Locale.ROOT, "Nearest %s: x %d, z %d (%d blocks away)", name, at[0], at[1],
+                            Math.round(Math.hypot(at[0] - x, at[1] - z))));
+        };
+        if (sender instanceof Player) {
+            // A rare biome can take a moment
+            CompletableFuture.runAsync(search);
+        } else {
+            // A remote console only gets what's answered right away
+            search.run();
+        }
         return true;
     }
 
@@ -554,6 +612,12 @@ public final class NetherCommand implements CommandExecutor, TabCompleter {
             @NotNull String[] args) {
         if (args.length == 1) {
             return filterPrefix(SUBCOMMANDS, args[0]);
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("locate")) {
+            return filterPrefix(NetherBiomeProvider.NAMES, args[1]);
+        }
+        if (args.length == 3 && args[0].equalsIgnoreCase("locate")) {
+            return filterPrefix(worldNames(), args[2]);
         }
         if (args.length == 2 && (args[0].equalsIgnoreCase("stats") || args[0].equalsIgnoreCase("slice"))) {
             return filterPrefix(worldNames(), args[1]);

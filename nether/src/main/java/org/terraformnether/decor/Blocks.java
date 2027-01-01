@@ -30,6 +30,8 @@ final class Blocks {
     static final BlockData SHROOMLIGHT = Material.SHROOMLIGHT.createBlockData();
     static final BlockData CRIMSON_WART = Material.NETHER_WART_BLOCK.createBlockData();
     static final BlockData WARPED_WART = Material.WARPED_WART_BLOCK.createBlockData();
+    static final BlockData CRIMSON_HYPHAE = Material.CRIMSON_HYPHAE.createBlockData();
+    static final BlockData WARPED_HYPHAE = Material.WARPED_HYPHAE.createBlockData();
     static final BlockData CRIMSON_ROOTS = Material.CRIMSON_ROOTS.createBlockData();
     static final BlockData WARPED_ROOTS = Material.WARPED_ROOTS.createBlockData();
     static final BlockData NETHER_SPROUTS = Material.NETHER_SPROUTS.createBlockData();
