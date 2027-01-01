@@ -148,28 +148,7 @@ public class CoralReefOceanHandler extends AbstractOceanHandler {
             }
         }
 
-        // Spawn rocks
-        SimpleLocation[] rocks = GenUtils.randomObjectPositions(tw, data.getChunkX(), data.getChunkZ(), 30, 0.4f);
-
-        for (SimpleLocation sLoc : rocks) {
-            if (data.getBiome(sLoc.getX(), sLoc.getZ()) == getBiome()) {
-                int rockY = GenUtils.getHighestGround(data, sLoc.getX(), sLoc.getZ());
-                sLoc = sLoc.getAtY(rockY);
-                if (data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ()) != Material.GRAVEL) {
-                    continue;
-                }
-
-                BlockUtils.replaceSphere(random.nextInt(9987),
-                        (float) GenUtils.randDouble(random, 3, 7),
-                        (float) GenUtils.randDouble(random, 2, 4),
-                        (float) GenUtils.randDouble(random, 3, 7),
-                        new SimpleBlock(data, sLoc),
-                        true,
-                        GenUtils.randChoice(Material.STONE, Material.GRANITE, Material.ANDESITE, Material.DIORITE)
-                );
-            }
-        }
-
+        spawnRocks(tw, random, data, 30);
     }
 
 

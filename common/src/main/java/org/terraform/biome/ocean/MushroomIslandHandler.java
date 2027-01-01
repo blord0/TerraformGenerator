@@ -9,7 +9,6 @@ import org.terraform.biome.BiomeSection;
 import org.terraform.biome.BiomeType;
 import org.terraform.coregen.bukkit.TerraformGenerator;
 import org.terraform.coregen.populatordata.PopulatorDataAbstract;
-import org.terraform.data.SimpleBlock;
 import org.terraform.data.SimpleLocation;
 import org.terraform.data.TerraformWorld;
 import org.terraform.utils.BlockUtils;
@@ -42,6 +41,7 @@ public class MushroomIslandHandler extends AbstractOceanHandler {
      * Whether this column belongs to this island's biomes (the island ocean or
      * its beach), for decorations.
      */
+    @Override
     protected boolean isOwnColumn(@NotNull TerraformWorld tw, @NotNull PopulatorDataAbstract data, int x, int z) {
         return data.getBiome(x, z) == getBiome()
                && !BlueshroomIslandHandler.isBlueshroomBiome(tw.getBiomeBank(x, z));
@@ -145,17 +145,16 @@ public class MushroomIslandHandler extends AbstractOceanHandler {
                                    int rawZ,
                                    @NotNull PopulatorDataAbstract data)
     {
-        if (rawX >= TerraformGenerator.seaLevel) {
+        if (surfaceY >= TerraformGenerator.seaLevel) {
             return;
         }
 
-        if (!BlockUtils.isStoneLike(data.getType(rawX, rawX, rawZ))) {
+        if (!BlockUtils.isStoneLike(data.getType(rawX, surfaceY, rawZ))) {
             return;
         }
-        if (GenUtils.chance(random, 1, 150)) { // SEA GRASS/KELP
-            CoralGenerator.generateKelpGrowth(data, rawX, rawX + 1, rawZ);
+        if (GenUtils.chance(random, 1, 10)) { // SEA GRASS/KELP
+            CoralGenerator.generateKelpGrowth(data, rawX, surfaceY + 1, rawZ);
         }
-
     }
 
     @Override
@@ -163,37 +162,20 @@ public class MushroomIslandHandler extends AbstractOceanHandler {
                                    @NotNull Random random,
                                    @NotNull PopulatorDataAbstract data)
     {
-
-        // Spawn rocks
-        SimpleLocation[] rocks = GenUtils.randomObjectPositions(tw, data.getChunkX(), data.getChunkZ(), 25, 0.4f);
-
-        for (SimpleLocation sLoc : rocks) {
-            if (isOwnColumn(tw, data, sLoc.getX(), sLoc.getZ())) {
-                int rockY = GenUtils.getHighestGround(data, sLoc.getX(), sLoc.getZ());
-                sLoc = sLoc.getAtY(rockY);
-                if (data.getType(sLoc.getX(), sLoc.getY(), sLoc.getZ()) != Material.GRAVEL) {
-                    continue;
-                }
-
-                if (rockY >= TerraformGenerator.seaLevel) {
-                    continue;
-                }
-
-                BlockUtils.replaceSphere(random.nextInt(9987),
-                        (float) GenUtils.randDouble(random, 3, 7),
-                        (float) GenUtils.randDouble(random, 2, 4),
-                        (float) GenUtils.randDouble(random, 3, 7),
-                        new SimpleBlock(data, sLoc),
-                        true,
-                        GenUtils.randChoice(Material.STONE, Material.GRANITE, Material.ANDESITE, Material.DIORITE)
-                );
-            }
-        }
+        spawnRocks(tw, random, data, 25);
     }
 
     @Override
     public @NotNull BiomeBank getBeachType() {
         return BiomeBank.MUSHROOM_BEACH;
+    }
+
+    /**
+     * A river through the island is part of the sea around it, not a patch of another biome.
+     */
+    @Override
+    public @NotNull BiomeBank getRiverType() {
+        return getBiomeBank();
     }
 
     @Override
