@@ -3,6 +3,7 @@ package org.terraform.coregen;
 import org.bukkit.Material;
 import org.bukkit.generator.BlockPopulator;
 import org.jetbrains.annotations.NotNull;
+import org.terraform.structure.chinacity.CaveCityBuilder;
 import org.terraform.structure.chinacity.CityBuilder;
 import org.terraform.biome.BiomeBank;
 import org.terraform.biome.cavepopulators.MasterCavePopulatorDistributor;
@@ -300,6 +301,7 @@ public class TerraformPopulator extends BlockPopulator {
 
         // Over everything above, and with its own random numbers for every plot
         CityBuilder.build(tw, data);
+        CaveCityBuilder.build(tw, data);
         org.terraform.structure.japancity.CityBuilder.build(tw, data);
 
         // Multi-megachunk structures

@@ -2,6 +2,7 @@ package org.terraform.cave;
 
 import org.terraform.structure.japancity.JapanCity;
 import org.jetbrains.annotations.NotNull;
+import org.terraform.structure.chinacity.ChinaCaveCity;
 import org.terraform.structure.chinacity.ChinaCity;
 import org.terraform.coregen.ChunkCache;
 import org.terraform.coregen.bukkit.TerraformGenerator;
@@ -20,6 +21,7 @@ public class NoiseCaveRegistry {
         this.tw = tw;
 
         this.noiseCaveCarvers = new NoiseCaveAbstract[] {
+                new ChinaCaveCityCarver(),
                 new CheeseCave(),
                 new SpaghettiCave(),
                 // Last, as it only carves in blueshroom caves
@@ -48,7 +50,7 @@ public class NoiseCaveRegistry {
     }
 
     public boolean canNoiseCarve(int x, int y, int z, double height, ChunkCache cache, int caveCeiling) {
-        if (!TConfig.areCavesEnabled() || y > caveCeiling) {
+        if (!TConfig.areCavesEnabled() || y > caveCeiling || ChinaCaveCity.isInRoofBuffer(tw, x, y, z)) {
             return false;
         }
 
@@ -91,7 +93,7 @@ public class NoiseCaveRegistry {
     }
 
     public boolean canGenerateCarve(int x, int y, int z, double height, float filterSea, int caveCeiling) {
-        if (!TConfig.areCavesEnabled() || y > caveCeiling) {
+        if (!TConfig.areCavesEnabled() || y > caveCeiling || ChinaCaveCity.isInRoofBuffer(tw, x, y, z)) {
             return false;
         }
         for (NoiseCaveAbstract carver : generateCaveCarvers) {

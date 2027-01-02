@@ -517,6 +517,18 @@ public class TConfig extends YamlFileInterface {
     @YamlKey("biome.chinacity.villager-percent")
     @YamlComment("Share of max-villagers to spawn, from 0 to 100. Lower it if cities lag the server.")
     public int BIOME_CHINACITY_VILLAGER_PERCENT = 100;
+    @YamlKey("biome.chinacity.cave.enabled")
+    @YamlComment("Whether Chinese cities may have an underground cave city in a vaulted cavern beneath them.")
+    public boolean BIOME_CHINACITY_CAVE_ENABLED = true;
+    @YamlKey("biome.chinacity.cave.chance")
+    @YamlComment("Chance from 0 to 1 that a Chinese city has an underground cave city beneath it.")
+    public double BIOME_CHINACITY_CAVE_CHANCE = 0.75d;
+    @YamlKey("biome.chinacity.cave.radius-scale")
+    @YamlComment("Scale of the underground cave city relative to the surface city (0.40 to 0.70).")
+    public double BIOME_CHINACITY_CAVE_RADIUS_SCALE = 0.55d;
+    @YamlKey("biome.chinacity.cave.villager-percent")
+    @YamlComment("Share of max-villagers to spawn in an underground cave city, from 0 to 100.")
+    public int BIOME_CHINACITY_CAVE_VILLAGER_PERCENT = 50;
     @YamlKey("biome.japan-worlds")
     @YamlComment("World names where the Japanese castle towns may generate. A world also listed in biome.china-worlds gets both, with the towns keeping clear of the Chinese cities. Only Japanese structures and natural features generate in these worlds. Rivers cross the towns if the world is also in biome.new-biomes.worlds. Empty means none.")
     public List<String> BIOME_JAPAN_WORLDS = new ArrayList<>(List.of("china", "chinatest"));

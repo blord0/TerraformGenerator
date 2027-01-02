@@ -41,7 +41,11 @@ public class SulfurNoiseClusterPopulator extends AbstractNoiseClusterPopulator{
 
     @Override
     public boolean canSpawnCluster(TerraformWorld tw, int x, int y, int z) {
-        return getThresholdNoise(tw).GetNoise(x,y,z) > TConfig.c.BIOME_CAVE_SULFUR_THRESHOLD;
+        return isSulfur(tw, x, y, z);
+    }
+
+    public static boolean isSulfur(@NotNull TerraformWorld tw, int x, int y, int z) {
+        return getThresholdNoise(tw).GetNoise(x, y, z) > TConfig.c.BIOME_CAVE_SULFUR_THRESHOLD;
     }
 
     /**

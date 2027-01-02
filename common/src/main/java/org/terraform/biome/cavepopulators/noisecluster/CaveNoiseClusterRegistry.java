@@ -10,6 +10,8 @@ import java.util.List;
 public class CaveNoiseClusterRegistry {
     public static Collection<AbstractNoiseClusterPopulator> initiateNoiseClusterPopulators(){
         ArrayList<AbstractNoiseClusterPopulator> populators = new ArrayList<>();
+        // Underground Chinese cave cities take priority over overlapping natural clusters
+        populators.add(new ChinaCaveCityPopulator());
         // Blueshroom caves replace some lush caves, so they're checked first
         populators.add(new BlueshroomNoiseClusterPopulator());
         populators.add(new LushNoiseClusterPopulator());

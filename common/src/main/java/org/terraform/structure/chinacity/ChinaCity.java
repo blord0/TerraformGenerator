@@ -183,6 +183,18 @@ public final class ChinaCity {
         }
 
         /**
+         * @return the economic tier of this city: 0=SLUM, 1=MIDDLE, 2=RICH, 3=PALACE
+         */
+        public int tier() {
+            return switch (shape.districts[0]) {
+                case INNER_PALACE, PALACE -> 3;
+                case RICH -> 2;
+                case MIDDLE -> 1;
+                case SLUM, OUTSKIRTS -> 0;
+            };
+        }
+
+        /**
          * @return the district at this offset from the centre, or null outside the walls
          */
         public @Nullable District district(int u, int v) {
@@ -273,7 +285,7 @@ public final class ChinaCity {
         return half;
     }
 
-    private static District[] districtsOf(int tier) {
+    static District[] districtsOf(int tier) {
         // The palace tier has both palaces
         int first = tier == 3 ? 0 : 4 - tier;
         return Arrays.copyOfRange(District.values(), first, District.values().length);

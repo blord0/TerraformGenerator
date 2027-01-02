@@ -20,6 +20,7 @@ import org.terraform.data.TerraformWorld;
 import org.terraform.main.TerraformGeneratorPlugin;
 import org.terraform.main.config.TConfig;
 import org.terraform.structure.StructureBufferDistanceHandler;
+import org.terraform.structure.chinacity.ChinaCaveCity;
 import org.terraform.utils.BlockUtils;
 import org.terraform.utils.GenUtils;
 import org.terraform.utils.GenerationRandom;
@@ -285,7 +286,9 @@ public class MasterCavePopulatorDistributor {
             }
         }
         if (nearest != null) {
-            nearest.biomePop().applyBiome(biomeWriter, x, nearestColumn.floorY(), nearestColumn.ceilY(), z);
+            if (!ChinaCaveCity.isInCavern(biomeWriter.getTerraformWorld(), x, (nearestColumn.floorY() + nearestColumn.ceilY()) / 2, z)) {
+                nearest.biomePop().applyBiome(biomeWriter, x, nearestColumn.floorY(), nearestColumn.ceilY(), z);
+            }
         }
     }
 
@@ -356,6 +359,9 @@ public class MasterCavePopulatorDistributor {
                 countdown--;
             }
             if (chosen == null) {
+                continue;
+            }
+            if (ChinaCaveCity.isInCavern(tw, x, ClusterSpawn.centerY(chosen), z)) {
                 continue;
             }
             long popSeed = rand.nextLong();

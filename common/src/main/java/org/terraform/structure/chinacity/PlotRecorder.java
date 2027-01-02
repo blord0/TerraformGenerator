@@ -32,7 +32,7 @@ import java.util.Map;
  */
 public final class PlotRecorder extends PopulatorDataAbstract {
     private final TerraformWorld tw;
-    private final int minX, minZ, maxX, maxZ, ground;
+    private final int minX, minZ, maxX, maxZ, ground, maxY;
     private final boolean loot;
     // Whether gold is painted on here, if it is there at all
     private final boolean goldless;
@@ -54,12 +54,20 @@ public final class PlotRecorder extends PopulatorDataAbstract {
     PlotRecorder(TerraformWorld tw, int minX, int minZ, int sizeX, int sizeZ, int ground,
                  int villagers, boolean loot, boolean goldless)
     {
+        this(tw, minX, minZ, sizeX, sizeZ, ground, villagers, loot, goldless, Integer.MAX_VALUE);
+    }
+
+    // Nothing is recorded above maxY
+    PlotRecorder(TerraformWorld tw, int minX, int minZ, int sizeX, int sizeZ, int ground,
+                 int villagers, boolean loot, boolean goldless, int maxY)
+    {
         this.tw = tw;
         this.minX = minX;
         this.minZ = minZ;
         this.maxX = minX + sizeX - 1;
         this.maxZ = minZ + sizeZ - 1;
         this.ground = ground;
+        this.maxY = maxY;
         this.villagersLeft = villagers;
         this.loot = loot;
         this.goldless = goldless;
@@ -203,7 +211,7 @@ public final class PlotRecorder extends PopulatorDataAbstract {
     }
 
     private void put(int x, int y, int z, Object block) {
-        if (inside(x, z)) {
+        if (y <= maxY && inside(x, z)) {
             // Every block a builder places comes through here
             if (goldless && (block == Material.GOLD_BLOCK
                              || block instanceof BlockData bd && bd.getMaterial() == Material.GOLD_BLOCK))
@@ -219,7 +227,7 @@ public final class PlotRecorder extends PopulatorDataAbstract {
     {
         int bx = (int) Math.floor(x);
         int bz = (int) Math.floor(z);
-        if (inside(bx, bz)) {
+        if (Math.floor(y) <= maxY && inside(bx, bz)) {
             extras.computeIfAbsent(chunkKey(bx, bz), k -> new ArrayList<>())
                   .add(new Extra(x, y, z, entity, table, spawner, portalAxis));
         }

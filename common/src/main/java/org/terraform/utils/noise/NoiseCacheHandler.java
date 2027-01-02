@@ -173,6 +173,7 @@ public class NoiseCacheHandler {
         CAVE_XRAVINE_NOISE,
         CAVE_XRAVINE_DETAILS,
         CAVE_YBARRIER_NOISE,
+        CHINA_CAVE_CITY_DOME_NOISE,
 
         STRUCTURE_LARGECAVE_CARVER,
 
