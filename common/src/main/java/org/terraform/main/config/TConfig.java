@@ -433,6 +433,9 @@ public class TConfig extends YamlFileInterface {
     @YamlKey("biome.woke.wokeskyislands.weight")
     @YamlComment("Woke set. Weight of Woke Sky Islands, the Woke Grove with grassy islands and pink waterfalls floating over it. Set to 0 to turn it off.")
     public int BIOME_WOKE_SKY_ISLANDS_WEIGHT = 1;
+    @YamlKey("biome.woke.yellowriver.chance")
+    @YamlComment("Woke set. How many Yellow Rivers there are per 1000x1000 blocks on average: long, wide, winding yellow rivers with mossy banks. 0.0375 is about one every 5000 blocks, above 0.06 there are no more of them. Places without enough land get none. 0 turns it off.")
+    public double BIOME_WOKE_YELLOWRIVER_CHANCE = 0.0375d;
     @YamlKey("biome.emptyocean.weight")
     @YamlComment("Weight of the Empty Ocean, a very deep ocean with a bare floor: no plants, rocks, animals or structures. Set to 0 to turn it off.")
     public int BIOME_EMPTYOCEAN_WEIGHT = 6;

@@ -12,6 +12,7 @@ import org.terraform.biome.mountainous.*;
 import org.terraform.biome.ocean.*;
 import org.terraform.biome.river.*;
 import org.terraform.coregen.HeightMap;
+import org.terraform.coregen.YellowRiver;
 import org.terraform.coregen.bukkit.TerraformGenerator;
 import org.terraform.data.CoordPair;
 import org.terraform.data.TerraformWorld;
@@ -412,6 +413,9 @@ public enum BiomeBank {
             BiomeClimate.HUMID_VEGETATION,
             TConfig.c.BIOME_WOKE_GROVE_WEIGHT
     ),
+    // Swapped in around wide stretches of river, see calculateBiome
+    YELLOW_RIVER(new YellowRiverHandler(), BiomeType.RIVER, BiomeClimate.TRANSITION),
+    YELLOW_RIVER_BANK(new YellowRiverBankHandler(), BiomeType.BEACH, BiomeClimate.TRANSITION),
     EMPTY_OCEAN(new EmptyOceanHandler(),
             BiomeType.DEEP_OCEANIC,
             BiomeClimate.TRANSITION,
@@ -644,11 +648,36 @@ public enum BiomeBank {
             }
 
         }
+        // The Yellow River and its low banks. Decided by the ground's own
+        // height, not the one asked about, so a whole column gets the same biome
+        double yellowEdge = YellowRiver.getDistanceToEdge(tw, rawX, rawZ);
+        if (yellowEdge < 18 && canBeYellowRiver(bank)) {
+            int ground = HeightMap.getBlockHeight(tw, rawX, rawZ);
+            if (ground < TerraformGenerator.seaLevel) {
+                // Rivers that flow into it keep their own colour
+                bank = yellowEdge < 4 ? YELLOW_RIVER : bank;
+            }
+            else if (ground <= TerraformGenerator.seaLevel + 3) {
+                bank = YELLOW_RIVER_BANK;
+            }
+        }
+
         if (debugPrint) {
             TerraformGeneratorPlugin.logger.info("calculateBiome -> Evaluated: " + bank);
         }
 
         return bank;
+    }
+
+    /**
+     * Oceans, swamps and frozen places keep their own biome
+     */
+    private static boolean canBeYellowRiver(@NotNull BiomeBank bank) {
+        return bank.getType() != BiomeType.OCEANIC
+               && bank.getType() != BiomeType.DEEP_OCEANIC
+               && bank.getClimate() != BiomeClimate.SNOWY
+               && bank != SWAMP
+               && bank != MANGROVE;
     }
 
     /**
@@ -757,6 +786,12 @@ public enum BiomeBank {
                    || (getBlueshroomIslandChance() > 0 && isPickable(MUSHROOM_ISLANDS));
         }
 
+        // Only in the worlds listed for them, but one has to be listed at all
+        if (bank == YELLOW_RIVER || bank == YELLOW_RIVER_BANK) {
+            return !TConfig.c.BIOME_NEW_BIOMES_WORLDS.isEmpty()
+                   && TConfig.c.HEIGHT_MAP_RIVERS_ENABLED
+                   && TConfig.c.BIOME_WOKE_YELLOWRIVER_CHANCE > 0;
+        }
         // At chance 1 every mushroom island pick becomes a Blueshroom Island,
         // so plain ones never generate (and locatebiome would search forever)
         if (bank == MUSHROOM_ISLANDS && getBlueshroomIslandChance() >= 1) {

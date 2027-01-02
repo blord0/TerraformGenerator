@@ -23,14 +23,8 @@ public enum HeightMap {
     RIVER {
         @Override
         public double getHeight(TerraformWorld tw, int x, int z) {
-            FastNoise noise = NoiseCacheHandler.getNoise(tw, NoiseCacheEntry.HEIGHTMAP_RIVER, world -> {
-                FastNoise n = new FastNoise((int) world.getSeed());
-                n.SetNoiseType(NoiseType.PerlinFractal);
-                n.SetFrequency(TConfig.c.HEIGHT_MAP_RIVER_FREQUENCY);
-                n.SetFractalOctaves(5);
-                return n;
-            });
-            return 15 - 200 * Math.abs(noise.GetNoise(x, z));
+            // The Yellow River counts as a river too, up to its edge
+            return Math.max(getNormalRiverDepth(tw, x, z), -0.25 * YellowRiver.getDistanceToEdge(tw, x, z));
         }
     }, CORE {
         @Override
@@ -139,10 +133,28 @@ public enum HeightMap {
         return totalChangeInGradient / count;
     }
 
-    public static double getRawRiverDepth(TerraformWorld tw, int x, int z) {
-        if(!TConfig.c.HEIGHT_MAP_RIVERS_ENABLED) return 0;
+    /**
+     * @return the depth of the normal rivers alone, without the Yellow River.
+     * Negative on dry ground
+     */
+    static double getNormalRiverDepth(TerraformWorld tw, int x, int z) {
+        FastNoise noise = NoiseCacheHandler.getNoise(tw, NoiseCacheEntry.HEIGHTMAP_RIVER, world -> {
+            FastNoise n = new FastNoise((int) world.getSeed());
+            n.SetNoiseType(NoiseType.PerlinFractal);
+            n.SetFrequency(TConfig.c.HEIGHT_MAP_RIVER_FREQUENCY);
+            n.SetFractalOctaves(5);
+            return n;
+        });
+        return 15 - 200 * Math.abs(noise.GetNoise(x, z));
+    }
 
-        if (Math.pow(x, 2) + Math.pow(z, 2) < spawnFlatRadiusSquared) {
+    private static boolean hasRivers(int x, int z) {
+        return TConfig.c.HEIGHT_MAP_RIVERS_ENABLED
+               && !(Math.pow(x, 2) + Math.pow(z, 2) < spawnFlatRadiusSquared);
+    }
+
+    public static double getRawRiverDepth(TerraformWorld tw, int x, int z) {
+        if (!hasRivers(x, z)) {
             return 0;
         }
         double depth = HeightMap.RIVER.getHeight(tw, x, z);
@@ -160,7 +172,7 @@ public enum HeightMap {
         double height = getRiverlessHeight(tw, x, z);
 
         // River Depth
-        double depth = getRawRiverDepth(tw, x, z);
+        double depth = hasRivers(x, z) ? Math.max(0, getNormalRiverDepth(tw, x, z)) : 0;
 
         // Normal scenario: Shallow area
         if (height - depth >= TerraformGenerator.seaLevel - 15) {
@@ -171,6 +183,8 @@ public enum HeightMap {
         else if (height > TerraformGenerator.seaLevel - 15 && height - depth < TerraformGenerator.seaLevel - 15) {
             height = TerraformGenerator.seaLevel - 15;
         }
+
+        height = YellowRiver.carve(tw, x, z, height);
 
         if (heightAmplifier != 1f && height > TerraformGenerator.seaLevel) {
             height = TerraformGenerator.seaLevel + heightAmplifier * (height - TerraformGenerator.seaLevel);

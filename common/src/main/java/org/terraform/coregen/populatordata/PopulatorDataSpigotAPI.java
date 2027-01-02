@@ -1,5 +1,9 @@
 package org.terraform.coregen.populatordata;
 
+import org.terraform.biome.BiomeBank;
+import org.bukkit.block.data.type.Leaves;
+import org.bukkit.Tag;
+import java.util.Set;
 import org.bukkit.Bukkit;
 import org.bukkit.Difficulty;
 import org.bukkit.Location;
@@ -30,6 +34,11 @@ import java.util.Random;
 public class PopulatorDataSpigotAPI extends PopulatorDataAbstract
         implements IPopulatorDataBeehiveEditor, IPopulatorDataMinecartSpawner
 {
+    private static final Set<String> TINTED_LEAVES = Set.of("OAK_LEAVES",
+            "JUNGLE_LEAVES",
+            "ACACIA_LEAVES",
+            "DARK_OAK_LEAVES",
+            "MANGROVE_LEAVES");
     public final LimitedRegion lr;
     private final TerraformWorld tw;
     private final int chunkX, chunkZ;
@@ -63,6 +72,24 @@ public class PopulatorDataSpigotAPI extends PopulatorDataAbstract
                || type == Material.SNOW && springGuard.isSpring(x, y - 1, z) && getType(x, y - 1, z).isAir();
     }
 
+    // Some leaves have a fixed colour, which would stay green or pink beside the
+    // Yellow River. Biome colours are stored per 4x4 and blur across borders, so
+    // the cells around count too
+    private boolean isUntintedInYellowRiver(int x, int z, @NotNull Material type) {
+        if (!Tag.LEAVES.isTagged(type) || TINTED_LEAVES.contains(type.name()) || !BiomeBank.hasNewBiomes(tw)) {
+            return false;
+        }
+        for (int dx = -8; dx <= 8; dx += 4) {
+            for (int dz = -8; dz <= 8; dz += 4) {
+                BiomeBank bank = tw.getBiomeBank((x & ~3) + dx, (z & ~3) + dz);
+                if (bank == BiomeBank.YELLOW_RIVER || bank == BiomeBank.YELLOW_RIVER_BANK) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     @Override
     public @NotNull Material getType(int x, int y, int z) {
         if (!lr.isInRegion(x, y, z)) {
@@ -88,6 +115,9 @@ public class PopulatorDataSpigotAPI extends PopulatorDataAbstract
         if (isKeptOffSpring(x, y, z, type)) {
             return;
         }
+        if (isUntintedInYellowRiver(x, z, type)) {
+            type = Material.OAK_LEAVES;
+        }
         if (!lr.isInRegion(x, y, z)) {
             NativeGeneratorPatcherPopulator.pushChange(tw.getName(), x, y, z, Bukkit.createBlockData(type));
             return;
@@ -100,6 +130,13 @@ public class PopulatorDataSpigotAPI extends PopulatorDataAbstract
     public void setBlockData(int x, int y, int z, @NotNull BlockData data) {
         if (isKeptOffSpring(x, y, z, data.getMaterial())) {
             return;
+        }
+        if (data instanceof Leaves leaves && isUntintedInYellowRiver(x, z, data.getMaterial())) {
+            Leaves oak = (Leaves) Bukkit.createBlockData(Material.OAK_LEAVES);
+            oak.setPersistent(leaves.isPersistent());
+            oak.setDistance(leaves.getDistance());
+            oak.setWaterlogged(leaves.isWaterlogged());
+            data = oak;
         }
         if (!lr.isInRegion(x, y, z)) {
             NativeGeneratorPatcherPopulator.pushChange(tw.getName(), x, y, z, data);
