@@ -3,6 +3,7 @@ package org.terraform.structure.caves;
 import org.bukkit.Material;
 import org.bukkit.block.BlockFace;
 import org.jetbrains.annotations.NotNull;
+import org.terraform.structure.ChinaWorldFeature;
 import org.terraform.biome.BiomeBank;
 import org.terraform.biome.BiomeType;
 import org.terraform.biome.cavepopulators.noisecluster.BlueshroomSelector;
@@ -20,7 +21,7 @@ import org.terraform.utils.noise.NoiseCacheHandler;
 
 import java.util.*;
 
-public class LargeCavePopulator extends JigsawStructurePopulator {
+public class LargeCavePopulator extends JigsawStructurePopulator implements ChinaWorldFeature {
     /**
      * Overall idea: One room layout generator.
      * Apply BFS from the center spawning coord against

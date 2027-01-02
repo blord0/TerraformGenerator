@@ -210,7 +210,8 @@ public class TerraformStructurePopulator extends BlockPopulator {
         BiomeBank biome = mc.getCenterBiome(tw);
 
         // Special Case
-        if (TConfig.areStructuresEnabled() && new StrongholdPopulator().canSpawn(
+        if (TConfig.areStructuresEnabled() && !StructureRegistry.isBanned(tw, StrongholdPopulator.class)
+            && new StrongholdPopulator().canSpawn(
                 tw,
                 data.getChunkX(),
                 data.getChunkZ(),

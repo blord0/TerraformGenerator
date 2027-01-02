@@ -80,7 +80,7 @@ public class StructureRegistry {
                     continue;
                 }
 
-                if (TConfig.areStructuresEnabled() && pop.canSpawn(
+                if (TConfig.areStructuresEnabled() && !isBanned(tw, pop.getClass()) && pop.canSpawn(
                         tw,
                         coords.x() >> 4,
                         coords.z() >> 4,
@@ -107,7 +107,7 @@ public class StructureRegistry {
             if (largeStructureRegistry.containsKey(type)) {
                 for (SingleMegaChunkStructurePopulator pop : largeStructureRegistry.get(type)) {
                     CoordPair coords = mc.getCenterBiomeSectionBlockCoords();
-                    if (TConfig.areStructuresEnabled() && pop.canSpawn(tw,
+                    if (TConfig.areStructuresEnabled() && !isBanned(tw, pop.getClass()) && pop.canSpawn(tw,
                             coords.x() >> 4,
                             coords.z() >> 4,
                             mc.getCenterBiome(tw)
@@ -128,6 +128,14 @@ public class StructureRegistry {
         return returnVal;
     });
 
+
+    /**
+     * @return true if this one never generates, and can't be located, in this
+     * world. The China worlds only have what is marked for them.
+     */
+    public static boolean isBanned(@NotNull TerraformWorld tw, @NotNull Class<? extends StructurePopulator> pop) {
+        return BiomeBank.hasChinaBiomes(tw) && !ChinaWorldFeature.class.isAssignableFrom(pop);
+    }
 
     /**
      * @return true if small structures must keep out of this chunk

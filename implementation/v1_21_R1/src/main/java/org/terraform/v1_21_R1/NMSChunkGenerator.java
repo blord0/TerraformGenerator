@@ -149,7 +149,7 @@ public class NMSChunkGenerator extends ChunkGenerator {
             TerraformGeneratorPlugin.logger.info("Vanilla locate for " + feature.getClass().getName() + " invoked.");
 
             if (holder.a().getClass() == StrongholdStructure.class) { // stronghold
-                if (!new StrongholdPopulator().isEnabled()) continue;
+                if (!new StrongholdPopulator().isEnabled() || org.terraform.structure.StructureRegistry.isBanned(tw, StrongholdPopulator.class)) continue;
                 int[] coords = new StrongholdPopulator().getNearestFeature(tw, pX, pZ);
                 return new Pair<>(new BlockPosition(coords[0], 20, coords[1]), holder);
             }

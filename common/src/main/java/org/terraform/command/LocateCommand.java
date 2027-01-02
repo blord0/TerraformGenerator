@@ -224,7 +224,7 @@ public class LocateCommand extends TerraCommand implements Listener {
         int skip = params.size() == 2 ? (int) params.get(1) : 0;
 
         // There are none to search for outside the China worlds
-        if (!spop.isEnabled()
+        if (!spop.isEnabled() || StructureRegistry.isBanned(TerraformWorld.get(p.getWorld()), spop.getClass())
             || spop instanceof ChineseVillagePopulator
             && !BiomeBank.hasChinaBiomes(TerraformWorld.get(p.getWorld())))
         {

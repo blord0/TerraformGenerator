@@ -185,7 +185,10 @@ public class JungleHandler extends BiomeHandler {
                     sLoc.getY(),
                     sLoc.getZ())))
             {
-                if (GenUtils.chance(random, 1000 - TConfig.c.BIOME_JUNGLE_STATUE_CHANCE, 1000)) {
+                // The statues aren't Chinese, so the China worlds get a tree
+                if (GenUtils.chance(random, 1000 - TConfig.c.BIOME_JUNGLE_STATUE_CHANCE, 1000)
+                    || BiomeBank.hasChinaBiomes(tw))
+                {
                     TreeDB.spawnSmallJungleTree(false, tw, data, sLoc.getX(), sLoc.getY(), sLoc.getZ());
                 }
                 else {

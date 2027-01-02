@@ -52,7 +52,7 @@ public class StructureLocator {
                                                       int skip)
     {
 
-        if (!populator.isEnabled()) {
+        if (!populator.isEnabled() || StructureRegistry.isBanned(tw, populator.getClass())) {
             return null;
         }
         StructureLocatorKey cacheKey = new StructureLocatorKey(center, tw, populator.getClass(), skip);
@@ -133,7 +133,7 @@ public class StructureLocator {
                                                        int timeoutMillis)
     {
 
-        if (!populator.isEnabled()) {
+        if (!populator.isEnabled() || StructureRegistry.isBanned(tw, populator.getClass())) {
             return null;
         }
 

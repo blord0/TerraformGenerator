@@ -10,6 +10,7 @@ import org.terraform.data.MegaChunk;
 import org.terraform.data.TerraformWorld;
 import org.terraform.main.TerraformGeneratorPlugin;
 import org.terraform.main.config.TConfig;
+import org.terraform.structure.ChinaWorldFeature;
 import org.terraform.structure.SingleMegaChunkStructurePopulator;
 import org.terraform.utils.GenUtils;
 import org.terraform.utils.version.Version;
@@ -21,7 +22,7 @@ import java.util.Random;
  * A village of courtyard houses, paddies, a teahouse, market stalls, a paifang
  * gate and a pagoda, for the Chinese biomes
  */
-public class ChineseVillagePopulator extends SingleMegaChunkStructurePopulator {
+public class ChineseVillagePopulator extends SingleMegaChunkStructurePopulator implements ChinaWorldFeature {
 
     // The flatter, farming Chinese biomes. The high, dry and barren ones have other ways of building.
     public static final EnumSet<BiomeBank> CHINESE_VILLAGE_BIOMES = EnumSet.of(
