@@ -29,6 +29,7 @@ public enum CustomBiomeType {
     SICHUAN_BAMBOO_MOUNTAINS("c3d6cc", "3a9e86", "17564a", "a6c8d8", "3f9a3c", "63ad45"),
     ZHANGYE_DANXIA("f0d2b8", "5a93a8", "244a58", "86b6ee", "a89a48", "bfa755"),
     GOBI_DESERT("ded3bd", "6a93a0", "2c454c", "9dbfe0", "98945c", "aca06a"),
+    CHINA_HEAVEN("e8edf6", "7fd0e0", "2a6a7c", "a9cdf7", "6fc58a", "8fd08a", true),
     ;
 
     private final @NotNull String key;

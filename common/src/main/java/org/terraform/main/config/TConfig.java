@@ -451,6 +451,15 @@ public class TConfig extends YamlFileInterface {
     @YamlKey("biome.china-region.stray-chance")
     @YamlComment("Chance from 0 to 1 that a biome area outside the China regions may still pick a Chinese biome, alongside the usual ones.")
     public double BIOME_CHINA_REGION_STRAY_CHANCE = 0.03d;
+    @YamlKey("biome.chinaheaven.enabled")
+    @YamlComment("EXPERIMENTAL. The celestial realm: halls and pagodas on sheer peaks above a sea of cloud, joined by bridges. Only in China regions of the biome.china-worlds.")
+    public boolean BIOME_CHINAHEAVEN_ENABLED = true;
+    @YamlKey("biome.chinaheaven.chance")
+    @YamlComment("Share of the China regions the realm takes over, from 0 to 1. Lower is rarer.")
+    public double BIOME_CHINAHEAVEN_CHANCE = 0.08d;
+    @YamlKey("biome.chinaheaven.size")
+    @YamlComment("Average width of one patch of the realm, in biome sections (128 blocks by default).")
+    public float BIOME_CHINAHEAVEN_SIZE = 5f;
     @YamlKey("biome.karstbamboovalley.weight")
     @YamlComment("Weight of the Karst Bamboo Valley, a classical Chinese landscape of stone peaks with winding paths between them, bamboo, blossom trees and moon bridges. Set to 0 to turn it off.")
     public int BIOME_KARST_BAMBOO_VALLEY_WEIGHT = 4;

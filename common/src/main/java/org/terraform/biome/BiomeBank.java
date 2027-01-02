@@ -7,6 +7,8 @@ import org.terraform.biome.cavepopulators.AbstractCavePopulator;
 import org.terraform.biome.cavepopulators.ForestedMountainsCavePopulator;
 import org.terraform.biome.cavepopulators.FrozenCavePopulator;
 import org.terraform.biome.cavepopulators.MossyCavePopulator;
+import org.terraform.biome.chinaheaven.ChinaHeaven;
+import org.terraform.biome.chinaheaven.ChinaHeavenHandler;
 import org.terraform.biome.chinaregions.*;
 import org.terraform.biome.flat.*;
 import org.terraform.biome.karst.*;
@@ -462,6 +464,8 @@ public enum BiomeBank {
             TConfig.c.BIOME_ZHANGYE_DANXIA_WEIGHT),
     GOBI_DESERT(new GobiDesertHandler(), BiomeType.FLAT, BiomeClimate.HOT_BARREN,
             TConfig.c.BIOME_GOBI_DESERT_WEIGHT),
+    // Placed by ChinaHeaven, never picked by weight
+    CHINA_HEAVEN(new ChinaHeavenHandler(), BiomeType.FLAT, BiomeClimate.HUMID_VEGETATION),
     ;
     // Salt for the Blueshroom Islands roll, see BiomeSection.getReplacementRoll
     private static final long BLUESHROOM_ROLL_SALT = 0x5B1E5A7700F1E1D5L;
@@ -808,7 +812,8 @@ public enum BiomeBank {
      * @return true for the biomes that only generate in the China worlds
      */
     public static boolean isChinese(@NotNull BiomeBank bank) {
-        return isChineseBiome(bank) || bank == KARST_BAMBOO_RIVER || bank == KARST_BAMBOO_BEACH;
+        return isChineseBiome(bank) || bank == KARST_BAMBOO_RIVER || bank == KARST_BAMBOO_BEACH
+               || bank == CHINA_HEAVEN;
     }
 
     // Biomes that gather in China regions, see selectBiome
@@ -837,6 +842,10 @@ public enum BiomeBank {
         if (bank == BLUESHROOM_ISLANDS) {
             return singleDeepOcean == BLUESHROOM_ISLANDS
                    || (getBlueshroomIslandChance() > 0 && isPickable(MUSHROOM_ISLANDS));
+        }
+
+        if (bank == CHINA_HEAVEN) {
+            return !noChinaWorlds() && ChinaHeaven.isEnabled();
         }
 
         // Only in the worlds listed for them, but one has to be listed at all
@@ -1039,6 +1048,10 @@ public enum BiomeBank {
             case DEEP_OCEANIC -> { if(singleDeepOcean != null) return singleDeepOcean; }
             case MOUNTAINOUS -> { if(singleMountain != null) return singleMountain; }
             case HIGH_MOUNTAINOUS -> { if(singleHighMountain != null) return singleHighMountain; }
+        }
+
+        if (targetType == BiomeType.FLAT && ChinaHeaven.covers(section)) {
+            return CHINA_HEAVEN;
         }
 
         // The Chinese biomes are all flat ones. In worlds that have them they

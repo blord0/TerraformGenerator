@@ -167,6 +167,9 @@ public class CustomBiomeHandler {
             eamb.set(EnvironmentAttributes.WATER_FOG_COLOR, biomeType.getWaterFogColorVec());
         if(!biomeType.getSkyColor().isEmpty())
             eamb.set(EnvironmentAttributes.SKY_COLOR, biomeType.getSkyColorVec());
+        if (biomeType == CustomBiomeType.CHINA_HEAVEN) {
+            HeavenAtmosphere.apply(eamb);
+        }
         newBiomeBuilder.putAttributes(eamb.build());
 
         Biome biome = newBiomeBuilder.build(); // biomebuilder.build();
