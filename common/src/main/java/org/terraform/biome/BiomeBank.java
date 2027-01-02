@@ -412,6 +412,11 @@ public enum BiomeBank {
             BiomeClimate.HUMID_VEGETATION,
             TConfig.c.BIOME_WOKE_GROVE_WEIGHT
     ),
+    EMPTY_OCEAN(new EmptyOceanHandler(),
+            BiomeType.DEEP_OCEANIC,
+            BiomeClimate.TRANSITION,
+            TConfig.c.BIOME_EMPTYOCEAN_WEIGHT
+    ),
     WOKE_ARCHED_CLIFFS(new WokeArchedCliffsHandler(),
             BiomeType.FLAT,
             BiomeClimate.TRANSITION,
@@ -736,6 +741,7 @@ public enum BiomeBank {
     // Weighted biomes that only generate in the listed worlds
     private static boolean isNewBiome(@NotNull BiomeBank bank) {
         return isWoke(bank)
+               || bank == EMPTY_OCEAN
                || bank == EVIL_WOKE_GROVE;
     }
 

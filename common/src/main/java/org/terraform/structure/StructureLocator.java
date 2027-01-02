@@ -90,7 +90,7 @@ public class StructureLocator {
                             tw,
                             coords[0] >> 4,
                             coords[1] >> 4
-                    ))
+                    ) && !StructureRegistry.isBarren(tw, coords[0] >> 4, coords[1] >> 4))
                     {
                         if(skip > 0){
                             skip--;

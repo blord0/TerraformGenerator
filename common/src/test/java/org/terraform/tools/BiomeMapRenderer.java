@@ -411,6 +411,7 @@ public final class BiomeMapRenderer {
             put("WOKE_GROVE", 0xFF00FF);
             put("WOKE_ARCHED_CLIFFS", 0x800080);
             put("WOKE_SKY_ISLANDS", 0xFF69B4);
+            put("EMPTY_OCEAN", 0x00FFFF);
             put("SNOWY_CHERRY_GROVE", 0xFBD3E9);
             put("GLOW_REEF", 0xFFE873);
             put("EVIL_WOKE_GROVE", 0x4A0F3B);

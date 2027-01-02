@@ -1,5 +1,7 @@
 package org.terraform.structure;
 
+import org.terraform.biome.BiomeBank;
+import org.terraform.utils.GenUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.terraform.data.CoordPair;
@@ -55,6 +57,11 @@ public class StructureRegistry {
         int maxStructures = Math.max(0, Math.min(4, TConfig.c.STRUCTURES_MEGACHUNK_MAXSTRUCTURES));
         SingleMegaChunkStructurePopulator[] pops = new SingleMegaChunkStructurePopulator[maxStructures];
         int size = 0;
+
+        // The Empty Ocean stays empty
+        if (mc.getCenterBiome(tw) == BiomeBank.EMPTY_OCEAN) {
+            return new SingleMegaChunkStructurePopulator[0];
+        }
 
         // Check if there are any mega dungeons enabled
         if (maxStructures > 0
@@ -120,6 +127,14 @@ public class StructureRegistry {
         return returnVal;
     });
 
+
+    /**
+     * @return true if small structures must keep out of this chunk
+     */
+    public static boolean isBarren(@NotNull TerraformWorld tw, int chunkX, int chunkZ) {
+        return BiomeBank.hasNewBiomes(tw)
+               && GenUtils.getBiomesInChunk(tw, chunkX, chunkZ).contains(BiomeBank.EMPTY_OCEAN);
+    }
 
     public static void init() {
         registerStructure(StructureType.VILLAGE, new VillagePopulator());

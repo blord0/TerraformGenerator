@@ -50,8 +50,9 @@ public class AnimalPopulator {
     }
 
     private boolean canSpawnInBiome(BiomeBank b) {
-        // The woke biomes only get WokeSheepPopulator
+        // The Empty Ocean stays empty, and the woke biomes only get WokeSheepPopulator
         if (!TConfig.areAnimalsEnabled()
+            || b == BiomeBank.EMPTY_OCEAN
             || BiomeBank.isWoke(b))
         {
             return false;

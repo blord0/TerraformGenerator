@@ -301,7 +301,8 @@ public class TerraformPopulator extends BlockPopulator {
         int structureIndex = 0;
         for (MultiMegaChunkStructurePopulator spop : StructureRegistry.smallStructureRegistry) {
             int stage = STAGE_STRUCTURES + structureIndex++;
-            if (TConfig.areStructuresEnabled() && spop.canSpawn(tw, data.getChunkX(), data.getChunkZ())) {
+            if (TConfig.areStructuresEnabled() && spop.canSpawn(tw, data.getChunkX(), data.getChunkZ())
+                && !StructureRegistry.isBarren(tw, chunkX, chunkZ)) {
                 TerraformGeneratorPlugin.logger.info("Generating "
                                                      + spop.getClass().getName()
                                                      + " at chunk: "

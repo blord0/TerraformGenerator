@@ -422,7 +422,7 @@ public class TConfig extends YamlFileInterface {
     @YamlKey("biome.flowerforest.weight")
     public int BIOME_FLOWERFOREST_WEIGHT = 8;
     @YamlKey("biome.new-biomes.worlds")
-    @YamlComment("World names where the new biomes may generate: the Woke set and the Evil Woke Grove. Other worlds generate as if they didn't exist. Empty means none.")
+    @YamlComment("World names where the new biomes may generate: the Woke set, the Empty Ocean and the Evil Woke Grove. Other worlds generate as if they didn't exist. Empty means none.")
     public List<String> BIOME_NEW_BIOMES_WORLDS = new ArrayList<>();
     @YamlKey("biome.woke.wokegrove.weight")
     @YamlComment("Woke set. Weight of Woke Grove, a rare and very colourful forest of rainbow trees and arches. Set to 0 to turn it off.")
@@ -433,6 +433,9 @@ public class TConfig extends YamlFileInterface {
     @YamlKey("biome.woke.wokeskyislands.weight")
     @YamlComment("Woke set. Weight of Woke Sky Islands, the Woke Grove with grassy islands and pink waterfalls floating over it. Set to 0 to turn it off.")
     public int BIOME_WOKE_SKY_ISLANDS_WEIGHT = 1;
+    @YamlKey("biome.emptyocean.weight")
+    @YamlComment("Weight of the Empty Ocean, a very deep ocean with a bare floor: no plants, rocks, animals or structures. Set to 0 to turn it off.")
+    public int BIOME_EMPTYOCEAN_WEIGHT = 6;
     @YamlKey("biome.evil-woke-grove.weight")
     @YamlComment("Weight of Evil Woke Grove, a dark corrupted forest of weathered rainbow trees and cracked arches. Set to 0 to turn it off.")
     public int BIOME_EVIL_WOKE_GROVE_WEIGHT = 1;
