@@ -182,11 +182,17 @@ public class CustomBiomeHandler {
         }
         switch (biomeType) {
             case CHINA_CITY_OUTSKIRTS, CHINA_CITY_SLUM, CHINA_CITY_MIDDLE, CHINA_CITY_RICH -> {
-                eamb.set(EnvironmentAttributes.STAR_BRIGHTNESS, 0.85f);
+                // The stars get brighter towards the palace
+                eamb.set(EnvironmentAttributes.STAR_BRIGHTNESS, switch (biomeType) {
+                    case CHINA_CITY_RICH -> 0.74f;
+                    case CHINA_CITY_MIDDLE -> 0.67f;
+                    default -> 0.6f;
+                });
                 eamb.set(EnvironmentAttributes.BLOCK_LIGHT_TINT, new Vector3f(1.0f, 0.78f, 0.35f));
             }
             case CHINA_CITY_PALACE, CHINA_CITY_INNER_PALACE -> {
-                eamb.set(EnvironmentAttributes.STAR_BRIGHTNESS, 1.0f);
+                eamb.set(EnvironmentAttributes.STAR_BRIGHTNESS,
+                        biomeType == CustomBiomeType.CHINA_CITY_INNER_PALACE ? 0.85f : 0.8f);
                 eamb.set(EnvironmentAttributes.BLOCK_LIGHT_TINT, new Vector3f(1.0f, 0.72f, 0.22f));
             }
             case WOKE_GROVE ->
