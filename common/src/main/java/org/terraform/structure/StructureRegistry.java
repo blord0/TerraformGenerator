@@ -1,5 +1,6 @@
 package org.terraform.structure;
 
+import org.terraform.structure.japancity.JapanCity;
 import org.terraform.structure.chinacity.ChinaCity;
 import org.terraform.biome.BiomeBank;
 import org.terraform.utils.GenUtils;
@@ -67,7 +68,9 @@ public class StructureRegistry {
 
         // Nor does anything large go up in or beside a Chinese city
         CoordPair middle = mc.getCenterBiomeSectionBlockCoords();
-        if (middle != null && ChinaCity.siteNear(tw, middle.x(), middle.z(), ChinaCity.MARGIN + 128) != null) {
+        if (middle != null && ChinaCity.siteNear(tw, middle.x(), middle.z(), ChinaCity.MARGIN + 128) != null
+                           || middle != null
+                              && JapanCity.siteNear(tw, middle.x(), middle.z(), JapanCity.MARGIN + 128) != null) {
             return new SingleMegaChunkStructurePopulator[0];
         }
 
@@ -138,9 +141,13 @@ public class StructureRegistry {
 
     /**
      * @return true if this one never generates, and can't be located, in this
-     * world. The China worlds only have what is marked for them.
+     * world. The China and Japan worlds only have what is marked for them.
      */
     public static boolean isBanned(@NotNull TerraformWorld tw, @NotNull Class<? extends StructurePopulator> pop) {
+        // A Japanese world keeps the same natural features, but no Chinese village
+        if (BiomeBank.hasJapanBiomes(tw) && !BiomeBank.hasChinaBiomes(tw)) {
+            return !ChinaWorldFeature.class.isAssignableFrom(pop) || ChineseVillagePopulator.class.isAssignableFrom(pop);
+        }
         return BiomeBank.hasChinaBiomes(tw) && !ChinaWorldFeature.class.isAssignableFrom(pop);
     }
 
@@ -149,7 +156,8 @@ public class StructureRegistry {
      */
     public static boolean isBarren(@NotNull TerraformWorld tw, int chunkX, int chunkZ) {
         // Also kept clear of the slopes around a city
-        if (ChinaCity.siteNear(tw, (chunkX << 4) + 8, (chunkZ << 4) + 8, ChinaCity.MARGIN + 16) != null) {
+        if (ChinaCity.siteNear(tw, (chunkX << 4) + 8, (chunkZ << 4) + 8, ChinaCity.MARGIN + 16) != null
+            || JapanCity.siteNear(tw, (chunkX << 4) + 8, (chunkZ << 4) + 8, JapanCity.MARGIN + 16) != null) {
             return true;
         }
         return BiomeBank.hasNewBiomes(tw)

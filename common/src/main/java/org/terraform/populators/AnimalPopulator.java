@@ -1,5 +1,6 @@
 package org.terraform.populators;
 
+import org.terraform.structure.japancity.JapanCity;
 import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
 import org.jetbrains.annotations.NotNull;
@@ -55,6 +56,7 @@ public class AnimalPopulator {
         if (!TConfig.areAnimalsEnabled()
             || b == BiomeBank.EMPTY_OCEAN
             || ChinaCity.districtOf(b) != null
+            || JapanCity.districtOf(b) != null
             || BiomeBank.isWoke(b))
         {
             return false;

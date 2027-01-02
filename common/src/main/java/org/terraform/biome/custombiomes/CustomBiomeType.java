@@ -35,6 +35,12 @@ public enum CustomBiomeType {
     CHINA_CITY_PALACE("f2e2bc", "3a93c4", "14486a", "7fb4f6", "66a43a", "85b846"),
     CHINA_CITY_OUTSKIRTS("d0d0c0", "5f8478", "2a4038", "9fbbd4", "749048", "8aa052"),
     CHINA_CITY_INNER_PALACE("f6dca8", "3aa0a8", "104c5c", "84b0f0", "70a838", "90bc48"),
+    JAPAN_CASTLE("e6e8ee", "3a8fb0", "123f55", "8fb8ee", "6aa24a", "86b85c"),
+    JAPAN_SAMURAI("e4e4e8", "3f97a8", "15495a", "90bcf0", "68a648", "84bc58"),
+    JAPAN_MERCHANT("ded8d0", "4c8a9e", "1e4450", "98bce4", "729c48", "88ac54"),
+    JAPAN_COMMONER("d4d0c4", "56828a", "253f46", "9cb8d4", "7a944c", "8ea258"),
+    JAPAN_SLUM("c8c2b2", "657664", "2d3c30", "a4b4c2", "7c824e", "8c9058"),
+    JAPAN_OUTSKIRTS("d6dfe0", "4f94a4", "1c4a58", "94c0ee", "78b044", "8cc052"),
     CHINA_HEAVEN("e8edf6", "7fd0e0", "2a6a7c", "a9cdf7", "6fc58a", "8fd08a", true),
     ;
 

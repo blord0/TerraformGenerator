@@ -1,5 +1,6 @@
 package org.terraform.cave;
 
+import org.terraform.structure.japancity.JapanCity;
 import org.jetbrains.annotations.NotNull;
 import org.terraform.structure.chinacity.ChinaCity;
 import org.terraform.coregen.ChunkCache;
@@ -35,11 +36,12 @@ public class NoiseCaveRegistry {
      * so callers iterating vertically should compute it once per column.
      */
     public int getCaveCeiling(int x, int z) {
-        return ChinaCity.caveCeiling(tw, x, Integer.MAX_VALUE, z);
+        return Math.min(ChinaCity.caveCeiling(tw, x, Integer.MAX_VALUE, z),
+                JapanCity.caveCeiling(tw, x, Integer.MAX_VALUE, z));
     }
 
     public boolean canNoiseCarve(int x, int y, int z, double height, ChunkCache cache) {
-        if (!TConfig.areCavesEnabled() || y > ChinaCity.caveCeiling(tw, x, y, z)) {
+        if (!TConfig.areCavesEnabled() || y > Math.min(ChinaCity.caveCeiling(tw, x, y, z), JapanCity.caveCeiling(tw, x, y, z))) {
             return false;
         }
         return canNoiseCarve(x, y, z, height, cache, Integer.MAX_VALUE);
@@ -82,7 +84,7 @@ public class NoiseCaveRegistry {
      * column's sea filter from {@link #getSeaFilter} passed in.
      */
     public boolean canGenerateCarve(int x, int y, int z, double height, float filterSea) {
-        if (!TConfig.areCavesEnabled() || y > ChinaCity.caveCeiling(tw, x, y, z)) {
+        if (!TConfig.areCavesEnabled() || y > Math.min(ChinaCity.caveCeiling(tw, x, y, z), JapanCity.caveCeiling(tw, x, y, z))) {
             return false;
         }
         return canGenerateCarve(x, y, z, height, filterSea, Integer.MAX_VALUE);

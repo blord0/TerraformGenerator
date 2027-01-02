@@ -7,6 +7,7 @@ import org.terraform.coregen.bukkit.TerraformGenerator;
 import org.terraform.data.TWCoordPair;
 import org.terraform.data.TerraformWorld;
 import org.terraform.structure.chinacity.ChinaCity;
+import org.terraform.structure.japancity.JapanCity;
 import org.terraform.utils.datastructs.ConcurrentLRUCache;
 
 import java.util.Random;
@@ -63,7 +64,8 @@ public final class KarstSites {
     // The column and eight points around it are all valley floor
     private static boolean isValley(TerraformWorld tw, int x, int z, int radius) {
         // Neither peaks nor bridges crowd up to a city
-        if (ChinaCity.siteNear(tw, x, z, radius + 24) != null) {
+        if (ChinaCity.siteNear(tw, x, z, radius + 24) != null
+            || org.terraform.structure.japancity.JapanCity.siteNear(tw, x, z, radius + 24) != null) {
             return false;
         }
         for (int dx = -1; dx <= 1; dx++) {
@@ -106,7 +108,9 @@ public final class KarstSites {
             if (height(tw, x, z) >= sea || biome(tw, x, z) != BiomeBank.KARST_BAMBOO_RIVER) {
                 continue;
             }
-            if (ChinaCity.siteNear(tw, x, z, MAX_BRIDGE_HALF + 24) != null) {
+            if (ChinaCity.siteNear(tw, x, z, MAX_BRIDGE_HALF + 24) != null
+                || JapanCity.siteNear(tw, x, z, MAX_BRIDGE_HALF + 24) != null)
+            {
                 continue;
             }
             Bridge best = null;

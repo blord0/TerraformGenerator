@@ -1,5 +1,6 @@
 package org.terraform.utils;
 
+import org.terraform.structure.japancity.JapanCity;
 import org.bukkit.Material;
 import org.bukkit.Tag;
 import org.jetbrains.annotations.NotNull;
@@ -176,7 +177,8 @@ public class GenUtils {
         if (biome.getType() != BiomeType.BEACH
             && biome.getType() != BiomeType.RIVER
             && !BiomeBank.isBiomeEnabled(biome)
-            || BiomeBank.isChinese(biome) && !BiomeBank.hasChinaBiomes(tw))
+            || BiomeBank.isChinese(biome) && !BiomeBank.hasChinaBiomes(tw)
+            || JapanCity.districtOf(biome) != null && !BiomeBank.hasJapanBiomes(tw))
         {
             return null;
         }
@@ -220,6 +222,11 @@ public class GenUtils {
         }
 
         // City districts aren't biome sections, and their positions are known
+        org.terraform.structure.japancity.District japanese = JapanCity.districtOf(biome);
+        if (japanese != null) {
+            int[] point = JapanCity.locate(tw, japanese, (int) centerBlockLocation.x, (int) centerBlockLocation.y);
+            return point == null ? null : new Vector2f(point[0], point[1]);
+        }
         District district = ChinaCity.districtOf(biome);
         if (district != null) {
             int[] point = ChinaCity.locate(tw, district, (int) centerBlockLocation.x, (int) centerBlockLocation.y);

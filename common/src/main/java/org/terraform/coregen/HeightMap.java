@@ -1,5 +1,6 @@
 package org.terraform.coregen;
 
+import org.terraform.structure.japancity.JapanCity;
 import org.terraform.structure.chinacity.ChinaCity;
 import org.terraform.biome.BiomeBank;
 import org.terraform.biome.BiomeSection;
@@ -193,6 +194,7 @@ public enum HeightMap {
         }
 
         height = ChinaCity.shapeHeight(tw, x, z, height);
+        height = JapanCity.shapeHeight(tw, x, z, height);
 
         cache.cacheHeightMap(x, z, height);
         // The cache holds floats, so this has to be one as well or the first caller

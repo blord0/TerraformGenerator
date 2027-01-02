@@ -517,6 +517,41 @@ public class TConfig extends YamlFileInterface {
     @YamlKey("biome.chinacity.villager-percent")
     @YamlComment("Share of max-villagers to spawn, from 0 to 100. Lower it if cities lag the server.")
     public int BIOME_CHINACITY_VILLAGER_PERCENT = 100;
+    @YamlKey("biome.japan-worlds")
+    @YamlComment("World names where the Japanese castle towns may generate. A world also listed in biome.china-worlds gets both, with the towns keeping clear of the Chinese cities. Only Japanese structures and natural features generate in these worlds. Rivers cross the towns if the world is also in biome.new-biomes.worlds. Empty means none.")
+    public List<String> BIOME_JAPAN_WORLDS = new ArrayList<>(List.of("china", "chinatest"));
+    @YamlKey("biome.japancity.cell-size")
+    @YamlComment("The world is divided into squares this many blocks wide, each holding at most one Japanese castle town. Set to 0 to turn them off.")
+    public int BIOME_JAPANCITY_CELLSIZE = 5000;
+    @YamlKey("biome.japancity.frequency")
+    @YamlComment("Chance from 0 to 1 that such a square tries to hold a town. It also needs mostly dry, open land.")
+    public double BIOME_JAPANCITY_FREQUENCY = 0.6d;
+    @YamlKey("biome.japancity.depth.samurai")
+    @YamlComment("How many blocks deep each ring of a town is. Samurai is 80 to 200, merchant 80 to 240, commoner 100 to 300, slum 60 to 220 and the outskirts 40 to 150.")
+    public int BIOME_JAPANCITY_DEPTH_SAMURAI = 130;
+    @YamlKey("biome.japancity.depth.merchant")
+    public int BIOME_JAPANCITY_DEPTH_MERCHANT = 150;
+    @YamlKey("biome.japancity.depth.commoner")
+    public int BIOME_JAPANCITY_DEPTH_COMMONER = 200;
+    @YamlKey("biome.japancity.depth.slum")
+    public int BIOME_JAPANCITY_DEPTH_SLUM = 120;
+    @YamlKey("biome.japancity.depth.outskirts")
+    public int BIOME_JAPANCITY_DEPTH_OUTSKIRTS = 110;
+    @YamlKey("biome.japancity.weight.commoner")
+    @YamlComment("How often each kind of town turns up, against the others. Each has the named district at its centre with every poorer one ringed around it, and farmland outside. The castle kind has the shogun's castle. 0 turns a kind off.")
+    public int BIOME_JAPANCITY_WEIGHT_COMMONER = 30;
+    @YamlKey("biome.japancity.weight.merchant")
+    public int BIOME_JAPANCITY_WEIGHT_MERCHANT = 30;
+    @YamlKey("biome.japancity.weight.samurai")
+    public int BIOME_JAPANCITY_WEIGHT_SAMURAI = 20;
+    @YamlKey("biome.japancity.weight.castle")
+    public int BIOME_JAPANCITY_WEIGHT_CASTLE = 20;
+    @YamlKey("biome.japancity.max-villagers")
+    @YamlComment("Most villagers any one town is built with. The castle is staffed first.")
+    public int BIOME_JAPANCITY_MAXVILLAGERS = 150;
+    @YamlKey("biome.japancity.villager-percent")
+    @YamlComment("Share of max-villagers to spawn, from 0 to 100.")
+    public int BIOME_JAPANCITY_VILLAGER_PERCENT = 100;
     @YamlKey("biome.desert.weight")
     public int BIOME_DESERT_WEIGHT = 6;
     @YamlKey("biome.jungle.weight")

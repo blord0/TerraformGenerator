@@ -1,5 +1,7 @@
 package org.terraform.biome;
 
+import org.terraform.biome.japan.JapanCityHandler;
+import org.terraform.structure.japancity.JapanCity;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.terraform.biome.beach.*;
@@ -482,6 +484,13 @@ public enum BiomeBank {
     CHINA_CITY_INNER_PALACE(new ChinaCityHandler(CustomBiomeType.CHINA_CITY_INNER_PALACE),
             BiomeType.FLAT,
             BiomeClimate.TRANSITION),
+    // Districts of the Japanese castle towns, placed by JapanCity and never picked by weight
+    JAPAN_CASTLE(new JapanCityHandler(CustomBiomeType.JAPAN_CASTLE), BiomeType.FLAT, BiomeClimate.TRANSITION),
+    JAPAN_SAMURAI(new JapanCityHandler(CustomBiomeType.JAPAN_SAMURAI), BiomeType.FLAT, BiomeClimate.TRANSITION),
+    JAPAN_MERCHANT(new JapanCityHandler(CustomBiomeType.JAPAN_MERCHANT), BiomeType.FLAT, BiomeClimate.TRANSITION),
+    JAPAN_COMMONER(new JapanCityHandler(CustomBiomeType.JAPAN_COMMONER), BiomeType.FLAT, BiomeClimate.TRANSITION),
+    JAPAN_SLUM(new JapanCityHandler(CustomBiomeType.JAPAN_SLUM), BiomeType.FLAT, BiomeClimate.TRANSITION),
+    JAPAN_OUTSKIRTS(new JapanCityHandler(CustomBiomeType.JAPAN_OUTSKIRTS), BiomeType.FLAT, BiomeClimate.TRANSITION),
     // Placed by ChinaHeaven, never picked by weight
     CHINA_HEAVEN(new ChinaHeavenHandler(), BiomeType.FLAT, BiomeClimate.HUMID_VEGETATION),
     ;
@@ -606,6 +615,9 @@ public enum BiomeBank {
 
         // A city keeps its districts over anything else, so no water or land biome cuts into them
         BiomeBank city = ChinaCity.biomeAt(tw, rawX, rawZ);
+        if (city == null) {
+            city = JapanCity.biomeAt(tw, rawX, rawZ);
+        }
         if (city != null) {
             return city;
         }
@@ -828,6 +840,14 @@ public enum BiomeBank {
         return worlds != null && worlds.contains(tw.getName());
     }
 
+    /**
+     * @return true if the world is listed in biome.japan-worlds
+     */
+    public static boolean hasJapanBiomes(@NotNull TerraformWorld tw) {
+        List<String> worlds = TConfig.c.BIOME_JAPAN_WORLDS;
+        return worlds != null && worlds.contains(tw.getName());
+    }
+
     private static boolean noChinaWorlds() {
         return TConfig.c.BIOME_CHINA_WORLDS == null || TConfig.c.BIOME_CHINA_WORLDS.isEmpty();
     }
@@ -871,6 +891,12 @@ public enum BiomeBank {
 
         if (bank == CHINA_HEAVEN) {
             return !noChinaWorlds() && ChinaHeaven.isEnabled();
+        }
+
+        org.terraform.structure.japancity.District japanese = JapanCity.districtOf(bank);
+        if (japanese != null) {
+            return TConfig.c.BIOME_JAPAN_WORLDS != null && !TConfig.c.BIOME_JAPAN_WORLDS.isEmpty()
+                   && JapanCity.isEnabled(japanese);
         }
 
         District district = ChinaCity.districtOf(bank);
