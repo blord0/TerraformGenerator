@@ -17,6 +17,7 @@ public enum CustomBiomeType {
     BLUESHROOM_CAVES("2a4fd8", "3d6dff", "1a3a9e", "", "3f74ff", "4d7dff", true),
     ICY_FOREST("d4ecf8", "8fd3f0", "", "9cc3e8", "a8e6ff", "80b497"),
     WOKE_GROVE("ffd1f3", "ff85d0", "ff85d0", "ff8ee6", "ff5ad1", "5dff4a"),
+    EVIL_WOKE_GROVE("1f0d1c", "000000", "000000", "2b0f26", "4a1432", "3d2a38"),
     ;
 
     private final @NotNull String key;

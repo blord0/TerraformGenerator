@@ -423,6 +423,12 @@ public enum BiomeBank {
             BiomeClimate.HUMID_VEGETATION,
             TConfig.c.BIOME_WOKE_SKY_ISLANDS_WEIGHT
     ),
+    EVIL_WOKE_GROVE(new EvilWokeGroveHandler(),
+            BiomeType.FLAT,
+            BiomeClimate.HUMID_VEGETATION,
+            TConfig.c.BIOME_EVIL_WOKE_GROVE_WEIGHT
+    ),
+    EVIL_WOKE_GROVE_RIVER(new EvilWokeGroveRiverHandler(), BiomeType.RIVER, BiomeClimate.TRANSITION),
     ;
     // Salt for the Blueshroom Islands roll, see BiomeSection.getReplacementRoll
     private static final long BLUESHROOM_ROLL_SALT = 0x5B1E5A7700F1E1D5L;
@@ -729,7 +735,8 @@ public enum BiomeBank {
 
     // Weighted biomes that only generate in the listed worlds
     private static boolean isNewBiome(@NotNull BiomeBank bank) {
-        return isWoke(bank);
+        return isWoke(bank)
+               || bank == EVIL_WOKE_GROVE;
     }
 
     /**
