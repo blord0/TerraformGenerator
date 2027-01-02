@@ -425,7 +425,7 @@ public class TConfig extends YamlFileInterface {
     @YamlComment("World names where the new biomes may generate: the Woke set, the Empty Ocean and the Evil Woke Grove. Other worlds generate as if they didn't exist. Empty means none.")
     public List<String> BIOME_NEW_BIOMES_WORLDS = new ArrayList<>();
     @YamlKey("biome.china-worlds")
-    @YamlComment("World names where the Chinese content may generate: the Karst Bamboo Valley, the Chinese region biomes and China regions. Separate from biome.new-biomes.worlds. Other worlds generate as if it didn't exist. Empty means none.")
+    @YamlComment("World names where the Chinese content may generate: the Karst Bamboo Valley, the Chinese region biomes, China regions and Chinese villages. Separate from biome.new-biomes.worlds. Other worlds generate as if it didn't exist. Empty means none.")
     public List<String> BIOME_CHINA_WORLDS = new ArrayList<>(List.of("china", "chinatest"));
     @YamlKey("biome.woke.wokegrove.weight")
     @YamlComment("Woke set. Weight of Woke Grove, a rare and very colourful forest of rainbow trees and arches. Set to 0 to turn it off.")
@@ -722,6 +722,8 @@ public class TConfig extends YamlFileInterface {
     @YamlKey("structures.plainsvillage.height-tolerance")
     @YamlComment("Controls Bearding plains village structures. Bearding refers to forcefully flattening ground beneath objects.")
     public int STRUCTURES_PLAINSVILLAGE_HEIGHT_TOLERANCE = 10;
+    @YamlKey("structures.chinesevillage.enabled")
+    public boolean STRUCTURES_CHINESEVILLAGE_ENABLED = true;
     @YamlKey("structures.village.chunk-exclusion-zone")
     @YamlComment("Refers to the area around a plains village which cannot spawn big objects like trees.")
     public int STRUCTURES_VILLAGE_CHUNK_EXCLUSION_ZONE = 4;

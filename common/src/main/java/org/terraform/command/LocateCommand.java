@@ -1,5 +1,7 @@
 package org.terraform.command;
 
+import org.terraform.structure.village.chinese.ChineseVillagePopulator;
+import org.terraform.biome.BiomeBank;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.NamespacedKey;
@@ -221,7 +223,11 @@ public class LocateCommand extends TerraCommand implements Listener {
         StructurePopulator spop = (StructurePopulator) params.get(0); // TODO: Get populator by name
         int skip = params.size() == 2 ? (int) params.get(1) : 0;
 
-        if (!spop.isEnabled()) {
+        // There are none to search for outside the China worlds
+        if (!spop.isEnabled()
+            || spop instanceof ChineseVillagePopulator
+            && !BiomeBank.hasChinaBiomes(TerraformWorld.get(p.getWorld())))
+        {
             p.sendMessage(LangOpt.COMMAND_LOCATE_STRUCTURE_NOT_ENABLED.parse());
             return;
         }

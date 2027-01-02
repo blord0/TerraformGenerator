@@ -30,6 +30,7 @@ import org.terraform.structure.stronghold.StrongholdPopulator;
 import org.terraform.structure.trailruins.TrailRuinsPopulator;
 import org.terraform.structure.trialchamber.TrialChamberPopulator;
 import org.terraform.structure.village.VillagePopulator;
+import org.terraform.structure.village.chinese.ChineseVillagePopulator;
 import org.terraform.structure.villagehouse.VillageHousePopulator;
 import org.terraform.structure.warmoceanruins.WarmOceanRuinsPopulator;
 import org.terraform.utils.datastructs.ConcurrentLRUCache;
@@ -140,6 +141,7 @@ public class StructureRegistry {
         registerStructure(StructureType.VILLAGE, new VillagePopulator());
         registerStructure(StructureType.VILLAGE, new VillageHousePopulator());
         registerStructure(StructureType.VILLAGE, new OutpostPopulator());
+        registerStructure(StructureType.VILLAGE, new ChineseVillagePopulator());
 
         registerStructure(StructureType.MEGA_DUNGEON, new PyramidPopulator());
         registerStructure(StructureType.MEGA_DUNGEON, new MonumentPopulator());
