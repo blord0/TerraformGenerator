@@ -164,6 +164,11 @@ final class RichFrame {
         }
     }
 
+    // Whether nothing stands here yet
+    boolean empty(int u, int h, int v) {
+        return inside(u, v) && at(u, h, v).getType() == Material.AIR;
+    }
+
     // A block given as a block data string, which must not depend on direction
     void data(int u, int h, int v, String blockData) {
         if (inside(u, v)) {

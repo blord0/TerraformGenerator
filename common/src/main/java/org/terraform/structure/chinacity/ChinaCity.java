@@ -116,11 +116,11 @@ public final class ChinaCity {
         }
 
         /**
-         * @return true, for four cities in five, if the mandate of heaven is
+         * @return true, for two cities in three, if the mandate of heaven is
          * lost here, and there is no gold left in the city
          */
         public boolean mandateLost(@NotNull TerraformWorld tw) {
-            return Math.floorMod(mix(tw.getSeed() ^ 0x4D414E44L, x, z), 5) != 0;
+            return Math.floorMod(mix(tw.getSeed() ^ 0x4D414E44L, x, z), 3) != 0;
         }
 
         /**
@@ -187,7 +187,7 @@ public final class ChinaCity {
          */
         public boolean hasPortal(@NotNull TerraformWorld tw) {
             return tier() == 3 && !mandateLost(tw)
-                   && Math.floorMod(mix(tw.getSeed() ^ 0x474F4C44L, x, z), 5L) == 0;
+                   && Math.floorMod(mix(tw.getSeed() ^ 0x474F4C44L, x, z), 3L) == 0;
         }
 
         public int tier() {

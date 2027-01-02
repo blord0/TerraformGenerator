@@ -22,7 +22,7 @@ final class CityPlan {
 
     CityPlan(@NotNull TerraformWorld tw, ChinaCity.@NotNull Site site) {
         this.layout = new CityLayout(site.shape, ChinaCity.mix(tw.getSeed(), site.x, site.z),
-                site.river ? (u, v) -> YellowRiver.getDistanceToEdge(tw, site.x + u, site.z + v) : null);
+                site.river ? (u, v) -> YellowRiver.getDistanceToEdge(tw, site.x + u, site.z + v) : null, true);
         settle(tw, site);
         for (CityLayout.Plot p : layout.plots) {
             int minX = site.x + p.minU();
@@ -50,7 +50,7 @@ final class CityPlan {
                 return;
             }
             // Nobody stays in a house that is on fire
-            if (p.square() || site.onFire(tw, p.minU() + p.sizeU() / 2, p.minV() + p.sizeV() / 2)) {
+            if (p.square() || p.ward() != null || site.onFire(tw, p.minU() + p.sizeU() / 2, p.minV() + p.sizeV() / 2)) {
                 continue;
             }
             int villagers = switch (p.district()) {

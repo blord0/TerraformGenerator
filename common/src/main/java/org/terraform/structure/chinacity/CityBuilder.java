@@ -6,6 +6,10 @@ import org.bukkit.block.BlockFace;
 import org.jetbrains.annotations.NotNull;
 import org.terraform.coregen.populatordata.PopulatorDataAbstract;
 import org.terraform.data.TerraformWorld;
+import org.terraform.structure.chinacity.buildings.CanalMarketPlots;
+import org.terraform.structure.chinacity.buildings.GardenPlots;
+import org.terraform.structure.chinacity.buildings.GarrisonPlots;
+import org.terraform.structure.chinacity.buildings.SanctumPlot;
 import org.terraform.structure.chinacity.buildings.InnerPalacePlots;
 import org.terraform.structure.chinacity.buildings.MiddlePlots;
 import org.terraform.structure.chinacity.buildings.PalacePlots;
@@ -84,7 +88,20 @@ public final class CityBuilder {
         try {
             Random rand = new Random(hash);
             BlockFace front = plot.front();
-            switch (plot.district()) {
+            if (plot.ward() != null) {
+                boolean lost = key.site().mandateLost(tw);
+                switch (plot.ward()) {
+                    case GARDEN -> GardenPlots.build(recorder, rand, minX, minZ, plot.sizeU(), plot.sizeV(), ground,
+                            front, lost);
+                    case SANCTUM -> SanctumPlot.build(recorder, rand, minX, minZ, plot.sizeU(), plot.sizeV(), ground,
+                            front);
+                    case MARKET -> CanalMarketPlots.build(recorder, rand, minX, minZ, plot.sizeU(), plot.sizeV(),
+                            ground, front);
+                    case GARRISON -> GarrisonPlots.build(recorder, rand, minX, minZ, plot.sizeU(), plot.sizeV(),
+                            ground, front);
+                }
+            }
+            else switch (plot.district()) {
                 case SLUM, OUTSKIRTS -> SlumPlots.build(recorder, rand, minX, minZ, plot.sizeU(), plot.sizeV(), ground, front);
                 case MIDDLE -> MiddlePlots.build(recorder, rand, minX, minZ, plot.sizeU(), plot.sizeV(), ground, front);
                 case RICH -> RichPlots.build(recorder, rand, minX, minZ, plot.sizeU(), plot.sizeV(), ground, front);
@@ -108,7 +125,7 @@ public final class CityBuilder {
             recorder.burn(hash);
         }
         // One slum house in twenty hides a zombie spawner once the mandate is lost
-        if (!burned && plot.district() == District.SLUM && key.site().mandateLost(tw)
+        if (!burned && plot.ward() == null && plot.district() == District.SLUM && key.site().mandateLost(tw)
             && plot.sizeU() >= 5 && plot.sizeV() >= 5
             && Math.floorMod(hash >>> 20, 20L) == 0)
         {

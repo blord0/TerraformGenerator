@@ -217,6 +217,10 @@ final class CityStreets {
     // Two long lotus pools in the gardens north of the inner palace, each
     // crossed by marble-white bridges
     private boolean courtPool(int x, int z, int u, int v, int y) {
+        // Where gardens have been laid out, they have lakes of their own
+        if (layout.palaceGardens) {
+            return false;
+        }
         int far = shape.half[1] - 64;
         int across = -v - (far - 30);
         int along = Math.abs(u) - 16;

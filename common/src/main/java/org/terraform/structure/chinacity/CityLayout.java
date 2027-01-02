@@ -35,7 +35,7 @@ public final class CityLayout {
      * @param raise blocks the plot stands above the street
      */
     public record Plot(int minU, int minV, int sizeU, int sizeV, District district, BlockFace front, boolean square,
-                       int raise)
+                       int raise, Ward ward)
     {
     }
 
@@ -60,7 +60,17 @@ public final class CityLayout {
         this(shape, seed, null);
     }
 
+    // Whether any of the palace's open ground has been laid out as gardens
+    boolean palaceGardens;
+
     public CityLayout(@NotNull CityShape shape, long seed, River river) {
+        this(shape, seed, river, false);
+    }
+
+    /**
+     * @param wards whether to set aside gardens, markets and the like
+     */
+    public CityLayout(@NotNull CityShape shape, long seed, River river, boolean wards) {
         this.shape = shape;
         this.radius = shape.radius();
         this.width = 2 * radius + 1;
@@ -99,14 +109,21 @@ public final class CityLayout {
         boolean[] taken = new boolean[cells.length];
         // Before any plot is put beside one of them
         clearCutOffStreets();
+        Random chance = new Random(seed ^ 0x57415244L);
         for (int k = 0; k < shape.half.length; k++) {
             if (shape.districts[k] == District.INNER_PALACE) {
                 compound(-INNER_SIDE / 2, -INNER_SIDE / 2, INNER_SIDE, k, BlockFace.SOUTH, placed, wet);
             }
             else if (shape.districts[k] == District.PALACE) {
                 offices(k, placed, wet);
+                if (wards) {
+                    palaceWards(k, owner, taken, placed, wet, chance);
+                }
             }
             else {
+                if (wards) {
+                    streetWards(k, owner, taken, placed, wet, chance);
+                }
                 pack(k, owner, taken, placed, rand);
             }
         }
@@ -398,6 +415,170 @@ public final class CityLayout {
         placed.add(new int[] {u, v, size, size, k, Arrays.asList(SIDES).indexOf(front)});
     }
 
+    // Gardens and the sanctum take up the open ground between the compounds
+    private void palaceWards(int k, byte[] owner, boolean[] taken, List<int[]> placed, byte[] wet, Random rand) {
+        int far = shape.half[k] - 64;
+        boolean east = rand.nextBoolean();
+        // The sanctum and the great garden face one another north of the inner palace.
+        // There is only ever the one sanctum.
+        for (int size : new int[] {61, 53}) {
+            if (palaceWard(k, east ? 18 : -18 - size, -far - size / 2, size, size, Ward.SANCTUM, BlockFace.SOUTH,
+                    owner, taken, placed, wet))
+            {
+                break;
+            }
+        }
+        for (int[] size : new int[][] {{74, 60}, {60, 52}, {44, 40}}) {
+            if (palaceWard(k, east ? -18 - size[0] : 18, -far - size[1] / 2, size[0], size[1], Ward.GARDEN,
+                    BlockFace.SOUTH, owner, taken, placed, wet))
+            {
+                palaceGardens = true;
+                break;
+            }
+        }
+        int reach = shape.half[k];
+        int more = 0;
+        for (int i = 0; i < 4000 && more < 3; i++) {
+            int sizeU = 32 + rand.nextInt(13);
+            int sizeV = 32 + rand.nextInt(13);
+            int u = rand.nextInt(2 * reach - sizeU) - reach;
+            int v = rand.nextInt(2 * reach - sizeV) - reach;
+            BlockFace front = Math.abs(u + sizeU / 2) > Math.abs(v + sizeV / 2)
+                    ? (u > 0 ? BlockFace.WEST : BlockFace.EAST) : (v > 0 ? BlockFace.NORTH : BlockFace.SOUTH);
+            if (apart(placed, Ward.GARDEN, u + sizeU / 2, v + sizeV / 2, 100)
+                && palaceWard(k, u, v, sizeU, sizeV, Ward.GARDEN, front, owner, taken, placed, wet))
+            {
+                more++;
+                palaceGardens = true;
+            }
+        }
+    }
+
+    private boolean palaceWard(int k, int u, int v, int sizeU, int sizeV, Ward ward, BlockFace front, byte[] owner,
+                               boolean[] taken, List<int[]> placed, byte[] wet)
+    {
+        int around = 5;
+        for (int a = u - around; a < u + sizeU + around; a++) {
+            for (int b = v - around; b < v + sizeV + around; b++) {
+                if (!open(k, a, b, owner, taken) || wet != null && wet[at(a, b)] > 0) {
+                    return false;
+                }
+            }
+        }
+        for (int a = u; a < u + sizeU; a++) {
+            for (int b = v; b < v + sizeV; b++) {
+                set(a, b, PLOT);
+                taken[at(a, b)] = true;
+            }
+        }
+        placed.add(new int[] {u, v, sizeU, sizeV, k, Arrays.asList(SIDES).indexOf(front), ward.ordinal() + 1});
+        return true;
+    }
+
+    // Whether no other ward of this kind is centred close to here
+    private static boolean apart(List<int[]> placed, Ward ward, int u, int v, int distance) {
+        for (int[] p : placed) {
+            if (p.length > 6 && p[6] == ward.ordinal() + 1
+                && Math.hypot(p[0] + p[2] / 2.0 - u, p[1] + p[3] / 2.0 - v) < distance)
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // Canal markets in the better rings and garrisons in the slum, each ringed by
+    // a street of its own that takes up the ones it interrupts
+    private void streetWards(int k, byte[] owner, boolean[] taken, List<int[]> placed, byte[] wet, Random rand) {
+        District d = shape.districts[k];
+        Ward ward;
+        int wanted;
+        int[][] sizes;
+        switch (d) {
+            case RICH -> {
+                ward = Ward.MARKET;
+                wanted = 2;
+                sizes = new int[][] {{52, 44}, {44, 38}, {36, 32}};
+            }
+            case MIDDLE -> {
+                ward = Ward.MARKET;
+                wanted = 2;
+                sizes = new int[][] {{44, 38}, {38, 32}, {32, 28}};
+            }
+            case SLUM -> {
+                ward = Ward.GARRISON;
+                wanted = 3;
+                sizes = new int[][] {{42, 38}, {36, 32}, {30, 28}};
+            }
+            default -> {
+                return;
+            }
+        }
+        int reach = Math.min(radius, shape.maxReach(k));
+        int made = 0;
+        for (int[] size : sizes) {
+            for (int i = 0; i < 3000 && made < wanted; i++) {
+                int u = rand.nextInt(2 * reach) - reach;
+                int v = rand.nextInt(2 * reach) - reach;
+                if (apart(placed, ward, u + size[0] / 2, v + size[1] / 2, 120)
+                    && streetWard(k, u, v, size[0], size[1], ward, owner, taken, placed, wet, rand))
+                {
+                    made++;
+                }
+            }
+        }
+    }
+
+    // Clear of walls, gates, water and the great roads
+    private boolean buildable(int k, int u, int v, byte[] owner, boolean[] taken, byte[] wet) {
+        if (!inGrid(u, v)) {
+            return false;
+        }
+        int i = at(u, v);
+        if (owner[i] != k || taken[i] || cells[i] != OPEN && cells[i] != STREET || wet != null && wet[i] > 0) {
+            return false;
+        }
+        District d = shape.districts[k];
+        int beside = (d.wall > 0 ? d.wall + d.lane : 3) + 3;
+        return shape.depth(k, u, v) >= beside && (k == 0 || shape.depth(k - 1, u, v) < -d.lane - 4)
+               && (shape.square(k) || !diagonal(u, v, 4));
+    }
+
+    private boolean streetWard(int k, int u, int v, int sizeU, int sizeV, Ward ward, byte[] owner, boolean[] taken,
+                               List<int[]> placed, byte[] wet, Random rand)
+    {
+        int around = 3;
+        int u0 = u - around, u1 = u + sizeU + around - 1;
+        int v0 = v - around, v1 = v + sizeV + around - 1;
+        if (!buildable(k, u0, v0, owner, taken, wet) || !buildable(k, u1, v0, owner, taken, wet)
+            || !buildable(k, u0, v1, owner, taken, wet) || !buildable(k, u1, v1, owner, taken, wet))
+        {
+            return false;
+        }
+        boolean met = false;
+        for (int a = u0; a <= u1; a++) {
+            for (int b = v0; b <= v1; b++) {
+                if (!buildable(k, a, b, owner, taken, wet)) {
+                    return false;
+                }
+                met |= cells[at(a, b)] == STREET;
+            }
+        }
+        // It has to be somewhere that can be walked to
+        if (!met) {
+            return false;
+        }
+        for (int a = u0; a <= u1; a++) {
+            for (int b = v0; b <= v1; b++) {
+                boolean inside = a >= u && a < u + sizeU && b >= v && b < v + sizeV;
+                set(a, b, inside ? PLOT : STREET);
+                taken[at(a, b)] = true;
+            }
+        }
+        placed.add(new int[] {u, v, sizeU, sizeV, k, rand.nextInt(SIDES.length), ward.ordinal() + 1});
+        return true;
+    }
+
     // Space kept around a plot: {least, most}
     private static int[] margin(@NotNull District d) {
         return switch (d) {
@@ -435,7 +616,7 @@ public final class CityLayout {
         }
         if (d == District.SLUM) {
             for (int[] p : placed) {
-                if (p[4] == k) {
+                if (p[4] == k && p.length == 6) {
                     swell(p, owner, taken);
                 }
             }
@@ -701,7 +882,14 @@ public final class CityLayout {
             int u = p[0], v = p[1], sizeU = p[2], sizeV = p[3];
             District d = shape.districts[p[4]];
             BlockFace front = SIDES[p[5]];
-            if (shape.square(p[4])) {
+            Ward ward = p.length > 6 ? Ward.values()[p[6] - 1] : null;
+            if (ward != null && shape.square(p[4])) {
+                for (BlockFace side : SIDES) {
+                    apron(u, v, sizeU, sizeV, side, 3);
+                }
+                way(u, v, sizeU, sizeV, front, box, cost, next);
+            }
+            else if (shape.square(p[4])) {
                 // Government compounds have ways out at the back too
                 way(u, v, sizeU, sizeV, front, box, cost, next);
                 if (d == District.INNER_PALACE) {
@@ -719,8 +907,8 @@ public final class CityLayout {
                 apron(u, v, sizeU, sizeV, front, 1);
             }
 
-            boolean square = d.squares > 0 && rand.nextInt(d.squares) == 0;
-            int raise = !square && d != District.OUTSKIRTS
+            boolean square = ward == null && d.squares > 0 && rand.nextInt(d.squares) == 0;
+            int raise = ward == null && !square && d != District.OUTSKIRTS
                         && rand.nextInt(100) < (d == District.RICH ? 50 : 30) ? 1 : 0;
             if (square) {
                 for (int a = u; a < u + sizeU; a++) {
@@ -729,7 +917,7 @@ public final class CityLayout {
                     }
                 }
             }
-            plots.add(new Plot(u, v, sizeU, sizeV, d, front, square, raise));
+            plots.add(new Plot(u, v, sizeU, sizeV, d, front, square, raise, ward));
         }
     }
 
