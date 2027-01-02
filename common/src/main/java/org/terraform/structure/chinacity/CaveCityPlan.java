@@ -19,9 +19,13 @@ final class CaveCityPlan {
     private final Map<CityLayout.Plot, Integer> households = new HashMap<>();
 
     CaveCityPlan(@NotNull TerraformWorld tw, ChinaCaveCity.@NotNull CaveSite cave) {
-        this.layout = new CityLayout(cave.shape, ChinaCity.mix(tw.getSeed() ^ 0x43415645L, cave.x, cave.z), null);
-        settle(tw, cave);
+        this.layout = layoutOf(tw, cave);
+        List<CityLayout.Plot> gone = cave.surface.plan(tw).elevators.caveGone();
+        settle(tw, cave, gone);
         for (CityLayout.Plot p : layout.plots) {
+            if (gone.contains(p)) {
+                continue;
+            }
             int minX = cave.x + p.minU();
             int minZ = cave.z + p.minV();
             for (int cx = minX >> 4; cx <= (minX + p.sizeU() - 1) >> 4; cx++) {
@@ -32,7 +36,11 @@ final class CaveCityPlan {
         }
     }
 
-    private void settle(@NotNull TerraformWorld tw, ChinaCaveCity.@NotNull CaveSite cave) {
+    static @NotNull CityLayout layoutOf(@NotNull TerraformWorld tw, ChinaCaveCity.@NotNull CaveSite cave) {
+        return new CityLayout(cave.shape, ChinaCity.mix(tw.getSeed() ^ 0x43415645L, cave.x, cave.z), null);
+    }
+
+    private void settle(@NotNull TerraformWorld tw, ChinaCaveCity.@NotNull CaveSite cave, List<CityLayout.Plot> gone) {
         List<CityLayout.Plot> order = new ArrayList<>(layout.plots);
         order.sort(Comparator.comparingLong(p -> ChinaCity.mix(tw.getSeed() ^ 0x43484F4DL,
                 cave.x + p.minU(), cave.z + p.minV())));
@@ -43,7 +51,7 @@ final class CaveCityPlan {
             if (left <= 0) {
                 return;
             }
-            if (p.square()) {
+            if (p.square() || gone.contains(p)) {
                 continue;
             }
             int villagers = switch (p.district()) {

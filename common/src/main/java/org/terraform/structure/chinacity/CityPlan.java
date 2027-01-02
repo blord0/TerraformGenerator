@@ -16,6 +16,8 @@ import java.util.Map;
  */
 final class CityPlan {
     final CityLayout layout;
+    // Shafts down to the cave city, and what was cleared to make room for them
+    final CityElevators.Plan elevators;
     private final Map<Long, List<CityLayout.Plot>> plotsByChunk = new HashMap<>();
     // Villagers living on each plot that has any
     private final Map<CityLayout.Plot, Integer> households = new HashMap<>();
@@ -23,8 +25,14 @@ final class CityPlan {
     CityPlan(@NotNull TerraformWorld tw, ChinaCity.@NotNull Site site) {
         this.layout = new CityLayout(site.shape, ChinaCity.mix(tw.getSeed(), site.x, site.z),
                 site.river ? (u, v) -> YellowRiver.getDistanceToEdge(tw, site.x + u, site.z + v) : null, true);
+        ChinaCaveCity.CaveSite cave = ChinaCaveCity.forSite(tw, site);
+        this.elevators = cave == null ? CityElevators.Plan.NONE
+                : CityElevators.plan(tw, site, cave, layout, CaveCityPlan.layoutOf(tw, cave));
         settle(tw, site);
         for (CityLayout.Plot p : layout.plots) {
+            if (elevators.surfaceGone().contains(p)) {
+                continue;
+            }
             int minX = site.x + p.minU();
             int minZ = site.z + p.minV();
             for (int cx = minX >> 4; cx <= (minX + p.sizeU() - 1) >> 4; cx++) {
@@ -50,7 +58,7 @@ final class CityPlan {
                 return;
             }
             // Nobody stays in a house that is on fire
-            if (p.square() || p.ward() != null || site.onFire(tw, p.minU() + p.sizeU() / 2, p.minV() + p.sizeV() / 2)) {
+            if (p.square() || p.ward() != null || elevators.surfaceGone().contains(p) || site.onFire(tw, p.minU() + p.sizeU() / 2, p.minV() + p.sizeV() / 2)) {
                 continue;
             }
             int villagers = switch (p.district()) {

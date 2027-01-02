@@ -302,6 +302,7 @@ public class TerraformPopulator extends BlockPopulator {
         // Over everything above, and with its own random numbers for every plot
         CityBuilder.build(tw, data);
         CaveCityBuilder.build(tw, data);
+        org.terraform.structure.chinacity.CityElevators.build(tw, data);
         org.terraform.structure.japancity.CityBuilder.build(tw, data);
 
         // Multi-megachunk structures

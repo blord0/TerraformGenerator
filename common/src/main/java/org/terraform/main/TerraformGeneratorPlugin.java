@@ -154,6 +154,7 @@ public class TerraformGeneratorPlugin extends JavaPlugin implements Listener {
         Bukkit.getPluginManager().registerEvents(new PhysicsUpdaterPopulator(), this);
         Bukkit.getPluginManager().registerEvents(new SchematicListener(), this);
         Bukkit.getPluginManager().registerEvents(new WokeSpawnListener(), this);
+        Bukkit.getPluginManager().registerEvents(new org.terraform.event.ElevatorListener(), this);
         logger.stdout("Detected version: " + Version.VERSION_STRING + ", plugin will use Version."+ Version.VERSION + ", packName: " + Version.VERSION.getPackName());
         try {
             injector = Version.getInjector();

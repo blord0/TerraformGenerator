@@ -32,12 +32,12 @@ public final class InnerPalacePlots {
     public static void build(@NotNull PopulatorDataAbstract data, @NotNull Random rand, int minX, int minZ,
                              int sizeX, int sizeZ, int groundY, @NotNull BlockFace front)
     {
-        build(data, rand, minX, minZ, sizeX, sizeZ, groundY, front, false, false);
+        build(data, rand, minX, minZ, sizeX, sizeZ, groundY, front, false, false, false);
     }
 
     public static void build(@NotNull PopulatorDataAbstract data, @NotNull Random rand, int minX, int minZ,
                              int sizeX, int sizeZ, int groundY, @NotNull BlockFace front, boolean goldPortal,
-                             boolean heavenPortal)
+                             boolean heavenPortal, boolean elevator)
     {
         RichFrame plot = new RichFrame(data, minX, minZ, sizeX, sizeZ, groundY, front, false);
         if (plot.width < 88 || plot.depth < 88) {
@@ -79,7 +79,7 @@ public final class InnerPalacePlots {
         consortHall(fr.turned(w - 1 - su - 14, w - 1 - su, 24, sideEnd, LEFT), Material.PURPLE_BED,
                 TerraLootTable.JUNGLE_TEMPLE);
 
-        emperorHall(fr, mid);
+        emperorHall(fr, mid, elevator);
         RichWorks.pavilion(fr, 14, d - 18, 0, GOLDEN);
         // A bathing pool balances the pavilion
         RichWorks.pond(fr, w - 19, w - 11, d - 22, d - 14, rand);
@@ -299,7 +299,7 @@ public final class InnerPalacePlots {
         fr.spawn(mid + 2, 2, v0 + 2, EntityType.VILLAGER);
     }
 
-    private static void emperorHall(RichFrame fr, int mid) {
+    private static void emperorHall(RichFrame fr, int mid, boolean elevator) {
         int u0 = mid - 11;
         int u1 = mid + 11;
         int v0 = fr.depth - 23;
@@ -315,11 +315,21 @@ public final class InnerPalacePlots {
         fr.set(u0 + 3, floor, v1 - 1, Material.GOLD_BLOCK);
         fr.chest(u0 + 4, floor, v1 - 1, FRONT, TerraLootTable.END_CITY_TREASURE);
         fr.chest(u0 + 1, floor, v0 + 1, RIGHT, TerraLootTable.ANCIENT_CITY);
-        fr.fill(u1 - 3, u1 - 1, floor, floor + 2, v1 - 1, v1 - 1, Material.BOOKSHELF);
+        if (elevator) {
+            // The shafts take up the back of the study, so its books line the front
+            fr.fill(u1 - 4, u1 - 4, floor, floor + 2, v0 + 1, v0 + 1, Material.BOOKSHELF);
+            fr.fill(u1 - 2, u1 - 2, floor, floor + 2, v0 + 1, v0 + 1, Material.BOOKSHELF);
+            fr.fill(u1 - 5, u1 - 1, floor + 3, floor + 4, v1 - 1, v1 - 1, Material.BOOKSHELF);
+            fr.chest(u1 - 5, floor, v0 + 3, FRONT, TerraLootTable.END_CITY_TREASURE);
+            fr.chest(u1 - 1, floor, v0 + 2, LEFT, TerraLootTable.BASTION_TREASURE);
+        }
+        else {
+            fr.fill(u1 - 3, u1 - 1, floor, floor + 2, v1 - 1, v1 - 1, Material.BOOKSHELF);
+            fr.chest(u1 - 4, floor, v1 - 1, FRONT, TerraLootTable.END_CITY_TREASURE);
+            fr.chest(u1 - 1, floor, v1 - 3, LEFT, TerraLootTable.BASTION_TREASURE);
+        }
         fr.facing(u1 - 1, floor, v0 + 1, Material.LECTERN, LEFT);
         fr.set(u1 - 3, floor, v0 + 1, Material.CARTOGRAPHY_TABLE);
-        fr.chest(u1 - 4, floor, v1 - 1, FRONT, TerraLootTable.END_CITY_TREASURE);
-        fr.chest(u1 - 1, floor, v1 - 3, LEFT, TerraLootTable.BASTION_TREASURE);
         // Private seat between treasures
         fr.fill(mid - 3, mid + 3, floor, floor, v1 - 2, v1 - 1, WAY);
         fr.stair(mid, floor + 1, v1 - 1, Material.CRIMSON_STAIRS, BACK);
