@@ -76,7 +76,7 @@ public class PopulatorDataSpigotAPI extends PopulatorDataAbstract
     // Yellow River. Biome colours are stored per 4x4 and blur across borders, so
     // the cells around count too
     private boolean isUntintedInYellowRiver(int x, int z, @NotNull Material type) {
-        if (!Tag.LEAVES.isTagged(type) || TINTED_LEAVES.contains(type.name()) || !BiomeBank.hasNewBiomes(tw)) {
+        if (!Tag.LEAVES.isTagged(type) || TINTED_LEAVES.contains(type.name()) || !BiomeBank.hasChinaBiomes(tw)) {
             return false;
         }
         for (int dx = -8; dx <= 8; dx += 4) {

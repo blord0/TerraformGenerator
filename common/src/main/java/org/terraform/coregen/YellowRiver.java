@@ -80,9 +80,9 @@ public final class YellowRiver {
      * Infinite if no Yellow River is within REACH
      */
     public static double getDistanceToEdge(@NotNull TerraformWorld tw, int x, int z) {
-        if (!(TConfig.c.BIOME_WOKE_YELLOWRIVER_CHANCE > 0)
+        if (!(TConfig.c.BIOME_CHINA_YELLOWRIVER_CHANCE > 0)
             || !TConfig.c.HEIGHT_MAP_RIVERS_ENABLED
-            || !BiomeBank.hasNewBiomes(tw))
+            || !BiomeBank.hasChinaBiomes(tw))
         {
             return Double.POSITIVE_INFINITY;
         }
@@ -120,7 +120,7 @@ public final class YellowRiver {
         Random random = new Random(tw.getHashedRand(cell.x(), 7919, cell.z()).nextLong() * 0x9E3779B97F4A7C15L);
         // The chance counts rivers per 1000x1000 blocks
         double cellArea = CELL / 1000.0 * CELL / 1000.0;
-        if (random.nextDouble() >= TConfig.c.BIOME_WOKE_YELLOWRIVER_CHANCE * cellArea) {
+        if (random.nextDouble() >= TConfig.c.BIOME_CHINA_YELLOWRIVER_CHANCE * cellArea) {
             return NONE;
         }
 

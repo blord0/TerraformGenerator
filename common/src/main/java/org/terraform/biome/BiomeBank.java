@@ -858,6 +858,7 @@ public enum BiomeBank {
      */
     public static boolean isChinese(@NotNull BiomeBank bank) {
         return isChineseBiome(bank) || bank == KARST_BAMBOO_RIVER || bank == KARST_BAMBOO_BEACH
+               || bank == YELLOW_RIVER || bank == YELLOW_RIVER_BANK
                || bank == CHINA_HEAVEN || ChinaCity.districtOf(bank) != null;
     }
 
@@ -906,9 +907,9 @@ public enum BiomeBank {
 
         // Only in the worlds listed for them, but one has to be listed at all
         if (bank == YELLOW_RIVER || bank == YELLOW_RIVER_BANK) {
-            return !TConfig.c.BIOME_NEW_BIOMES_WORLDS.isEmpty()
+            return !noChinaWorlds()
                    && TConfig.c.HEIGHT_MAP_RIVERS_ENABLED
-                   && TConfig.c.BIOME_WOKE_YELLOWRIVER_CHANCE > 0;
+                   && TConfig.c.BIOME_CHINA_YELLOWRIVER_CHANCE > 0;
         }
         // At chance 1 every mushroom island pick becomes a Blueshroom Island,
         // so plain ones never generate (and locatebiome would search forever)
