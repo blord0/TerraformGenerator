@@ -89,6 +89,7 @@ public class BiomeSection {
         private final FastNoise centerX;
         private final FastNoise centerZ;
         private final FastNoise region;
+        private final FastNoise chinaRegion;
 
         private BiomeWarpNoise(long seed) {
             macroX = createNoise((int) (seed ^ 0x4F1BBCDCL), MACRO_WARP_FREQUENCY, 2);
@@ -108,6 +109,12 @@ public class BiomeSection {
             region.SetNoiseType(NoiseType.Cellular);
             region.SetCellularReturnType(FastNoise.CellularReturnType.CellValue);
             region.SetFrequency(1f / Math.max(1f, TConfig.c.BIOME_REGION_SIZE));
+
+            // Much larger cells, some of which are China regions
+            chinaRegion = new FastNoise((int) (seed ^ 0x5B3E91A7L));
+            chinaRegion.SetNoiseType(NoiseType.Cellular);
+            chinaRegion.SetCellularReturnType(FastNoise.CellularReturnType.CellValue);
+            chinaRegion.SetFrequency(1f / Math.max(1f, TConfig.c.BIOME_CHINA_REGION_SIZE));
         }
     }
 
@@ -176,6 +183,24 @@ public class BiomeSection {
         h = mix64(h ^ (type.ordinal() + 1) * 0xC2B2AE3D27D4EB4FL);
         // Top 53 bits as a double in [0,1)
         return (h >>> 11) * 0x1.0p-53;
+    }
+
+    /**
+     * @return true if this section is part of a China region, where the flat
+     * biomes are picked from the Chinese ones. Whole cells of
+     * biome.china-region.size sections are in or out together, and
+     * biome.china-region.frequency is the share of them that are in.
+     */
+    public boolean isInChinaRegion() {
+        int[] warped = getWarpedSampleBlockCoords();
+        float cell = getWarpNoise(tw).chinaRegion.GetNoise(
+                warped[0] / (float) sectionWidth,
+                warped[1] / (float) sectionWidth
+        );
+        // CellValue only tells cells apart, so mix in the world seed
+        long h = mix64(Float.floatToIntBits(cell) * 0x9E3779B97F4A7C15L + tw.getSeed());
+        h = mix64(h ^ 0x1D8E4F2A9C6B7035L);
+        return (h >>> 11) * 0x1.0p-53 < TConfig.c.BIOME_CHINA_REGION_FREQUENCY;
     }
 
     /**

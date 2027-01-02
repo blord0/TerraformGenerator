@@ -7,6 +7,7 @@ import org.terraform.biome.cavepopulators.AbstractCavePopulator;
 import org.terraform.biome.cavepopulators.ForestedMountainsCavePopulator;
 import org.terraform.biome.cavepopulators.FrozenCavePopulator;
 import org.terraform.biome.cavepopulators.MossyCavePopulator;
+import org.terraform.biome.chinaregions.*;
 import org.terraform.biome.flat.*;
 import org.terraform.biome.karst.*;
 import org.terraform.biome.mountainous.*;
@@ -447,9 +448,24 @@ public enum BiomeBank {
             TConfig.c.BIOME_EVIL_WOKE_GROVE_WEIGHT
     ),
     EVIL_WOKE_GROVE_RIVER(new EvilWokeGroveRiverHandler(), BiomeType.RIVER, BiomeClimate.TRANSITION),
+    CHINA_PLAINS(new ChinaPlainsHandler(), BiomeType.FLAT, BiomeClimate.TRANSITION,
+            TConfig.c.BIOME_CHINA_PLAINS_WEIGHT),
+    MONGOLIAN_GRASSLAND(new MongolianGrasslandHandler(), BiomeType.FLAT, BiomeClimate.COLD,
+            TConfig.c.BIOME_MONGOLIAN_GRASSLAND_WEIGHT),
+    LOESS_PLATEAU(new LoessPlateauHandler(), BiomeType.FLAT, BiomeClimate.DRY_VEGETATION,
+            (Version.VERSION.isAtLeast(Version.v1_19_4)) ? TConfig.c.BIOME_LOESS_PLATEAU_WEIGHT : 0),
+    TIBETAN_PLATEAU(new TibetanPlateauHandler(), BiomeType.FLAT, BiomeClimate.SNOWY,
+            TConfig.c.BIOME_TIBETAN_PLATEAU_WEIGHT),
+    SICHUAN_BAMBOO_MOUNTAINS(new SichuanBambooMountainsHandler(), BiomeType.FLAT, BiomeClimate.HUMID_VEGETATION,
+            TConfig.c.BIOME_SICHUAN_BAMBOO_MOUNTAINS_WEIGHT),
+    ZHANGYE_DANXIA(new ZhangyeDanxiaHandler(), BiomeType.FLAT, BiomeClimate.HOT_BARREN,
+            TConfig.c.BIOME_ZHANGYE_DANXIA_WEIGHT),
+    GOBI_DESERT(new GobiDesertHandler(), BiomeType.FLAT, BiomeClimate.HOT_BARREN,
+            TConfig.c.BIOME_GOBI_DESERT_WEIGHT),
     ;
     // Salt for the Blueshroom Islands roll, see BiomeSection.getReplacementRoll
     private static final long BLUESHROOM_ROLL_SALT = 0x5B1E5A7700F1E1D5L;
+    private static final long CHINA_STRAY_ROLL_SALT = 0x7E21B9C4D5A06F38L;
     private static final ConcurrentLRUCache<BiomeSection, BiomeSection> BIOMESECTION_CACHE = new ConcurrentLRUCache<>(
             "BIOMESECTION_CACHE",
             250,
@@ -795,9 +811,13 @@ public enum BiomeBank {
         return isChineseBiome(bank) || bank == KARST_BAMBOO_RIVER || bank == KARST_BAMBOO_BEACH;
     }
 
-    // Weighted biomes that only generate in the China worlds
+    // Biomes that gather in China regions, see selectBiome
     private static boolean isChineseBiome(@NotNull BiomeBank bank) {
-        return bank == KARST_BAMBOO_VALLEY;
+        return switch (bank) {
+            case KARST_BAMBOO_VALLEY, CHINA_PLAINS, MONGOLIAN_GRASSLAND, LOESS_PLATEAU, TIBETAN_PLATEAU,
+                 SICHUAN_BAMBOO_MOUNTAINS, ZHANGYE_DANXIA, GOBI_DESERT -> true;
+            default -> false;
+        };
     }
 
     // Weighted biomes that only generate in the listed worlds
@@ -853,6 +873,14 @@ public enum BiomeBank {
     private static boolean isPickable(@NotNull BiomeBank bank) {
         if (isNewBiome(bank) && TConfig.c.BIOME_NEW_BIOMES_WORLDS.isEmpty()
             || isChineseBiome(bank) && noChinaWorlds())
+        {
+            return false;
+        }
+        // No China regions and no strays leaves nowhere for them
+        if (isChineseBiome(bank)
+            && TConfig.c.BIOME_CHINA_REGION_SIZE > 0
+            && TConfig.c.BIOME_CHINA_REGION_FREQUENCY <= 0
+            && TConfig.c.BIOME_CHINA_REGION_STRAY_CHANCE <= 0)
         {
             return false;
         }
@@ -1013,10 +1041,21 @@ public enum BiomeBank {
             case HIGH_MOUNTAINOUS -> { if(singleHighMountain != null) return singleHighMountain; }
         }
 
+        // The Chinese biomes are all flat ones. In worlds that have them they
+        // gather in China regions, and are only rarely found outside one.
         boolean newBiomes = hasNewBiomes(section.getTw());
         boolean chineseBiomes = hasChinaBiomes(section.getTw());
+        boolean chinaRegion = false;
+        if (chineseBiomes && targetType == BiomeType.FLAT && TConfig.c.BIOME_CHINA_REGION_SIZE > 0) {
+            chinaRegion = section.isInChinaRegion();
+            if (!chinaRegion) {
+                chineseBiomes = section.getReplacementRoll(CHINA_STRAY_ROLL_SALT)
+                            < TConfig.c.BIOME_CHINA_REGION_STRAY_CHANCE;
+            }
+        }
 
         ArrayList<BiomeBank> contenders = new ArrayList<>();
+        ArrayList<BiomeBank> chinaContenders = new ArrayList<>();
         for (BiomeBank biome : BiomeBank.values()) {
             //Excludes beaches and rivers
             if (biome.biomeWeight <= 0)
@@ -1028,10 +1067,15 @@ public enum BiomeBank {
             if (isChineseBiome(biome) && !chineseBiomes)
                 continue;
             if (biome.climate == climate) {
+                ArrayList<BiomeBank> list = chinaRegion && isChineseBiome(biome) ? chinaContenders : contenders;
                 for (int i = 0; i < biome.biomeWeight; i++) {
-                    contenders.add(biome);
+                    list.add(biome);
                 }
             }
+        }
+        // A climate with every Chinese biome turned off keeps the usual ones
+        if (!chinaContenders.isEmpty()) {
+            contenders = chinaContenders;
         }
 
         if (contenders.isEmpty()) {

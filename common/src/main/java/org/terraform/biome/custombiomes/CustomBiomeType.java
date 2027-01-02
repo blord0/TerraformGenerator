@@ -22,6 +22,13 @@ public enum CustomBiomeType {
     EMPTY_OCEAN("", "1c3f7a", "050d24", "", "", "", true),
     KARST_BAMBOO_VALLEY("d6e4e2", "3fc4a0", "1f7f68", "c4dbe2", "5fb552", "86c766"),
     EVIL_WOKE_GROVE("1f0d1c", "000000", "000000", "2b0f26", "4a1432", "3d2a38"),
+    CHINA_PLAINS("d5dee6", "4f8fb0", "1c4a60", "8fbbe8", "6da83a", "8dbb45"),
+    MONGOLIAN_GRASSLAND("cfe2f2", "3f86c9", "12406a", "6fb0f5", "7ea844", "97b84a"),
+    LOESS_PLATEAU("e6d6ae", "9c8b58", "4d4228", "a9c4e0", "8f9a46", "b5a85a"),
+    TIBETAN_PLATEAU("cde0f5", "2fc4d0", "0b5f78", "4f8fe6", "8a9a5a", "a9a565"),
+    SICHUAN_BAMBOO_MOUNTAINS("c3d6cc", "3a9e86", "17564a", "a6c8d8", "3f9a3c", "63ad45"),
+    ZHANGYE_DANXIA("f0d2b8", "5a93a8", "244a58", "86b6ee", "a89a48", "bfa755"),
+    GOBI_DESERT("ded3bd", "6a93a0", "2c454c", "9dbfe0", "98945c", "aca06a"),
     ;
 
     private final @NotNull String key;

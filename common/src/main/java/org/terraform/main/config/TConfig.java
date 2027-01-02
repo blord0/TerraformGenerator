@@ -425,7 +425,7 @@ public class TConfig extends YamlFileInterface {
     @YamlComment("World names where the new biomes may generate: the Woke set, the Empty Ocean and the Evil Woke Grove. Other worlds generate as if they didn't exist. Empty means none.")
     public List<String> BIOME_NEW_BIOMES_WORLDS = new ArrayList<>();
     @YamlKey("biome.china-worlds")
-    @YamlComment("World names where the Chinese content may generate: the Karst Bamboo Valley. Separate from biome.new-biomes.worlds. Other worlds generate as if it didn't exist. Empty means none.")
+    @YamlComment("World names where the Chinese content may generate: the Karst Bamboo Valley, the Chinese region biomes and China regions. Separate from biome.new-biomes.worlds. Other worlds generate as if it didn't exist. Empty means none.")
     public List<String> BIOME_CHINA_WORLDS = new ArrayList<>(List.of("china", "chinatest"));
     @YamlKey("biome.woke.wokegrove.weight")
     @YamlComment("Woke set. Weight of Woke Grove, a rare and very colourful forest of rainbow trees and arches. Set to 0 to turn it off.")
@@ -442,12 +442,42 @@ public class TConfig extends YamlFileInterface {
     @YamlKey("biome.emptyocean.weight")
     @YamlComment("Weight of the Empty Ocean, a very deep ocean with a bare floor: no plants, rocks, animals or structures. Set to 0 to turn it off.")
     public int BIOME_EMPTYOCEAN_WEIGHT = 6;
+    @YamlKey("biome.china-region.size")
+    @YamlComment("In the worlds of biome.china-worlds, the Chinese biomes gather in China regions, where the flat land is made of them. This is the average width of a region, in biome sections (24 sections of 128 blocks is about 3km). Set to 0 to mix them in with the other biomes instead.")
+    public float BIOME_CHINA_REGION_SIZE = 24f;
+    @YamlKey("biome.china-region.frequency")
+    @YamlComment("Share of the world taken up by China regions, from 0 to 1.")
+    public double BIOME_CHINA_REGION_FREQUENCY = 0.2d;
+    @YamlKey("biome.china-region.stray-chance")
+    @YamlComment("Chance from 0 to 1 that a biome area outside the China regions may still pick a Chinese biome, alongside the usual ones.")
+    public double BIOME_CHINA_REGION_STRAY_CHANCE = 0.03d;
     @YamlKey("biome.karstbamboovalley.weight")
     @YamlComment("Weight of the Karst Bamboo Valley, a classical Chinese landscape of stone peaks with winding paths between them, bamboo, blossom trees and moon bridges. Set to 0 to turn it off.")
     public int BIOME_KARST_BAMBOO_VALLEY_WEIGHT = 4;
     @YamlKey("biome.evil-woke-grove.weight")
     @YamlComment("Weight of Evil Woke Grove, a dark corrupted forest of weathered rainbow trees and cracked arches. Set to 0 to turn it off.")
     public int BIOME_EVIL_WOKE_GROVE_WEIGHT = 1;
+    @YamlKey("biome.chinaplains.weight")
+    @YamlComment("Weight of the China Plains: flat farmland with wheat, water channels and rows of poplars. Set to 0 to turn it off.")
+    public int BIOME_CHINA_PLAINS_WEIGHT = 4;
+    @YamlKey("biome.mongoliangrassland.weight")
+    @YamlComment("Weight of the Inner Mongolian Grassland: open rolling steppe with horses and sheep. Set to 0 to turn it off.")
+    public int BIOME_MONGOLIAN_GRASSLAND_WEIGHT = 4;
+    @YamlKey("biome.loessplateau.weight")
+    @YamlComment("Weight of the Loess Plateau: yellow earth terraces cut by steep gullies. Set to 0 to turn it off.")
+    public int BIOME_LOESS_PLATEAU_WEIGHT = 4;
+    @YamlKey("biome.tibetanplateau.weight")
+    @YamlComment("Weight of the Tibetan Plateau: high cold grassland with snowy ridges. Set to 0 to turn it off.")
+    public int BIOME_TIBETAN_PLATEAU_WEIGHT = 4;
+    @YamlKey("biome.sichuanbamboomountains.weight")
+    @YamlComment("Weight of the Sichuan Bamboo Mountains: steep misty slopes of bamboo and fir, with pandas. Set to 0 to turn it off.")
+    public int BIOME_SICHUAN_BAMBOO_MOUNTAINS_WEIGHT = 4;
+    @YamlKey("biome.zhangyedanxia.weight")
+    @YamlComment("Weight of the Zhangye Danxia: striped rainbow mountains. Set to 0 to turn it off.")
+    public int BIOME_ZHANGYE_DANXIA_WEIGHT = 4;
+    @YamlKey("biome.gobidesert.weight")
+    @YamlComment("Weight of the Gobi Desert: gravel plains and wind-carved outcrops, with camels. Set to 0 to turn it off.")
+    public int BIOME_GOBI_DESERT_WEIGHT = 4;
     @YamlKey("biome.desert.weight")
     public int BIOME_DESERT_WEIGHT = 6;
     @YamlKey("biome.jungle.weight")
