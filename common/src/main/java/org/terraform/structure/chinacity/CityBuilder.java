@@ -89,10 +89,12 @@ public final class CityBuilder {
                 case MIDDLE -> MiddlePlots.build(recorder, rand, minX, minZ, plot.sizeU(), plot.sizeV(), ground, front);
                 case RICH -> RichPlots.build(recorder, rand, minX, minZ, plot.sizeU(), plot.sizeV(), ground, front);
                 case INNER_PALACE -> {
-                    boolean goldPortal = !key.site().mandateLost(tw)
-                            && Math.floorMod(ChinaCity.mix(tw.getSeed() ^ 0x474F4C44L, key.site().x, key.site().z), 5L) == 0;
+                    boolean goldPortal = key.site().hasPortal(tw);
+                    // The heaven portal is down in the cave city, and only stays up
+                    // here where the ground has no room for one
+                    boolean heavenPortal = goldPortal && !ChinaCaveCity.hasCaveCity(tw, key.site());
                     InnerPalacePlots.build(recorder, rand, minX, minZ, plot.sizeU(), plot.sizeV(),
-                            ground, front, goldPortal);
+                            ground, front, goldPortal, heavenPortal);
                 }
                 case PALACE -> PalacePlots.build(recorder, rand, minX, minZ, plot.sizeU(), plot.sizeV(), ground,
                         front);

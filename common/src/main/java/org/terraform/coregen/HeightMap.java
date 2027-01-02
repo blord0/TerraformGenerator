@@ -4,6 +4,7 @@ import org.terraform.structure.japancity.JapanCity;
 import org.terraform.structure.chinacity.ChinaCity;
 import org.terraform.biome.BiomeBank;
 import org.terraform.biome.BiomeSection;
+import org.terraform.biome.chinaheaven.ChinaHeaven;
 import org.terraform.coregen.bukkit.TerraformGenerator;
 import org.terraform.coregen.populatordata.PopulatorDataAbstract;
 import org.terraform.data.CoordPair;
@@ -150,13 +151,14 @@ public enum HeightMap {
         return 15 - 200 * Math.abs(noise.GetNoise(x, z));
     }
 
-    private static boolean hasRivers(int x, int z) {
+    private static boolean hasRivers(TerraformWorld tw, int x, int z) {
         return TConfig.c.HEIGHT_MAP_RIVERS_ENABLED
+               && !(BiomeBank.isHeavenWorld(tw) && ChinaHeaven.isEnabled())
                && !(Math.pow(x, 2) + Math.pow(z, 2) < spawnFlatRadiusSquared);
     }
 
     public static double getRawRiverDepth(TerraformWorld tw, int x, int z) {
-        if (!hasRivers(x, z)) {
+        if (!hasRivers(tw, x, z)) {
             return 0;
         }
         double depth = HeightMap.RIVER.getHeight(tw, x, z);
@@ -174,7 +176,7 @@ public enum HeightMap {
         double height = getRiverlessHeight(tw, x, z);
 
         // River Depth
-        double depth = hasRivers(x, z) ? Math.max(0, getNormalRiverDepth(tw, x, z)) : 0;
+        double depth = hasRivers(tw, x, z) ? Math.max(0, getNormalRiverDepth(tw, x, z)) : 0;
 
         // Normal scenario: Shallow area
         if (height - depth >= TerraformGenerator.seaLevel - 15) {

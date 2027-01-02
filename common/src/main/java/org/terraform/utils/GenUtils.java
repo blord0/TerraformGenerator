@@ -178,7 +178,9 @@ public class GenUtils {
             && biome.getType() != BiomeType.RIVER
             && !BiomeBank.isBiomeEnabled(biome)
             || BiomeBank.isChinese(biome) && !BiomeBank.hasChinaBiomes(tw)
-            || JapanCity.districtOf(biome) != null && !BiomeBank.hasJapanBiomes(tw))
+            || JapanCity.districtOf(biome) != null && !BiomeBank.hasJapanBiomes(tw)
+            || biome == BiomeBank.CHINA_HEAVEN && !BiomeBank.isHeavenWorld(tw)
+            || BiomeBank.isHeavenWorld(tw) && biome != BiomeBank.CHINA_HEAVEN && biome != BiomeBank.EMPTY_OCEAN)
         {
             return null;
         }
@@ -217,7 +219,11 @@ public class GenUtils {
                                                                   @NotNull BiomeBank biome,
                                                                   @NotNull Vector2f centerBlockLocation)
     {
-        if (!BiomeBank.isBiomeEnabled(biome) || BiomeBank.isChinese(biome) && !BiomeBank.hasChinaBiomes(tw)) {
+        if (!BiomeBank.isBiomeEnabled(biome)
+            || BiomeBank.isChinese(biome) && !BiomeBank.hasChinaBiomes(tw)
+            || biome == BiomeBank.CHINA_HEAVEN && !BiomeBank.isHeavenWorld(tw)
+            || BiomeBank.isHeavenWorld(tw) && biome != BiomeBank.CHINA_HEAVEN && biome != BiomeBank.EMPTY_OCEAN)
+        {
             return null;
         }
 

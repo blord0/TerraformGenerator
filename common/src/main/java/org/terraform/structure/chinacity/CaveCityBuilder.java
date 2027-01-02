@@ -104,7 +104,8 @@ public final class CaveCityBuilder {
                 case SLUM, OUTSKIRTS -> SlumPlots.build(recorder, rand, minX, minZ, plot.sizeU(), plot.sizeV(), ground, front);
                 case MIDDLE -> MiddlePlots.build(recorder, rand, minX, minZ, plot.sizeU(), plot.sizeV(), ground, front);
                 case RICH -> RichPlots.build(recorder, rand, minX, minZ, plot.sizeU(), plot.sizeV(), ground, front);
-                case INNER_PALACE -> InnerPalacePlots.build(recorder, rand, minX, minZ, plot.sizeU(), plot.sizeV(), ground, front);
+                case INNER_PALACE -> InnerPalacePlots.build(recorder, rand, minX, minZ, plot.sizeU(), plot.sizeV(), ground, front,
+                        false, cave.surface.hasPortal(tw));
                 case PALACE -> PalacePlots.build(recorder, rand, minX, minZ, plot.sizeU(), plot.sizeV(), ground, front);
             }
         }

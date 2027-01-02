@@ -185,8 +185,8 @@ final class RichWorks {
             }
         }
         fr.fill(mid - 1, mid + 1, base + 1, base + 3, v0, v0, Material.AIR);
-        fr.door(mid - 1, base + 1, v0, Material.MANGROVE_DOOR, RichFrame.BACK);
-        fr.door(mid + 1, base + 1, v0, Material.MANGROVE_DOOR, RichFrame.BACK);
+        fr.door(mid - 1, base + 1, v0, Material.MANGROVE_DOOR, RichFrame.BACK, mid - 2);
+        fr.door(mid + 1, base + 1, v0, Material.MANGROVE_DOOR, RichFrame.BACK, mid + 2);
         fr.fill(mid - 2, mid - 2, base + 1, top, v0, v0, POST);
         fr.fill(mid + 2, mid + 2, base + 1, top, v0, v0, POST);
 

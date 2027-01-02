@@ -14,6 +14,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.craftbukkit.CraftServer;
 import org.bukkit.craftbukkit.block.CraftBiome;
 import org.jetbrains.annotations.NotNull;
+import org.joml.Vector3f;
 import org.terraform.biome.custombiomes.CustomBiomeType;
 import org.terraform.main.TerraformGeneratorPlugin;
 import org.terraform.utils.version.TerraformFieldHandler;
@@ -169,6 +170,21 @@ public class CustomBiomeHandler {
             eamb.set(EnvironmentAttributes.SKY_COLOR, biomeType.getSkyColorVec());
         if (biomeType == CustomBiomeType.CHINA_HEAVEN) {
             HeavenAtmosphere.apply(eamb);
+        }
+        switch (biomeType) {
+            case CHINA_CITY_OUTSKIRTS, CHINA_CITY_SLUM, CHINA_CITY_MIDDLE, CHINA_CITY_RICH -> {
+                eamb.set(EnvironmentAttributes.STAR_BRIGHTNESS, 0.85f);
+                eamb.set(EnvironmentAttributes.BLOCK_LIGHT_TINT, new Vector3f(1.0f, 0.78f, 0.35f));
+            }
+            case CHINA_CITY_PALACE, CHINA_CITY_INNER_PALACE -> {
+                eamb.set(EnvironmentAttributes.STAR_BRIGHTNESS, 1.0f);
+                eamb.set(EnvironmentAttributes.BLOCK_LIGHT_TINT, new Vector3f(1.0f, 0.72f, 0.22f));
+            }
+            case WOKE_GROVE ->
+                    eamb.set(EnvironmentAttributes.BLOCK_LIGHT_TINT, new Vector3f(1.0f, 1.0f, 1.0f));
+            case EVIL_WOKE_GROVE ->
+                    eamb.set(EnvironmentAttributes.BLOCK_LIGHT_TINT, new Vector3f(0.0f, 0.0f, 0.0f));
+            default -> {}
         }
         newBiomeBuilder.putAttributes(eamb.build());
 

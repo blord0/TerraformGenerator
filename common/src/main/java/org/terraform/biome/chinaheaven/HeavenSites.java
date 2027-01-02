@@ -59,6 +59,8 @@ final class HeavenSites {
 
     private static final ConcurrentLRUCache<TWCoordPair, Peak> PEAKS =
             new ConcurrentLRUCache<>("HEAVEN_PEAKS", 512, HeavenSites::findPeak);
+    private static final ConcurrentLRUCache<TWCoordPair, Boolean> ISLANDS =
+            new ConcurrentLRUCache<>("HEAVEN_ISLANDS", 512, HeavenSites::findIsland);
 
     private HeavenSites() {
     }
@@ -104,5 +106,29 @@ final class HeavenSites {
                          && BiomeBank.calculateBiome(tw, px, height, pz) == BiomeBank.CHINA_HEAVEN;
         }
         return new Peak(exists, x, z, radius, top);
+    }
+
+    static boolean islandExists(TerraformWorld tw, int cx, int cz) {
+        return Boolean.TRUE.equals(ISLANDS.get(new TWCoordPair(tw, cx, cz)));
+    }
+
+    private static @NotNull Boolean findIsland(@NotNull TWCoordPair cell) {
+        TerraformWorld tw = cell.tw();
+        if (!peak(tw, cell.x(), cell.z()).exists()) {
+            return Boolean.FALSE;
+        }
+        int ix = HeavenTerrain.islandX(cell.x());
+        int iz = HeavenTerrain.islandZ(cell.z());
+        int r = HeavenTerrain.ISLAND + 1;
+        return isHeavenColumn(tw, ix, iz)
+               && isHeavenColumn(tw, ix + r, iz)
+               && isHeavenColumn(tw, ix - r, iz)
+               && isHeavenColumn(tw, ix, iz + r)
+               && isHeavenColumn(tw, ix, iz - r);
+    }
+
+    private static boolean isHeavenColumn(TerraformWorld tw, int x, int z) {
+        int height = (int) HeightMap.getPreciseHeight(tw, x, z);
+        return BiomeBank.calculateBiome(tw, x, height, z) == BiomeBank.CHINA_HEAVEN;
     }
 }

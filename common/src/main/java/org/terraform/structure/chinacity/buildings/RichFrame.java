@@ -3,6 +3,8 @@ package org.terraform.structure.chinacity.buildings;
 import org.bukkit.Axis;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.block.data.type.Door;
+import org.bukkit.block.data.Bisected;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Directional;
@@ -220,6 +222,25 @@ final class RichFrame {
         }
     }
 
+    // A door hinged on the side of the post at jambU, so that it swings from the wall
+    void door(int u, int h, int v, Material type, BlockFace local, int jambU) {
+        if (!inside(u, v)) {
+            return;
+        }
+        door(u, h, v, type, local);
+        SimpleBlock b = at(u, h, v);
+        SimpleBlock jamb = at(jambU, h, v);
+        BlockFace facing = world(local);
+        boolean right = (jamb.getX() - b.getX()) * -facing.getModZ() + (jamb.getZ() - b.getZ()) * facing.getModX() > 0;
+        for (Bisected.Half half : Bisected.Half.values()) {
+            Door door = (Door) Bukkit.createBlockData(type);
+            door.setFacing(facing);
+            door.setHalf(half);
+            door.setHinge(right ? Door.Hinge.RIGHT : Door.Hinge.LEFT);
+            at(u, h + (half == Bisected.Half.TOP ? 1 : 0), v).setBlockData(door);
+        }
+    }
+
     // The head goes at the given block, the foot one over towards toFoot
     void bed(int u, int h, int v, Material type, BlockFace toFoot) {
         if (inside(u, v)) {
@@ -246,6 +267,19 @@ final class RichFrame {
             Axis axis = (front == BlockFace.NORTH || front == BlockFace.SOUTH) ? Axis.X : Axis.Z;
             if (data instanceof PlotRecorder recorder) {
                 recorder.setGoldPortalGateway(b.getX(), b.getY(), b.getZ(), axis);
+            }
+            else {
+                b.setType(Material.END_GATEWAY);
+            }
+        }
+    }
+
+    void heavenPortalGateway(int u, int h, int v) {
+        if (inside(u, v)) {
+            SimpleBlock b = at(u, h, v);
+            Axis axis = (front == BlockFace.NORTH || front == BlockFace.SOUTH) ? Axis.X : Axis.Z;
+            if (data instanceof PlotRecorder recorder) {
+                recorder.setHeavenPortalGateway(b.getX(), b.getY(), b.getZ(), axis);
             }
             else {
                 b.setType(Material.END_GATEWAY);

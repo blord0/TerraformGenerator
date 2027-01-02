@@ -185,6 +185,11 @@ public final class ChinaCity {
         /**
          * @return the economic tier of this city: 0=SLUM, 1=MIDDLE, 2=RICH, 3=PALACE
          */
+        public boolean hasPortal(@NotNull TerraformWorld tw) {
+            return tier() == 3 && !mandateLost(tw)
+                   && Math.floorMod(mix(tw.getSeed() ^ 0x474F4C44L, x, z), 5L) == 0;
+        }
+
         public int tier() {
             return switch (shape.districts[0]) {
                 case INNER_PALACE, PALACE -> 3;
@@ -501,7 +506,7 @@ public final class ChinaCity {
      * @return the city whose walls, or surroundings up to extra blocks out, hold this column
      */
     public static @Nullable Site siteNear(@NotNull TerraformWorld tw, int x, int z, int extra) {
-        if (!BiomeBank.hasChinaBiomes(tw) || !isEnabled()) {
+        if (!BiomeBank.hasChinaBiomes(tw) || BiomeBank.isHeavenWorld(tw) || !isEnabled()) {
             return null;
         }
         int spacing = spacing();

@@ -47,7 +47,7 @@ public final class PlotRecorder extends PopulatorDataAbstract {
     }
 
     private record Extra(float x, float y, float z, @Nullable EntityType entity, @Nullable TerraLootTable table,
-                         boolean spawner, @Nullable Axis portalAxis)
+                         boolean spawner, @Nullable Axis portalAxis, @Nullable String portalKind)
     {
     }
 
@@ -154,7 +154,7 @@ public final class PlotRecorder extends PopulatorDataAbstract {
             }
             else if (extra.portalAxis() != null) {
                 if (getType(x, y, z) == Material.END_GATEWAY) {
-                    applyGoldPortalGateway(data, x, y, z, extra.portalAxis());
+                    applyPortalGateway(data, x, y, z, extra.portalAxis(), extra.portalKind());
                 }
             }
             else if (extra.spawner()) {
@@ -168,7 +168,9 @@ public final class PlotRecorder extends PopulatorDataAbstract {
         }
     }
 
-    private static void applyGoldPortalGateway(PopulatorDataAbstract data, int x, int y, int z, Axis axis) {
+    private static void applyPortalGateway(PopulatorDataAbstract data, int x, int y, int z,
+                                           Axis axis, @Nullable String kind)
+    {
         try {
             data.setType(x, y, z, Material.END_GATEWAY);
             if (data instanceof PopulatorDataSpigotAPI api) {
@@ -182,6 +184,12 @@ public final class PlotRecorder extends PopulatorDataAbstract {
                             new NamespacedKey("chineseportal", "axis"),
                             PersistentDataType.STRING,
                             axis.name());
+                    if (kind != null) {
+                        gateway.getPersistentDataContainer().set(
+                                new NamespacedKey("chineseportal", "kind"),
+                                PersistentDataType.STRING,
+                                kind);
+                    }
                     try {
                         api.lr.setBlockState(x, y, z, gateway);
                     }
@@ -198,6 +206,12 @@ public final class PlotRecorder extends PopulatorDataAbstract {
                             new NamespacedKey("chineseportal", "axis"),
                             PersistentDataType.STRING,
                             axis.name());
+                    if (kind != null) {
+                        gateway.getPersistentDataContainer().set(
+                                new NamespacedKey("chineseportal", "kind"),
+                                PersistentDataType.STRING,
+                                kind);
+                    }
                     gateway.update(true, false);
                 }
             }
@@ -223,19 +237,24 @@ public final class PlotRecorder extends PopulatorDataAbstract {
     }
 
     private void extra(float x, float y, float z, EntityType entity, TerraLootTable table, boolean spawner,
-                       @Nullable Axis portalAxis)
+                       @Nullable Axis portalAxis, @Nullable String portalKind)
     {
         int bx = (int) Math.floor(x);
         int bz = (int) Math.floor(z);
         if (Math.floor(y) <= maxY && inside(bx, bz)) {
             extras.computeIfAbsent(chunkKey(bx, bz), k -> new ArrayList<>())
-                  .add(new Extra(x, y, z, entity, table, spawner, portalAxis));
+                  .add(new Extra(x, y, z, entity, table, spawner, portalAxis, portalKind));
         }
     }
 
     public void setGoldPortalGateway(int x, int y, int z, @NotNull Axis axis) {
         put(x, y, z, Material.END_GATEWAY);
-        extra(x, y, z, null, null, false, axis);
+        extra(x, y, z, null, null, false, axis, null);
+    }
+
+    public void setHeavenPortalGateway(int x, int y, int z, @NotNull Axis axis) {
+        put(x, y, z, Material.END_GATEWAY);
+        extra(x, y, z, null, null, false, axis, "heaven");
     }
 
     @Override
@@ -282,7 +301,7 @@ public final class PlotRecorder extends PopulatorDataAbstract {
             }
             villagersLeft--;
         }
-        extra(rawX, rawY, rawZ, type, null, false, null);
+        extra(rawX, rawY, rawZ, type, null, false, null, null);
     }
 
     @Override
@@ -300,13 +319,13 @@ public final class PlotRecorder extends PopulatorDataAbstract {
         if (!TConfig.c.FEATURE_SPAWNERS_ENABLED) {
             return;
         }
-        extra(rawX, rawY, rawZ, type, null, true, null);
+        extra(rawX, rawY, rawZ, type, null, true, null, null);
     }
 
     @Override
     public void lootTableChest(int x, int y, int z, TerraLootTable table) {
         if (loot) {
-            extra(x, y, z, null, table, false, null);
+            extra(x, y, z, null, table, false, null, null);
         }
     }
 

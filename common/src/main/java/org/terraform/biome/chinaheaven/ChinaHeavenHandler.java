@@ -24,6 +24,7 @@ import java.util.Random;
  * a sea of cloud hiding the valleys
  */
 public class ChinaHeavenHandler extends BiomeHandler {
+    private static final Material FIREFLY_BUSH = Material.getMaterial("FIREFLY_BUSH");
 
     @Override
     public boolean isOcean() {
@@ -55,6 +56,9 @@ public class ChinaHeavenHandler extends BiomeHandler {
     private static double edge(TerraformWorld tw, int x, int z) {
         double land = new BiomeBlender(tw, true, false).setGridBlendingFactor(0.6)
                                                        .getGridEdgeFactor(BiomeBank.CHINA_HEAVEN, tw, x, z);
+        if (ChinaHeaven.isHeavenWorld(tw)) {
+            return Math.max(0, land);
+        }
         double river = Math.max(0, Math.min(1, -HeightMap.RIVER.getHeight(tw, x, z) / 8.0));
         return Math.max(0, Math.min(land, river));
     }
@@ -96,14 +100,18 @@ public class ChinaHeavenHandler extends BiomeHandler {
                                    @NotNull PopulatorDataAbstract data)
     {
         if (data.getType(rawX, surfaceY, rawZ) == Material.GRASS_BLOCK
-            && data.getType(rawX, surfaceY + 1, rawZ).isAir()
-            && GenUtils.chance(random, 1, 8))
+            && data.getType(rawX, surfaceY + 1, rawZ).isAir())
         {
-            if (random.nextBoolean()) {
-                PlantBuilder.GRASS.build(data, rawX, surfaceY + 1, rawZ);
+            if (GenUtils.chance(random, 1, 8)) {
+                if (random.nextBoolean()) {
+                    PlantBuilder.GRASS.build(data, rawX, surfaceY + 1, rawZ);
+                }
+                else {
+                    data.setType(rawX, surfaceY + 1, rawZ, Material.AZURE_BLUET);
+                }
             }
-            else {
-                data.setType(rawX, surfaceY + 1, rawZ, Material.AZURE_BLUET);
+            else if (FIREFLY_BUSH != null && GenUtils.chance(random, 1, 30)) {
+                data.setType(rawX, surfaceY + 1, rawZ, FIREFLY_BUSH);
             }
         }
     }
@@ -161,7 +169,7 @@ public class ChinaHeavenHandler extends BiomeHandler {
                 }
                 int ix = HeavenTerrain.islandX(cx);
                 int iz = HeavenTerrain.islandZ(cz);
-                if (holds(data, ix, iz)) {
+                if (holds(data, ix, iz) && HeavenSites.islandExists(tw, cx, cz)) {
                     int iy = HeavenTerrain.islandY(tw, cx, cz);
                     if (data.getType(ix, iy, iz) == Material.GRASS_BLOCK) {
                         HeavenArchitecture.pavilion(data, ix, iy, iz);

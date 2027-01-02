@@ -451,12 +451,15 @@ public class TConfig extends YamlFileInterface {
     @YamlKey("biome.china-region.stray-chance")
     @YamlComment("Chance from 0 to 1 that a biome area outside the China regions may still pick a Chinese biome, alongside the usual ones.")
     public double BIOME_CHINA_REGION_STRAY_CHANCE = 0.03d;
+    @YamlKey("biome.china-heaven.worlds")
+    @YamlComment("World names that generate as the celestial realm (China Heaven massifs separated by Empty Ocean). Only China Heaven and Empty Ocean generate in these worlds, and China Heaven does not generate in any other world. Empty means none.")
+    public List<String> BIOME_CHINA_HEAVEN_WORLDS = new ArrayList<>(List.of("chinaheaven"));
     @YamlKey("biome.chinaheaven.enabled")
-    @YamlComment("EXPERIMENTAL. The celestial realm: halls and pagodas on sheer peaks above a sea of cloud, joined by bridges. Only in China regions of the biome.china-worlds.")
+    @YamlComment("The celestial realm: halls and pagodas on sheer peaks above a sea of cloud, joined by bridges. Only in the worlds of biome.china-heaven.worlds.")
     public boolean BIOME_CHINAHEAVEN_ENABLED = true;
     @YamlKey("biome.chinaheaven.chance")
-    @YamlComment("Share of the China regions the realm takes over, from 0 to 1. Lower is rarer.")
-    public double BIOME_CHINAHEAVEN_CHANCE = 0.08d;
+    @YamlComment("Share of the china-heaven worlds covered by celestial massifs, from 0 to 1; the rest is Empty Ocean.")
+    public double BIOME_CHINAHEAVEN_CHANCE = 0.4d;
     @YamlKey("biome.chinaheaven.size")
     @YamlComment("Average width of one patch of the realm, in biome sections (128 blocks by default).")
     public float BIOME_CHINAHEAVEN_SIZE = 5f;

@@ -380,7 +380,7 @@ public final class JapanCity {
      * @return the city whose walls, or surroundings up to extra blocks out, hold this column
      */
     public static @Nullable Site siteNear(@NotNull TerraformWorld tw, int x, int z, int extra) {
-        if (!BiomeBank.hasJapanBiomes(tw) || !isEnabled()) {
+        if (!BiomeBank.hasJapanBiomes(tw) || BiomeBank.isHeavenWorld(tw) || !isEnabled()) {
             return null;
         }
         int spacing = spacing();

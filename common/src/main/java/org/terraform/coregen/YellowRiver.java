@@ -82,7 +82,8 @@ public final class YellowRiver {
     public static double getDistanceToEdge(@NotNull TerraformWorld tw, int x, int z) {
         if (!(TConfig.c.BIOME_CHINA_YELLOWRIVER_CHANCE > 0)
             || !TConfig.c.HEIGHT_MAP_RIVERS_ENABLED
-            || !BiomeBank.hasChinaBiomes(tw))
+            || !BiomeBank.hasChinaBiomes(tw)
+            || BiomeBank.isHeavenWorld(tw))
         {
             return Double.POSITIVE_INFINITY;
         }

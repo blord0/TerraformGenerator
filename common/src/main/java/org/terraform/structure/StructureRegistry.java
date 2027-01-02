@@ -61,8 +61,8 @@ public class StructureRegistry {
         SingleMegaChunkStructurePopulator[] pops = new SingleMegaChunkStructurePopulator[maxStructures];
         int size = 0;
 
-        // The Empty Ocean stays empty
-        if (mc.getCenterBiome(tw) == BiomeBank.EMPTY_OCEAN) {
+        // The Empty Ocean and the celestial realm stay free of other structures
+        if (mc.getCenterBiome(tw) == BiomeBank.EMPTY_OCEAN || BiomeBank.isHeavenWorld(tw)) {
             return new SingleMegaChunkStructurePopulator[0];
         }
 
@@ -144,6 +144,9 @@ public class StructureRegistry {
      * world. The China and Japan worlds only have what is marked for them.
      */
     public static boolean isBanned(@NotNull TerraformWorld tw, @NotNull Class<? extends StructurePopulator> pop) {
+        if (BiomeBank.isHeavenWorld(tw)) {
+            return true;
+        }
         // A Japanese world keeps the same natural features, but no Chinese village
         if (BiomeBank.hasJapanBiomes(tw) && !BiomeBank.hasChinaBiomes(tw)) {
             return !ChinaWorldFeature.class.isAssignableFrom(pop) || ChineseVillagePopulator.class.isAssignableFrom(pop);
@@ -155,6 +158,9 @@ public class StructureRegistry {
      * @return true if small structures must keep out of this chunk
      */
     public static boolean isBarren(@NotNull TerraformWorld tw, int chunkX, int chunkZ) {
+        if (BiomeBank.isHeavenWorld(tw)) {
+            return true;
+        }
         // Also kept clear of the slopes around a city
         if (ChinaCity.siteNear(tw, (chunkX << 4) + 8, (chunkZ << 4) + 8, ChinaCity.MARGIN + 16) != null
             || JapanCity.siteNear(tw, (chunkX << 4) + 8, (chunkZ << 4) + 8, JapanCity.MARGIN + 16) != null) {

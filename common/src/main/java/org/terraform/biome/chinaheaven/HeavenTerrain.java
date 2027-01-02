@@ -19,6 +19,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 final class HeavenTerrain {
     static final int ISLAND = 9;
+    private static final Material FIREFLY_BUSH = Material.getMaterial("FIREFLY_BUSH");
     // Sheets of white glass, spaced out so that each one adds to the haze
     private static final int[] CLOUD_Y = {94, 99, 104};
     private static final Map<Long, FastNoise> NOISE = new ConcurrentHashMap<>();
@@ -179,7 +180,7 @@ final class HeavenTerrain {
     {
         for (int cx = cellX - 1; cx <= cellX; cx++) {
             for (int cz = cellZ - 1; cz <= cellZ; cz++) {
-                if (!HeavenSites.peak(tw, cx, cz).exists()) {
+                if (!HeavenSites.islandExists(tw, cx, cz)) {
                     continue;
                 }
                 int ix = islandX(cx);
@@ -196,6 +197,14 @@ final class HeavenTerrain {
                     chunk.setBlock(x, h, z, h >= y - 2 ? Material.DIRT : stone(noise, rawX, h, rawZ));
                 }
                 chunk.setBlock(x, y, z, dist > ISLAND - 1.5 ? Material.GOLD_BLOCK : Material.GRASS_BLOCK);
+                if (FIREFLY_BUSH != null && dist <= ISLAND - 1.5
+                    && (Math.abs(rawX - ix) > 2 || Math.abs(rawZ - iz) > 2))
+                {
+                    int roll = Math.floorMod((rawX * 734287 + rawZ * 912271) ^ (rawX * rawZ * 31), 200);
+                    if (roll < 9) {
+                        chunk.setBlock(x, y + 1, z, FIREFLY_BUSH);
+                    }
+                }
                 // Glass, not water: nothing ever flows
                 if (rawX == ix + ISLAND && rawZ == iz) {
                     for (int h = y; h > Math.max(rock, 100); h--) {
@@ -310,12 +319,14 @@ final class HeavenTerrain {
 
     private static void shrub(ITfgChunkData chunk, int x, int z, int rawX, int rawZ, int rock) {
         int roll = Math.floorMod((rawX * 734287 + rawZ * 912271) ^ (rawX * rawZ * 31), 100);
-        if (roll >= 14) {
-            return;
+        if (roll < 14) {
+            String leaves = roll < 3 ? "cherry" : roll < 9 ? "spruce" : "azalea";
+            for (int h = 1; h <= 1 + roll % 3; h++) {
+                chunk.setBlock(x, rock + h, z, Bukkit.createBlockData("minecraft:" + leaves + "_leaves[persistent=true]"));
+            }
         }
-        String leaves = roll < 3 ? "cherry" : roll < 9 ? "spruce" : "azalea";
-        for (int h = 1; h <= 1 + roll % 3; h++) {
-            chunk.setBlock(x, rock + h, z, Bukkit.createBlockData("minecraft:" + leaves + "_leaves[persistent=true]"));
+        else if (FIREFLY_BUSH != null && roll < 17) {
+            chunk.setBlock(x, rock + 1, z, FIREFLY_BUSH);
         }
     }
 

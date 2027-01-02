@@ -285,14 +285,15 @@ public final class ChinaCaveCity {
 
     private static @Nullable CaveSite compute(@NotNull TerraformWorld tw, @NotNull ChinaCity.Site surface) {
         Random rand = new Random(ChinaCity.mix(tw.getSeed() ^ SALT, surface.x, surface.z));
-        if (rand.nextDouble() >= TConfig.c.BIOME_CHINACITY_CAVE_CHANCE) {
+        // A city with a portal always has one, as the heaven portal belongs down there
+        if (rand.nextDouble() >= TConfig.c.BIOME_CHINACITY_CAVE_CHANCE && !surface.hasPortal(tw)) {
             return null;
         }
 
         int surfaceTier = surface.tier();
         // Economic level capped strictly <= surfaceTier: ~65% equal, ~35% one tier lower
         int caveTier = surfaceTier;
-        if (surfaceTier > 0 && rand.nextDouble() >= 0.65) {
+        if (surfaceTier > 0 && rand.nextDouble() >= 0.65 && !surface.hasPortal(tw)) {
             caveTier = surfaceTier - 1;
         }
 

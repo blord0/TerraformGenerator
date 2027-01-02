@@ -613,6 +613,10 @@ public enum BiomeBank {
                                                  + rawZ);
         }
 
+        if (isHeavenWorld(tw)) {
+            return CHINA_HEAVEN;
+        }
+
         // A city keeps its districts over anything else, so no water or land biome cuts into them
         BiomeBank city = ChinaCity.biomeAt(tw, rawX, rawZ);
         if (city == null) {
@@ -841,6 +845,14 @@ public enum BiomeBank {
     }
 
     /**
+     * @return true if the world is listed in biome.china-heaven.worlds
+     */
+    public static boolean isHeavenWorld(@NotNull TerraformWorld tw) {
+        List<String> worlds = TConfig.c.BIOME_CHINA_HEAVEN_WORLDS;
+        return worlds != null && worlds.contains(tw.getName());
+    }
+
+    /**
      * @return true if the world is listed in biome.japan-worlds
      */
     public static boolean hasJapanBiomes(@NotNull TerraformWorld tw) {
@@ -859,7 +871,7 @@ public enum BiomeBank {
     public static boolean isChinese(@NotNull BiomeBank bank) {
         return isChineseBiome(bank) || bank == KARST_BAMBOO_RIVER || bank == KARST_BAMBOO_BEACH
                || bank == YELLOW_RIVER || bank == YELLOW_RIVER_BANK
-               || bank == CHINA_HEAVEN || ChinaCity.districtOf(bank) != null;
+               || ChinaCity.districtOf(bank) != null;
     }
 
     // Biomes that gather in China regions, see selectBiome
@@ -891,7 +903,7 @@ public enum BiomeBank {
         }
 
         if (bank == CHINA_HEAVEN) {
-            return !noChinaWorlds() && ChinaHeaven.isEnabled();
+            return ChinaHeaven.isEnabled();
         }
 
         org.terraform.structure.japancity.District japanese = JapanCity.districtOf(bank);
@@ -938,6 +950,7 @@ public enum BiomeBank {
 
     private static boolean isPickable(@NotNull BiomeBank bank) {
         if (isNewBiome(bank) && TConfig.c.BIOME_NEW_BIOMES_WORLDS.isEmpty()
+            && !(bank == EMPTY_OCEAN && ChinaHeaven.isEnabled())
             || isChineseBiome(bank) && noChinaWorlds())
         {
             return false;
@@ -969,6 +982,9 @@ public enum BiomeBank {
      * Used to get a biomebank from temperature and moisture values.
      */
     public static @NotNull BiomeBank selectBiome(@NotNull BiomeSection section, double temperature, double moisture) {
+        if (isHeavenWorld(section.getTw())) {
+            return CHINA_HEAVEN;
+        }
         if (forcedBiome != null && TConfig.c.BIOME_FORCE_RADIUS > 0) {
             CoordPair lowerZoneBound = new CoordPair(
                     (-TConfig.c.BIOME_FORCE_RADIUS)>>BiomeSection.bitshifts,
@@ -1105,10 +1121,6 @@ public enum BiomeBank {
             case DEEP_OCEANIC -> { if(singleDeepOcean != null) return singleDeepOcean; }
             case MOUNTAINOUS -> { if(singleMountain != null) return singleMountain; }
             case HIGH_MOUNTAINOUS -> { if(singleHighMountain != null) return singleHighMountain; }
-        }
-
-        if (targetType == BiomeType.FLAT && ChinaHeaven.covers(section)) {
-            return CHINA_HEAVEN;
         }
 
         // The Chinese biomes are all flat ones. In worlds that have them they

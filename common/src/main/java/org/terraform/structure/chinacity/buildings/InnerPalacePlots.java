@@ -32,11 +32,12 @@ public final class InnerPalacePlots {
     public static void build(@NotNull PopulatorDataAbstract data, @NotNull Random rand, int minX, int minZ,
                              int sizeX, int sizeZ, int groundY, @NotNull BlockFace front)
     {
-        build(data, rand, minX, minZ, sizeX, sizeZ, groundY, front, false);
+        build(data, rand, minX, minZ, sizeX, sizeZ, groundY, front, false, false);
     }
 
     public static void build(@NotNull PopulatorDataAbstract data, @NotNull Random rand, int minX, int minZ,
-                             int sizeX, int sizeZ, int groundY, @NotNull BlockFace front, boolean goldPortal)
+                             int sizeX, int sizeZ, int groundY, @NotNull BlockFace front, boolean goldPortal,
+                             boolean heavenPortal)
     {
         RichFrame plot = new RichFrame(data, minX, minZ, sizeX, sizeZ, groundY, front, false);
         if (plot.width < 88 || plot.depth < 88) {
@@ -93,6 +94,9 @@ public final class InnerPalacePlots {
         if (goldPortal) {
             goldPortal(fr, mid);
         }
+        if (heavenPortal) {
+            heavenPortal(fr, mid);
+        }
 
         bridges(plot, sideGate + 4);
         plot.finish();
@@ -113,6 +117,27 @@ public final class InnerPalacePlots {
         for (int u = u0 + 1; u <= u1 - 1; u++) {
             for (int h = 2; h <= 4; h++) {
                 fr.goldPortalGateway(u, h, v);
+            }
+        }
+        fr.lantern(u0 - 1, 2, v - 1, false);
+        fr.lantern(u1 + 1, 2, v - 1, false);
+    }
+
+    // Matching lit quartz heaven portal in the open plaza between the lotus pond and the emperor's hall
+    private static void heavenPortal(RichFrame fr, int mid) {
+        int u0 = mid - 2;
+        int u1 = mid + 2;
+        int v = fr.depth - 32;
+        fr.fill(u0 - 2, u1 + 2, 1, 7, v - 3, v + 3, Material.AIR);
+        fr.fill(u0 - 1, u1 + 1, 1, 1, v - 1, v + 1, Material.SMOOTH_QUARTZ);
+        for (int u = u0; u <= u1; u++) {
+            fr.stair(u, 1, v - 2, Material.QUARTZ_STAIRS, BACK);
+            fr.stair(u, 1, v + 2, Material.QUARTZ_STAIRS, FRONT);
+        }
+        fr.fill(u0, u1, 1, 5, v, v, Material.QUARTZ_BLOCK);
+        for (int u = u0 + 1; u <= u1 - 1; u++) {
+            for (int h = 2; h <= 4; h++) {
+                fr.heavenPortalGateway(u, h, v);
             }
         }
         fr.lantern(u0 - 1, 2, v - 1, false);

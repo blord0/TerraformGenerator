@@ -1,5 +1,7 @@
 package org.terraform.v26_4;
 
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.attribute.AmbientParticle;
 import net.minecraft.world.attribute.EnvironmentAttributeMap;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import org.jetbrains.annotations.NotNull;
@@ -24,5 +26,6 @@ final class HeavenAtmosphere {
         attributes.set(EnvironmentAttributes.CLOUD_FOG_END_DISTANCE, 768f);
         attributes.set(EnvironmentAttributes.CLOUD_HEIGHT, 112.33f);
         attributes.set(EnvironmentAttributes.CLOUD_COLOR, new Vector4f(1f, 0.9f, 0.86f, 0.92f));
+        attributes.set(EnvironmentAttributes.AMBIENT_PARTICLES, AmbientParticle.of(ParticleTypes.CHERRY_LEAVES, 0.04f));
     }
 }
