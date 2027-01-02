@@ -10,6 +10,7 @@ import org.terraform.coregen.populatordata.PopulatorDataPostGen;
 import org.terraform.data.TerraformWorld;
 import org.terraform.main.config.TConfig;
 import org.terraform.populators.AnimalPopulator;
+import org.terraform.populators.WokeSheepPopulator;
 import org.terraform.utils.version.V_1_20_5;
 import org.terraform.utils.version.Version;
 
@@ -361,6 +362,8 @@ public class TerraformAnimalPopulator extends BlockPopulator {
                     true,
                     BiomeBank.GLOW_REEF
             ).setAquatic(true),
+
+            new WokeSheepPopulator(),
             };
     private final TerraformWorld tw;
 

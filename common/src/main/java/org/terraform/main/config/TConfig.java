@@ -7,6 +7,8 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 
 @YamlFile(lenient = Leniency.LENIENT)
@@ -419,6 +421,18 @@ public class TConfig extends YamlFileInterface {
     public int BIOME_FOREST_WEIGHT = 8;
     @YamlKey("biome.flowerforest.weight")
     public int BIOME_FLOWERFOREST_WEIGHT = 8;
+    @YamlKey("biome.new-biomes.worlds")
+    @YamlComment("World names where the new biomes may generate: the Woke set. Other worlds generate as if they didn't exist. Empty means none.")
+    public List<String> BIOME_NEW_BIOMES_WORLDS = new ArrayList<>();
+    @YamlKey("biome.woke.wokegrove.weight")
+    @YamlComment("Woke set. Weight of Woke Grove, a rare and very colourful forest of rainbow trees and arches. Set to 0 to turn it off.")
+    public int BIOME_WOKE_GROVE_WEIGHT = 1;
+    @YamlKey("biome.woke.wokearchedcliffs.weight")
+    @YamlComment("Woke set. Weight of Woke Arched Cliffs, rainbow-striped arches with the Woke Grove's trees and flowers. Set to 0 to turn it off.")
+    public int BIOME_WOKE_ARCHED_CLIFFS_WEIGHT = 1;
+    @YamlKey("biome.woke.wokeskyislands.weight")
+    @YamlComment("Woke set. Weight of Woke Sky Islands, the Woke Grove with grassy islands and pink waterfalls floating over it. Set to 0 to turn it off.")
+    public int BIOME_WOKE_SKY_ISLANDS_WEIGHT = 1;
     @YamlKey("biome.desert.weight")
     public int BIOME_DESERT_WEIGHT = 6;
     @YamlKey("biome.jungle.weight")
@@ -812,6 +826,13 @@ public class TConfig extends YamlFileInterface {
     public int ANIMALS_SHEEP_MAXHERDSIZE = 8;
     @YamlKey("animals.sheep.chance")
     public int ANIMALS_SHEEP_CHANCE = 2;
+    // WOKE SHEEP
+    @YamlKey("animals.woke-sheep.max-per-chunk")
+    @YamlComment("Brightly coloured sheep in the Woke Grove and Woke Arched Cliffs. Most sheep per chunk, 0 turns them off.")
+    public int ANIMALS_WOKE_SHEEP_MAXPERCHUNK = 3;
+    @YamlKey("animals.woke-sheep.chance")
+    @YamlComment("Percent of chunks in those biomes that get a group of them.")
+    public int ANIMALS_WOKE_SHEEP_CHANCE = 35;
     // CHICKEN
     @YamlKey("animals.chicken.min-herd-size")
     public int ANIMALS_CHICKEN_MINHERDSIZE = 1;

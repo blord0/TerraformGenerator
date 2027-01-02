@@ -406,6 +406,23 @@ public enum BiomeBank {
     SNOWY_CHERRY_GROVE(new SnowyCherryGroveHandler(), BiomeType.FLAT, BiomeClimate.COLD),
     GLOW_REEF(new GlowReefOceanHandler(BiomeType.OCEANIC), BiomeType.OCEANIC, BiomeClimate.HUMID_VEGETATION),
     FROZEN_SCARLET_ARCHED_CLIFFS(new FrozenScarletArchedCliffsHandler(), BiomeType.FLAT, BiomeClimate.COLD),
+    // New biomes, only in the worlds of biome.new-biomes.worlds
+    WOKE_GROVE(new WokeGroveHandler(),
+            BiomeType.FLAT,
+            BiomeClimate.HUMID_VEGETATION,
+            TConfig.c.BIOME_WOKE_GROVE_WEIGHT
+    ),
+    WOKE_ARCHED_CLIFFS(new WokeArchedCliffsHandler(),
+            BiomeType.FLAT,
+            BiomeClimate.TRANSITION,
+            TConfig.c.BIOME_WOKE_ARCHED_CLIFFS_WEIGHT
+    ),
+    WOKE_GROVE_RIVER(new WokeGroveRiverHandler(), BiomeType.RIVER, BiomeClimate.TRANSITION),
+    WOKE_SKY_ISLANDS(new WokeSkyIslandsHandler(),
+            BiomeType.FLAT,
+            BiomeClimate.HUMID_VEGETATION,
+            TConfig.c.BIOME_WOKE_SKY_ISLANDS_WEIGHT
+    ),
     ;
     // Salt for the Blueshroom Islands roll, see BiomeSection.getReplacementRoll
     private static final long BLUESHROOM_ROLL_SALT = 0x5B1E5A7700F1E1D5L;
@@ -696,6 +713,26 @@ public enum BiomeBank {
     }
 
     /**
+     * @return true if the world is listed in biome.new-biomes.worlds
+     */
+    public static boolean hasNewBiomes(@NotNull TerraformWorld tw) {
+        List<String> worlds = TConfig.c.BIOME_NEW_BIOMES_WORLDS;
+        return worlds != null && worlds.contains(tw.getName());
+    }
+
+    /**
+     * @return true for the Woke Grove and its variants
+     */
+    public static boolean isWoke(@NotNull BiomeBank bank) {
+        return bank == WOKE_GROVE || bank == WOKE_ARCHED_CLIFFS || bank == WOKE_SKY_ISLANDS;
+    }
+
+    // Weighted biomes that only generate in the listed worlds
+    private static boolean isNewBiome(@NotNull BiomeBank bank) {
+        return isWoke(bank);
+    }
+
+    /**
      * Does not currently work for beach and river.
      */
     public static boolean isBiomeEnabled(@NotNull BiomeBank bank) {
@@ -733,6 +770,9 @@ public enum BiomeBank {
     }
 
     private static boolean isPickable(@NotNull BiomeBank bank) {
+        if (isNewBiome(bank) && TConfig.c.BIOME_NEW_BIOMES_WORLDS.isEmpty()) {
+            return false;
+        }
         if (bank.getBiomeWeight() <= 0) {
             return false;
         }
@@ -890,12 +930,16 @@ public enum BiomeBank {
             case HIGH_MOUNTAINOUS -> { if(singleHighMountain != null) return singleHighMountain; }
         }
 
+        boolean newBiomes = hasNewBiomes(section.getTw());
+
         ArrayList<BiomeBank> contenders = new ArrayList<>();
         for (BiomeBank biome : BiomeBank.values()) {
             //Excludes beaches and rivers
             if (biome.biomeWeight <= 0)
                 continue;
             if (biome.getType() != targetType)
+                continue;
+            if (isNewBiome(biome) && !newBiomes)
                 continue;
             if (biome.climate == climate) {
                 for (int i = 0; i < biome.biomeWeight; i++) {

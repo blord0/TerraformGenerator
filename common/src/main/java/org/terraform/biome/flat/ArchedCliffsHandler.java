@@ -82,7 +82,8 @@ public class ArchedCliffsHandler extends BiomeHandler {
                 BiomeBank.BLUESHROOM_ARCHED_CLIFFS,
                 BiomeBank.DRIPSTONE_ARCHED_CLIFFS,
                 BiomeBank.FROZEN_ARCHED_CLIFFS,
-                BiomeBank.FROZEN_SCARLET_ARCHED_CLIFFS
+                BiomeBank.FROZEN_SCARLET_ARCHED_CLIFFS,
+                BiomeBank.WOKE_ARCHED_CLIFFS
         );
     }
 

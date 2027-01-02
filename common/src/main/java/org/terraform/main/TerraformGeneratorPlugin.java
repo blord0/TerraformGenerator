@@ -1,6 +1,7 @@
 package org.terraform.main;
 
 import org.bukkit.Bukkit;
+import org.terraform.event.WokeSpawnListener;
 import org.bukkit.World;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -152,6 +153,7 @@ public class TerraformGeneratorPlugin extends JavaPlugin implements Listener {
         Bukkit.getPluginManager().registerEvents(new NativeGeneratorPatcherPopulator(), this);
         Bukkit.getPluginManager().registerEvents(new PhysicsUpdaterPopulator(), this);
         Bukkit.getPluginManager().registerEvents(new SchematicListener(), this);
+        Bukkit.getPluginManager().registerEvents(new WokeSpawnListener(), this);
         logger.stdout("Detected version: " + Version.VERSION_STRING + ", plugin will use Version."+ Version.VERSION + ", packName: " + Version.VERSION.getPackName());
         try {
             injector = Version.getInjector();
