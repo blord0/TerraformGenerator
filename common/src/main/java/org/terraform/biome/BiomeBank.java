@@ -8,6 +8,7 @@ import org.terraform.biome.cavepopulators.ForestedMountainsCavePopulator;
 import org.terraform.biome.cavepopulators.FrozenCavePopulator;
 import org.terraform.biome.cavepopulators.MossyCavePopulator;
 import org.terraform.biome.flat.*;
+import org.terraform.biome.karst.*;
 import org.terraform.biome.mountainous.*;
 import org.terraform.biome.ocean.*;
 import org.terraform.biome.river.*;
@@ -432,6 +433,14 @@ public enum BiomeBank {
             BiomeClimate.HUMID_VEGETATION,
             TConfig.c.BIOME_WOKE_SKY_ISLANDS_WEIGHT
     ),
+    KARST_BAMBOO_VALLEY(new KarstBambooValleyHandler(),
+            BiomeType.FLAT,
+            BiomeClimate.HUMID_VEGETATION,
+            // Needs cherry and mangrove blocks
+            (Version.VERSION.isAtLeast(Version.v1_20)) ? TConfig.c.BIOME_KARST_BAMBOO_VALLEY_WEIGHT : 0
+    ),
+    KARST_BAMBOO_RIVER(new KarstBambooRiverHandler(), BiomeType.RIVER, BiomeClimate.HUMID_VEGETATION),
+    KARST_BAMBOO_BEACH(new KarstBambooBeachHandler(), BiomeType.BEACH, BiomeClimate.HUMID_VEGETATION),
     EVIL_WOKE_GROVE(new EvilWokeGroveHandler(),
             BiomeType.FLAT,
             BiomeClimate.HUMID_VEGETATION,
@@ -767,6 +776,30 @@ public enum BiomeBank {
         return bank == WOKE_GROVE || bank == WOKE_ARCHED_CLIFFS || bank == WOKE_SKY_ISLANDS;
     }
 
+    /**
+     * @return true if the world is listed in biome.china-worlds
+     */
+    public static boolean hasChinaBiomes(@NotNull TerraformWorld tw) {
+        List<String> worlds = TConfig.c.BIOME_CHINA_WORLDS;
+        return worlds != null && worlds.contains(tw.getName());
+    }
+
+    private static boolean noChinaWorlds() {
+        return TConfig.c.BIOME_CHINA_WORLDS == null || TConfig.c.BIOME_CHINA_WORLDS.isEmpty();
+    }
+
+    /**
+     * @return true for the biomes that only generate in the China worlds
+     */
+    public static boolean isChinese(@NotNull BiomeBank bank) {
+        return isChineseBiome(bank) || bank == KARST_BAMBOO_RIVER || bank == KARST_BAMBOO_BEACH;
+    }
+
+    // Weighted biomes that only generate in the China worlds
+    private static boolean isChineseBiome(@NotNull BiomeBank bank) {
+        return bank == KARST_BAMBOO_VALLEY;
+    }
+
     // Weighted biomes that only generate in the listed worlds
     private static boolean isNewBiome(@NotNull BiomeBank bank) {
         return isWoke(bank)
@@ -818,7 +851,9 @@ public enum BiomeBank {
     }
 
     private static boolean isPickable(@NotNull BiomeBank bank) {
-        if (isNewBiome(bank) && TConfig.c.BIOME_NEW_BIOMES_WORLDS.isEmpty()) {
+        if (isNewBiome(bank) && TConfig.c.BIOME_NEW_BIOMES_WORLDS.isEmpty()
+            || isChineseBiome(bank) && noChinaWorlds())
+        {
             return false;
         }
         if (bank.getBiomeWeight() <= 0) {
@@ -971,7 +1006,7 @@ public enum BiomeBank {
 
         // Force types if they're set.
         switch(targetType){
-            case FLAT -> { if(singleLand != null) return singleLand; }
+            case FLAT -> { if(singleLand != null && (!isChineseBiome(singleLand) || hasChinaBiomes(section.getTw()))) return singleLand; }
             case OCEANIC -> { if(singleOcean != null) return singleOcean; }
             case DEEP_OCEANIC -> { if(singleDeepOcean != null) return singleDeepOcean; }
             case MOUNTAINOUS -> { if(singleMountain != null) return singleMountain; }
@@ -979,6 +1014,7 @@ public enum BiomeBank {
         }
 
         boolean newBiomes = hasNewBiomes(section.getTw());
+        boolean chineseBiomes = hasChinaBiomes(section.getTw());
 
         ArrayList<BiomeBank> contenders = new ArrayList<>();
         for (BiomeBank biome : BiomeBank.values()) {
@@ -988,6 +1024,8 @@ public enum BiomeBank {
             if (biome.getType() != targetType)
                 continue;
             if (isNewBiome(biome) && !newBiomes)
+                continue;
+            if (isChineseBiome(biome) && !chineseBiomes)
                 continue;
             if (biome.climate == climate) {
                 for (int i = 0; i < biome.biomeWeight; i++) {

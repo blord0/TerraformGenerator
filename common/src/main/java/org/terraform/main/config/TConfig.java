@@ -424,6 +424,9 @@ public class TConfig extends YamlFileInterface {
     @YamlKey("biome.new-biomes.worlds")
     @YamlComment("World names where the new biomes may generate: the Woke set, the Empty Ocean and the Evil Woke Grove. Other worlds generate as if they didn't exist. Empty means none.")
     public List<String> BIOME_NEW_BIOMES_WORLDS = new ArrayList<>();
+    @YamlKey("biome.china-worlds")
+    @YamlComment("World names where the Chinese content may generate: the Karst Bamboo Valley. Separate from biome.new-biomes.worlds. Other worlds generate as if it didn't exist. Empty means none.")
+    public List<String> BIOME_CHINA_WORLDS = new ArrayList<>(List.of("china", "chinatest"));
     @YamlKey("biome.woke.wokegrove.weight")
     @YamlComment("Woke set. Weight of Woke Grove, a rare and very colourful forest of rainbow trees and arches. Set to 0 to turn it off.")
     public int BIOME_WOKE_GROVE_WEIGHT = 1;
@@ -439,6 +442,9 @@ public class TConfig extends YamlFileInterface {
     @YamlKey("biome.emptyocean.weight")
     @YamlComment("Weight of the Empty Ocean, a very deep ocean with a bare floor: no plants, rocks, animals or structures. Set to 0 to turn it off.")
     public int BIOME_EMPTYOCEAN_WEIGHT = 6;
+    @YamlKey("biome.karstbamboovalley.weight")
+    @YamlComment("Weight of the Karst Bamboo Valley, a classical Chinese landscape of stone peaks with winding paths between them, bamboo, blossom trees and moon bridges. Set to 0 to turn it off.")
+    public int BIOME_KARST_BAMBOO_VALLEY_WEIGHT = 4;
     @YamlKey("biome.evil-woke-grove.weight")
     @YamlComment("Weight of Evil Woke Grove, a dark corrupted forest of weathered rainbow trees and cracked arches. Set to 0 to turn it off.")
     public int BIOME_EVIL_WOKE_GROVE_WEIGHT = 1;

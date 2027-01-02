@@ -173,7 +173,8 @@ public class GenUtils {
         // Rivers and beaches have no weight of their own, so they can't be checked this way
         if (biome.getType() != BiomeType.BEACH
             && biome.getType() != BiomeType.RIVER
-            && !BiomeBank.isBiomeEnabled(biome))
+            && !BiomeBank.isBiomeEnabled(biome)
+            || BiomeBank.isChinese(biome) && !BiomeBank.hasChinaBiomes(tw))
         {
             return null;
         }
@@ -212,7 +213,7 @@ public class GenUtils {
                                                                   @NotNull BiomeBank biome,
                                                                   @NotNull Vector2f centerBlockLocation)
     {
-        if (!BiomeBank.isBiomeEnabled(biome)) {
+        if (!BiomeBank.isBiomeEnabled(biome) || BiomeBank.isChinese(biome) && !BiomeBank.hasChinaBiomes(tw)) {
             return null;
         }
 

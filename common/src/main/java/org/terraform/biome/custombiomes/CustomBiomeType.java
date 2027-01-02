@@ -20,6 +20,7 @@ public enum CustomBiomeType {
     // Neon yellow water and leaves, grass stays the normal green
     YELLOW_RIVER("", "f5ff1f", "f5ff1f", "", "ffff00", ""),
     EMPTY_OCEAN("", "1c3f7a", "050d24", "", "", "", true),
+    KARST_BAMBOO_VALLEY("d6e4e2", "3fc4a0", "1f7f68", "c4dbe2", "5fb552", "86c766"),
     EVIL_WOKE_GROVE("1f0d1c", "000000", "000000", "2b0f26", "4a1432", "3d2a38"),
     ;
 
