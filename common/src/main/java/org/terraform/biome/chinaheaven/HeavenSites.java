@@ -6,6 +6,7 @@ import org.terraform.biome.BiomeBank;
 import org.terraform.coregen.HeightMap;
 import org.terraform.data.TWCoordPair;
 import org.terraform.data.TerraformWorld;
+import org.terraform.structure.chinacity.ChinaCity;
 import org.terraform.utils.datastructs.ConcurrentLRUCache;
 
 import java.util.Random;
@@ -91,7 +92,7 @@ final class HeavenSites {
         // The foot may be cut by a river or a border, the summit and terrace never are
         int reach = radius + 12;
         // Whole or not at all, so nothing is sliced off at a border or a river
-        boolean exists = random.nextInt(100) < 90;
+        boolean exists = random.nextInt(100) < 90 && ChinaCity.siteNear(tw, x, z, radius + SKIRT + 24) == null;
         // Several rings, so no river or other biome bites into the top
         for (int i = 0; exists && i < 25; i++) {
                 int out = (int) (reach * (i == 0 ? 0 : i <= 8 ? 0.4 : i <= 16 ? 0.7 : 1));

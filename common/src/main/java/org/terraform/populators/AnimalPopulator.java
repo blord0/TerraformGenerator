@@ -3,6 +3,7 @@ package org.terraform.populators;
 import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
 import org.jetbrains.annotations.NotNull;
+import org.terraform.structure.chinacity.ChinaCity;
 import org.terraform.biome.BiomeBank;
 import org.terraform.coregen.bukkit.TerraformGenerator;
 import org.terraform.coregen.populatordata.PopulatorDataAbstract;
@@ -53,6 +54,7 @@ public class AnimalPopulator {
         // The Empty Ocean stays empty, and the woke biomes only get WokeSheepPopulator
         if (!TConfig.areAnimalsEnabled()
             || b == BiomeBank.EMPTY_OCEAN
+            || ChinaCity.districtOf(b) != null
             || BiomeBank.isWoke(b))
         {
             return false;

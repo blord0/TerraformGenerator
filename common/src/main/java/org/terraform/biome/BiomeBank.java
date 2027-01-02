@@ -10,6 +10,9 @@ import org.terraform.biome.cavepopulators.MossyCavePopulator;
 import org.terraform.biome.chinaheaven.ChinaHeaven;
 import org.terraform.biome.chinaheaven.ChinaHeavenHandler;
 import org.terraform.biome.chinaregions.*;
+import org.terraform.biome.custombiomes.CustomBiomeType;
+import org.terraform.structure.chinacity.ChinaCity;
+import org.terraform.structure.chinacity.District;
 import org.terraform.biome.flat.*;
 import org.terraform.biome.karst.*;
 import org.terraform.biome.mountainous.*;
@@ -464,6 +467,21 @@ public enum BiomeBank {
             TConfig.c.BIOME_ZHANGYE_DANXIA_WEIGHT),
     GOBI_DESERT(new GobiDesertHandler(), BiomeType.FLAT, BiomeClimate.HOT_BARREN,
             TConfig.c.BIOME_GOBI_DESERT_WEIGHT),
+    // Districts of the Chinese cities, placed by ChinaCity and never picked by weight
+    CHINA_CITY_SLUM(new ChinaCityHandler(CustomBiomeType.CHINA_CITY_SLUM), BiomeType.FLAT, BiomeClimate.TRANSITION),
+    CHINA_CITY_MIDDLE(new ChinaCityHandler(CustomBiomeType.CHINA_CITY_MIDDLE),
+            BiomeType.FLAT,
+            BiomeClimate.TRANSITION),
+    CHINA_CITY_RICH(new ChinaCityHandler(CustomBiomeType.CHINA_CITY_RICH), BiomeType.FLAT, BiomeClimate.TRANSITION),
+    CHINA_CITY_PALACE(new ChinaCityHandler(CustomBiomeType.CHINA_CITY_PALACE),
+            BiomeType.FLAT,
+            BiomeClimate.TRANSITION),
+    CHINA_CITY_OUTSKIRTS(new ChinaCityHandler(CustomBiomeType.CHINA_CITY_OUTSKIRTS),
+            BiomeType.FLAT,
+            BiomeClimate.TRANSITION),
+    CHINA_CITY_INNER_PALACE(new ChinaCityHandler(CustomBiomeType.CHINA_CITY_INNER_PALACE),
+            BiomeType.FLAT,
+            BiomeClimate.TRANSITION),
     // Placed by ChinaHeaven, never picked by weight
     CHINA_HEAVEN(new ChinaHeavenHandler(), BiomeType.FLAT, BiomeClimate.HUMID_VEGETATION),
     ;
@@ -584,6 +602,12 @@ public enum BiomeBank {
                                                  + height
                                                  + ","
                                                  + rawZ);
+        }
+
+        // A city keeps its districts over anything else, so no water or land biome cuts into them
+        BiomeBank city = ChinaCity.biomeAt(tw, rawX, rawZ);
+        if (city != null) {
+            return city;
         }
 
         BiomeBank bank = calculateHeightIndependentBiome(tw, rawX, rawZ);
@@ -809,11 +833,12 @@ public enum BiomeBank {
     }
 
     /**
-     * @return true for the biomes that only generate in the China worlds
+     * @return true for the biomes that only generate in the China worlds, apart
+     * from the city districts
      */
     public static boolean isChinese(@NotNull BiomeBank bank) {
         return isChineseBiome(bank) || bank == KARST_BAMBOO_RIVER || bank == KARST_BAMBOO_BEACH
-               || bank == CHINA_HEAVEN;
+               || bank == CHINA_HEAVEN || ChinaCity.districtOf(bank) != null;
     }
 
     // Biomes that gather in China regions, see selectBiome
@@ -846,6 +871,11 @@ public enum BiomeBank {
 
         if (bank == CHINA_HEAVEN) {
             return !noChinaWorlds() && ChinaHeaven.isEnabled();
+        }
+
+        District district = ChinaCity.districtOf(bank);
+        if (district != null) {
+            return !noChinaWorlds() && ChinaCity.isEnabled(district);
         }
 
         // Only in the worlds listed for them, but one has to be listed at all

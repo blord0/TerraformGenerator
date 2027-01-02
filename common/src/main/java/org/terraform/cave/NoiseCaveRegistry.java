@@ -1,6 +1,7 @@
 package org.terraform.cave;
 
 import org.jetbrains.annotations.NotNull;
+import org.terraform.structure.chinacity.ChinaCity;
 import org.terraform.coregen.ChunkCache;
 import org.terraform.coregen.bukkit.TerraformGenerator;
 import org.terraform.data.TerraformWorld;
@@ -29,8 +30,23 @@ public class NoiseCaveRegistry {
         };
     }
 
+    /**
+     * Highest Y at which caves may open in this column. Depends only on (x, z),
+     * so callers iterating vertically should compute it once per column.
+     */
+    public int getCaveCeiling(int x, int z) {
+        return ChinaCity.caveCeiling(tw, x, Integer.MAX_VALUE, z);
+    }
+
     public boolean canNoiseCarve(int x, int y, int z, double height, ChunkCache cache) {
-        if (!TConfig.areCavesEnabled()) {
+        if (!TConfig.areCavesEnabled() || y > ChinaCity.caveCeiling(tw, x, y, z)) {
+            return false;
+        }
+        return canNoiseCarve(x, y, z, height, cache, Integer.MAX_VALUE);
+    }
+
+    public boolean canNoiseCarve(int x, int y, int z, double height, ChunkCache cache, int caveCeiling) {
+        if (!TConfig.areCavesEnabled() || y > caveCeiling) {
             return false;
         }
 
@@ -66,7 +82,14 @@ public class NoiseCaveRegistry {
      * column's sea filter from {@link #getSeaFilter} passed in.
      */
     public boolean canGenerateCarve(int x, int y, int z, double height, float filterSea) {
-        if (!TConfig.areCavesEnabled()) {
+        if (!TConfig.areCavesEnabled() || y > ChinaCity.caveCeiling(tw, x, y, z)) {
+            return false;
+        }
+        return canGenerateCarve(x, y, z, height, filterSea, Integer.MAX_VALUE);
+    }
+
+    public boolean canGenerateCarve(int x, int y, int z, double height, float filterSea, int caveCeiling) {
+        if (!TConfig.areCavesEnabled() || y > caveCeiling) {
             return false;
         }
         for (NoiseCaveAbstract carver : generateCaveCarvers) {

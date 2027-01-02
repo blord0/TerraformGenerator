@@ -4,6 +4,8 @@ import org.bukkit.Material;
 import org.bukkit.Tag;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.terraform.structure.chinacity.ChinaCity;
+import org.terraform.structure.chinacity.District;
 import org.terraform.biome.BiomeBank;
 import org.terraform.biome.BiomeSection;
 import org.terraform.biome.BiomeType;
@@ -215,6 +217,13 @@ public class GenUtils {
     {
         if (!BiomeBank.isBiomeEnabled(biome) || BiomeBank.isChinese(biome) && !BiomeBank.hasChinaBiomes(tw)) {
             return null;
+        }
+
+        // City districts aren't biome sections, and their positions are known
+        District district = ChinaCity.districtOf(biome);
+        if (district != null) {
+            int[] point = ChinaCity.locate(tw, district, (int) centerBlockLocation.x, (int) centerBlockLocation.y);
+            return point == null ? null : new Vector2f(point[0], point[1]);
         }
 
         int originX = (int) centerBlockLocation.x;

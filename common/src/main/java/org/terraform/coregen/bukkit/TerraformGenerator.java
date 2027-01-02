@@ -92,13 +92,17 @@ public class TerraformGenerator extends ChunkGenerator {
                 cache.writeTransformedHeight(x, z, (short) preciseHeight);
 
                 // Carve caves
+                int caveCeiling = preciseHeight < seaLevel - 12 ? Integer.MAX_VALUE
+                        : tw.noiseCaveRegistry.getCaveCeiling(rawX, rawZ);
+                float seaFilter = TConfig.areCavesEnabled()
+                        ? tw.noiseCaveRegistry.getSeaFilter(rawX, rawZ, preciseHeight, cache) : 0;
                 for (int y = (int) preciseHeight; y >= TerraformGeneratorPlugin.injector.getMinY(); y--)
                 // Set stone if a cave CANNOT be carved here
                 // Check canNoiseCarve because carver caves may expose
                 // noise caves below, which contribute to height changes
                 {
-                    if (tw.noiseCaveRegistry.canGenerateCarve(rawX, y, rawZ, preciseHeight, cache)
-                        || tw.noiseCaveRegistry.canNoiseCarve(rawX, y, rawZ, preciseHeight, cache))
+                    if (tw.noiseCaveRegistry.canGenerateCarve(rawX, y, rawZ, preciseHeight, seaFilter, caveCeiling)
+                        || tw.noiseCaveRegistry.canNoiseCarve(rawX, y, rawZ, preciseHeight, cache, caveCeiling))
                     {
                         cache.writeTransformedHeight(x, z, (short) (y - 1));
                     }
@@ -185,10 +189,12 @@ public class TerraformGenerator extends ChunkGenerator {
         if (y > (int) height || y < minY) {
             return false;
         }
-        if (tw.noiseCaveRegistry.canNoiseCarve(rawX, y, rawZ, height, cache)) {
+        int caveCeiling = y < seaLevel - 12 ? Integer.MAX_VALUE
+                : tw.noiseCaveRegistry.getCaveCeiling(rawX, rawZ);
+        if (tw.noiseCaveRegistry.canNoiseCarve(rawX, y, rawZ, height, cache, caveCeiling)) {
             return false;
         }
-        return y <= minY || !tw.noiseCaveRegistry.canGenerateCarve(rawX, y, rawZ, height, seaFilter);
+        return y <= minY || !tw.noiseCaveRegistry.canGenerateCarve(rawX, y, rawZ, height, seaFilter, caveCeiling);
     }
 
     @Override
@@ -256,6 +262,8 @@ public class TerraformGenerator extends ChunkGenerator {
                 chunkData.setRegion(x,TerraformGeneratorPlugin.injector.getMinY(),z,
                         x+1, 0,z+1, CommonMat.DEEPSLATE);
 
+                int caveCeiling = height < seaLevel - 12 ? Integer.MAX_VALUE
+                        : tw.noiseCaveRegistry.getCaveCeiling(rawX, rawZ);
                 //Iterate the remaining area to carve out caves
                 for (int y = (int) height; y >= TerraformGeneratorPlugin.injector.getMinY(); y--) {
                     if (y >= 0 && y <= 2) {
@@ -264,7 +272,7 @@ public class TerraformGenerator extends ChunkGenerator {
                     }
 
                     // Set cave air if a cave CAN be carved here
-                    if (tw.noiseCaveRegistry.canNoiseCarve(rawX, y, rawZ, height, cache)) {
+                    if (tw.noiseCaveRegistry.canNoiseCarve(rawX, y, rawZ, height, cache, caveCeiling)) {
                         chunkData.setBlock(x, y, z, CommonMat.CAVE_AIR);
                         cache.cacheNonSolid(x,y,z);
                     }
@@ -293,7 +301,7 @@ public class TerraformGenerator extends ChunkGenerator {
                         seaFilter = tw.noiseCaveRegistry.getSeaFilter(rawX, rawZ, height, cache);
                         seaFilterReady = true;
                     }
-                    if (tw.noiseCaveRegistry.canGenerateCarve(rawX, y, rawZ, height, seaFilter)
+                    if (tw.noiseCaveRegistry.canGenerateCarve(rawX, y, rawZ, height, seaFilter, caveCeiling)
                         || !chunkData.getType(x, y, z).isSolid())
                     {
                         chunkData.setBlock(x, y, z, CommonMat.CAVE_AIR);

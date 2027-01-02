@@ -1,5 +1,6 @@
 package org.terraform.coregen;
 
+import org.terraform.structure.chinacity.ChinaCity;
 import org.terraform.biome.BiomeBank;
 import org.terraform.biome.BiomeSection;
 import org.terraform.coregen.bukkit.TerraformGenerator;
@@ -190,6 +191,8 @@ public enum HeightMap {
             height = TerraformGenerator.seaLevel + heightAmplifier * (height - TerraformGenerator.seaLevel);
 			height = Math.min(tw.maxY, Math.max(tw.minY, height));
         }
+
+        height = ChinaCity.shapeHeight(tw, x, z, height);
 
         cache.cacheHeightMap(x, z, height);
         // The cache holds floats, so this has to be one as well or the first caller

@@ -1,5 +1,6 @@
 package org.terraform.structure;
 
+import org.terraform.structure.chinacity.ChinaCity;
 import org.terraform.biome.BiomeBank;
 import org.terraform.utils.GenUtils;
 import org.jetbrains.annotations.NotNull;
@@ -61,6 +62,12 @@ public class StructureRegistry {
 
         // The Empty Ocean stays empty
         if (mc.getCenterBiome(tw) == BiomeBank.EMPTY_OCEAN) {
+            return new SingleMegaChunkStructurePopulator[0];
+        }
+
+        // Nor does anything large go up in or beside a Chinese city
+        CoordPair middle = mc.getCenterBiomeSectionBlockCoords();
+        if (middle != null && ChinaCity.siteNear(tw, middle.x(), middle.z(), ChinaCity.MARGIN + 128) != null) {
             return new SingleMegaChunkStructurePopulator[0];
         }
 
@@ -141,6 +148,10 @@ public class StructureRegistry {
      * @return true if small structures must keep out of this chunk
      */
     public static boolean isBarren(@NotNull TerraformWorld tw, int chunkX, int chunkZ) {
+        // Also kept clear of the slopes around a city
+        if (ChinaCity.siteNear(tw, (chunkX << 4) + 8, (chunkZ << 4) + 8, ChinaCity.MARGIN + 16) != null) {
+            return true;
+        }
         return BiomeBank.hasNewBiomes(tw)
                && GenUtils.getBiomesInChunk(tw, chunkX, chunkZ).contains(BiomeBank.EMPTY_OCEAN);
     }

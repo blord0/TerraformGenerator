@@ -425,7 +425,7 @@ public class TConfig extends YamlFileInterface {
     @YamlComment("World names where the new biomes may generate: the Woke set, the Empty Ocean and the Evil Woke Grove. Other worlds generate as if they didn't exist. Empty means none.")
     public List<String> BIOME_NEW_BIOMES_WORLDS = new ArrayList<>();
     @YamlKey("biome.china-worlds")
-    @YamlComment("World names where the Chinese content may generate: the Karst Bamboo Valley, the Chinese region biomes, China regions and Chinese villages. Separate from biome.new-biomes.worlds. Other worlds generate as if it didn't exist. Empty means none.")
+    @YamlComment("World names where the Chinese content may generate: the Karst Bamboo Valley, the Chinese region biomes, China regions, Chinese villages and Chinese cities. Separate from biome.new-biomes.worlds. Other worlds generate as if it didn't exist. Empty means none.")
     public List<String> BIOME_CHINA_WORLDS = new ArrayList<>(List.of("china", "chinatest"));
     @YamlKey("biome.woke.wokegrove.weight")
     @YamlComment("Woke set. Weight of Woke Grove, a rare and very colourful forest of rainbow trees and arches. Set to 0 to turn it off.")
@@ -487,6 +487,36 @@ public class TConfig extends YamlFileInterface {
     @YamlKey("biome.gobidesert.weight")
     @YamlComment("Weight of the Gobi Desert: gravel plains and wind-carved outcrops, with camels. Set to 0 to turn it off.")
     public int BIOME_GOBI_DESERT_WEIGHT = 4;
+    @YamlKey("biome.chinacity.cell-size")
+    @YamlComment("In the worlds above, in China regions. The world is divided into squares this many blocks wide, each holding at most one Chinese city. Set to 0 to turn cities off. (Replaces spacing, which is no longer read.)")
+    public int BIOME_CHINACITY_CELLSIZE = 5000;
+    @YamlKey("biome.chinacity.frequency")
+    @YamlComment("Chance from 0 to 1 that such a square tries to hold a city. It also needs mostly dry, open land, most of it in a China region.")
+    public double BIOME_CHINACITY_FREQUENCY = 0.6d;
+    @YamlKey("biome.chinacity.depth.rich")
+    @YamlComment("City size: how many blocks deep each district's ring is. Rich is 100 to 220, middle 120 to 300, slum 150 to 420 and the outskirts 40 to 150. By default a slum city is about 800 blocks across, a middle one 1450, a rich one 1800 and a palace city 2250. Bigger cities take longer to lay out. (These replace district-depth, which is no longer read.)")
+    public int BIOME_CHINACITY_DEPTH_RICH = 140;
+    @YamlKey("biome.chinacity.depth.middle")
+    public int BIOME_CHINACITY_DEPTH_MIDDLE = 210;
+    @YamlKey("biome.chinacity.depth.slum")
+    public int BIOME_CHINACITY_DEPTH_SLUM = 320;
+    @YamlKey("biome.chinacity.depth.outskirts")
+    public int BIOME_CHINACITY_DEPTH_OUTSKIRTS = 80;
+    @YamlKey("biome.chinacity.weight.slum")
+    @YamlComment("How often each kind of city turns up, against the others. A slum city is the slum alone; middle, rich and palace cities have that district at the centre with every poorer one ringed around it, and all have sparse outskirts beyond the slum. A palace city has the moated inner palace inside the government's outer palace. 0 turns a kind off.")
+    public int BIOME_CHINACITY_WEIGHT_SLUM = 40;
+    @YamlKey("biome.chinacity.weight.middle")
+    public int BIOME_CHINACITY_WEIGHT_MIDDLE = 30;
+    @YamlKey("biome.chinacity.weight.rich")
+    public int BIOME_CHINACITY_WEIGHT_RICH = 20;
+    @YamlKey("biome.chinacity.weight.palace")
+    public int BIOME_CHINACITY_WEIGHT_PALACE = 10;
+    @YamlKey("biome.chinacity.max-villagers")
+    @YamlComment("Most villagers any one city is built with, however big it is. The palaces are staffed first.")
+    public int BIOME_CHINACITY_MAXVILLAGERS = 200;
+    @YamlKey("biome.chinacity.villager-percent")
+    @YamlComment("Share of max-villagers to spawn, from 0 to 100. Lower it if cities lag the server.")
+    public int BIOME_CHINACITY_VILLAGER_PERCENT = 100;
     @YamlKey("biome.desert.weight")
     public int BIOME_DESERT_WEIGHT = 6;
     @YamlKey("biome.jungle.weight")

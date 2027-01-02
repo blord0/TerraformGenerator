@@ -29,6 +29,12 @@ public enum CustomBiomeType {
     SICHUAN_BAMBOO_MOUNTAINS("c3d6cc", "3a9e86", "17564a", "a6c8d8", "3f9a3c", "63ad45"),
     ZHANGYE_DANXIA("f0d2b8", "5a93a8", "244a58", "86b6ee", "a89a48", "bfa755"),
     GOBI_DESERT("ded3bd", "6a93a0", "2c454c", "9dbfe0", "98945c", "aca06a"),
+    CHINA_CITY_SLUM("c9bfa8", "6b7a5a", "33402c", "a7b4bd", "7d7a4c", "8c8858"),
+    CHINA_CITY_MIDDLE("d3d8d6", "4c8a9e", "1e4450", "94bce2", "6f9e46", "85ad50"),
+    CHINA_CITY_RICH("e4dce6", "3fa6a8", "16545a", "8ec2f4", "5cab48", "78bc55"),
+    CHINA_CITY_PALACE("f2e2bc", "3a93c4", "14486a", "7fb4f6", "66a43a", "85b846"),
+    CHINA_CITY_OUTSKIRTS("d0d0c0", "5f8478", "2a4038", "9fbbd4", "749048", "8aa052"),
+    CHINA_CITY_INNER_PALACE("f6dca8", "3aa0a8", "104c5c", "84b0f0", "70a838", "90bc48"),
     CHINA_HEAVEN("e8edf6", "7fd0e0", "2a6a7c", "a9cdf7", "6fc58a", "8fd08a", true),
     ;
 

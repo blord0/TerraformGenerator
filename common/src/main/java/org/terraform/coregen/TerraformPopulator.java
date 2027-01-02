@@ -3,6 +3,7 @@ package org.terraform.coregen;
 import org.bukkit.Material;
 import org.bukkit.generator.BlockPopulator;
 import org.jetbrains.annotations.NotNull;
+import org.terraform.structure.chinacity.CityBuilder;
 import org.terraform.biome.BiomeBank;
 import org.terraform.biome.cavepopulators.MasterCavePopulatorDistributor;
 import org.terraform.biome.cavepopulators.noisecluster.SulfurSprings;
@@ -296,6 +297,9 @@ public class TerraformPopulator extends BlockPopulator {
         // Cave populators
         // They will recalculate biomes per block.
         runStage(tw, chunkX, STAGE_CAVES, chunkZ, random -> caveDistributor.populate(tw, data, canDecorate[1]));
+
+        // Over everything above, and with its own random numbers for every plot
+        CityBuilder.build(tw, data);
 
         // Multi-megachunk structures
         int structureIndex = 0;
