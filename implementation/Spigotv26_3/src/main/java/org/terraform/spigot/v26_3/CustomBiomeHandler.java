@@ -19,6 +19,7 @@ import org.bukkit.craftbukkit.CraftServer;
 import org.bukkit.craftbukkit.block.CraftBiome;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
+import org.joml.Vector4f;
 import org.terraform.biome.custombiomes.CustomBiomeType;
 import org.terraform.main.TerraformGeneratorPlugin;
 import org.terraform.utils.version.TerraformFieldHandler;
@@ -193,6 +194,12 @@ public class CustomBiomeHandler {
             case EVIL_WOKE_GROVE ->
                     eamb.set(EnvironmentAttributes.BLOCK_LIGHT_TINT, new Vector3f(0.0f, 0.0f, 0.0f));
             default -> {}
+        }
+        if (biomeType.getCloudHeight() > 0) {
+            eamb.set(EnvironmentAttributes.CLOUD_HEIGHT, biomeType.getCloudHeight());
+            eamb.set(EnvironmentAttributes.CLOUD_COLOR, new Vector4f(1f, 1f, 1f, 0.9f));
+            // Not hidden by the fog of the biome
+            eamb.set(EnvironmentAttributes.CLOUD_FOG_END_DISTANCE, 1024f);
         }
         newBiomeBuilder.putAttributes(eamb.build());
 

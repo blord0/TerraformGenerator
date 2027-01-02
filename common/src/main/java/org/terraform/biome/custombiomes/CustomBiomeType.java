@@ -42,6 +42,21 @@ public enum CustomBiomeType {
     JAPAN_SLUM("c8c2b2", "657664", "2d3c30", "a4b4c2", "7c824e", "8c9058"),
     JAPAN_OUTSKIRTS("d6dfe0", "4f94a4", "1c4a58", "94c0ee", "78b044", "8cc052"),
     CHINA_HEAVEN("e8edf6", "7fd0e0", "2a6a7c", "a9cdf7", "6fc58a", "8fd08a", true),
+    // The levels of the Backrooms, only in backrooms.worlds
+    BACKROOMS_LOBBY("c9b765", "a89a4a", "5c5426", "c9b765", "a8a04a", "b0a850", true),
+    BACKROOMS_GARAGE("6f7478", "4f6468", "2a3638", "6f7478", "7a8070", "808676", true),
+    BACKROOMS_OFFICES("cfd6d8", "7f9ca4", "3a4c52", "cfd6d8", "7f9a70", "8aa47a", true),
+    BACKROOMS_MALL("e6d3dc", "79c9cf", "2f6a70", "e6d3dc", "86a884", "92b48e", true),
+    BACKROOMS_HOTEL("5a2f28", "7a5a48", "38241c", "5a2f28", "7a7a3c", "84843f", true),
+    BACKROOMS_POOLROOMS("d3f0ef", "5fe0dc", "49b8c0", "d3f0ef", "8fd0a8", "9adab0", true),
+    BACKROOMS_STILL_WATER("f2c9dc", "b9a4f0", "9a86d8", "f2c9dc", "ffb7dc", "a8e0b8", true),
+    BACKROOMS_PLAYGROUND("3d3566", "5a6ad0", "3a3f8c", "2a2650", "3f8f55", "3f8f55", true),
+    BACKROOMS_SKY_ROOMS("bfe0ff", "9fd0ff", "7fb4f0", "bfe0ff", "b4f0c0", "b4f0c0", true),
+    BACKROOMS_MEADOW("ffd9ec", "a8c8ff", "88a8e8", "a9c4ff", "ffc4e4", "9be8a4", true),
+    BACKROOMS_LIBRARY("4a3424", "6a7a58", "2c3424", "4a3424", "5f7a3c", "688444", true),
+    BACKROOMS_STATION("5b6660", "3f6f66", "1f3a36", "5b6660", "5f7a60", "688468", true),
+    BACKROOMS_PIPEWORKS("6e3418", "4a7a5a", "24402e", "6e3418", "7a6a30", "847236", true),
+    BACKROOMS_DRY_SEA("e8d2a6", "58b0b8", "2f7a84", "9fd0d8", "b0a860", "bcb06a", true),
     ;
 
     private final @NotNull String key;
@@ -187,6 +202,30 @@ public enum CustomBiomeType {
 
     public String getGrassColor() {
         return grassColor;
+    }
+
+    /**
+     * @return how far in blocks one can see before everything is fog, or 0 to
+     * leave it to the client. Used from 26.3 on.
+     */
+    public float getFogDistance() {
+        return switch (this) {
+            case BACKROOMS_LOBBY, BACKROOMS_HOTEL -> 80;
+            case BACKROOMS_GARAGE, BACKROOMS_OFFICES, BACKROOMS_PIPEWORKS -> 112;
+            case BACKROOMS_MALL, BACKROOMS_POOLROOMS, BACKROOMS_STILL_WATER, BACKROOMS_LIBRARY, BACKROOMS_STATION -> 144;
+            case BACKROOMS_PLAYGROUND, BACKROOMS_SKY_ROOMS, BACKROOMS_MEADOW, BACKROOMS_DRY_SEA -> 192;
+            default -> 0;
+        };
+    }
+
+    /**
+     * @return the height of the clouds, or 0 for the usual one. Used from 1.21.11 on.
+     */
+    public float getCloudHeight() {
+        // A level of the Backrooms that needs its own gets a case here
+        return switch (this) {
+            default -> name().startsWith("BACKROOMS_") ? 400 : 0;
+        };
     }
 
     public float getRainFall() {

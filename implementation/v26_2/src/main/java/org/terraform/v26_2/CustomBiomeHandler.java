@@ -177,6 +177,12 @@ public class CustomBiomeHandler {
             eamb.set(EnvironmentAttributes.WATER_FOG_COLOR, Integer.parseInt(biomeType.getWaterFogColor(), 16));
         if(!biomeType.getSkyColor().isEmpty())
             eamb.set(EnvironmentAttributes.SKY_COLOR, Integer.parseInt(biomeType.getSkyColor(), 16));
+        if (biomeType.getCloudHeight() > 0) {
+            eamb.set(EnvironmentAttributes.CLOUD_HEIGHT, biomeType.getCloudHeight());
+            eamb.set(EnvironmentAttributes.CLOUD_COLOR, 0xE6FFFFFF);
+            // Not hidden by the fog of the biome
+            eamb.set(EnvironmentAttributes.CLOUD_FOG_END_DISTANCE, 1024f);
+        }
         newBiomeBuilder.putAttributes(eamb.build());
 
         Biome biome = newBiomeBuilder.build(); // biomebuilder.build();

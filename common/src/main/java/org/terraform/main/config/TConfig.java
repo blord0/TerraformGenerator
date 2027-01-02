@@ -535,6 +535,27 @@ public class TConfig extends YamlFileInterface {
     @YamlKey("biome.japan-worlds")
     @YamlComment("World names where the Japanese castle towns may generate. A world also listed in biome.china-worlds gets both, with the towns keeping clear of the Chinese cities. Only Japanese structures and natural features generate in these worlds. Rivers cross the towns if the world is also in biome.new-biomes.worlds. Empty means none.")
     public List<String> BIOME_JAPAN_WORLDS = new ArrayList<>(List.of("china", "chinatest"));
+    @YamlKey("backrooms.worlds")
+    @YamlComment("World names that generate as the Backrooms instead: fourteen endless levels, ten on top of each other and four more a million blocks east, each its own biome, joined by doors. Only for new worlds with the normal environment. Make and enter it with /terra backrooms. Other worlds aren't affected. Empty means none.")
+    public List<String> BACKROOMS_WORLDS = new ArrayList<>(List.of("backrooms"));
+    @YamlKey("backrooms.exit-door-rarity")
+    @YamlComment("How rare the green doors out of the Backrooms are: of every this many places that could have one, one does. 1 makes every fifth door an exit. 0 means no exits at all, and green doors from before then lead to another level instead. Only affects chunks generated afterwards.")
+    public int BACKROOMS_EXIT_DOOR_RARITY = 0;
+    @YamlKey("backrooms.door-spacing")
+    @YamlComment("There is one door to another level in every square this many blocks wide, rounded down to a multiple of 48. Only affects chunks generated afterwards, and older doors keep working.")
+    public int BACKROOMS_DOOR_SPACING = 240;
+    @YamlKey("backrooms.food-room-spacing")
+    @YamlComment("Each level of the Backrooms has one large canteen or dining room with several chests of food in every square this many blocks wide, rounded down to a multiple of 96. 0 turns them off. Only affects chunks generated afterwards.")
+    public int BACKROOMS_FOOD_ROOM_SPACING = 384;
+    @YamlKey("backrooms.landmark-spacing")
+    @YamlComment("Each level of the Backrooms has one enormous building or hall in every square this many blocks wide, rounded down to a multiple of 96 and at least 192. 0 turns them off. Only affects chunks generated afterwards.")
+    public int BACKROOMS_LANDMARK_SPACING = 768;
+    @YamlKey("backrooms.suffocation-entry")
+    @YamlComment("Whether a player suffocating inside a block in any other world drops into the Backrooms instead of taking the damage. Needs a loaded Backrooms world. Players in creative or spectator mode don't suffocate.")
+    public boolean BACKROOMS_SUFFOCATION_ENTRY = true;
+    @YamlKey("backrooms.suffocation-level")
+    @YamlComment("The level, 0 to 13, that players dropping in that way arrive on.")
+    public int BACKROOMS_SUFFOCATION_LEVEL = 0;
     @YamlKey("biome.japancity.cell-size")
     @YamlComment("The world is divided into squares this many blocks wide, each holding at most one Japanese castle town. Set to 0 to turn them off.")
     public int BIOME_JAPANCITY_CELLSIZE = 5000;

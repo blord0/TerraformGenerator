@@ -12,6 +12,8 @@ import org.bukkit.event.world.WorldUnloadEvent;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
+import org.terraform.backrooms.BackroomsGenerator;
+import org.terraform.backrooms.BackroomsListener;
 import org.terraform.biome.BiomeBank;
 import org.terraform.coregen.ChunkCache;
 import org.terraform.coregen.HeightMap;
@@ -154,6 +156,7 @@ public class TerraformGeneratorPlugin extends JavaPlugin implements Listener {
         Bukkit.getPluginManager().registerEvents(new PhysicsUpdaterPopulator(), this);
         Bukkit.getPluginManager().registerEvents(new SchematicListener(), this);
         Bukkit.getPluginManager().registerEvents(new WokeSpawnListener(), this);
+        Bukkit.getPluginManager().registerEvents(new BackroomsListener(), this);
         Bukkit.getPluginManager().registerEvents(new org.terraform.event.ElevatorListener(), this);
         logger.stdout("Detected version: " + Version.VERSION_STRING + ", plugin will use Version."+ Version.VERSION + ", packName: " + Version.VERSION.getPackName());
         try {
@@ -271,7 +274,14 @@ public class TerraformGeneratorPlugin extends JavaPlugin implements Listener {
 
     @Override
     public ChunkGenerator getDefaultWorldGenerator(@NotNull String worldName, String id) {
+        if (isBackroomsWorld(worldName)) {
+            return new BackroomsGenerator();
+        }
         return new TerraformGenerator();
+    }
+
+    public static boolean isBackroomsWorld(@NotNull String worldName) {
+        return TConfig.c.BACKROOMS_WORLDS.contains(worldName);
     }
 
     public LanguageManager getLang() {
